@@ -48,6 +48,8 @@ SKIP_STILL = ("Lift", "Planter", "Bay Window", "Wardrobe", "Pooja", "Entry Porch
               "Powder", "Parking", "Entry")
 SKIP_TOUR = ("Lift", "Planter", "Bay Window", "Wardrobe", "Pooja")
 FURNITURE_COLLS = ("Furnishing (furniture.json)", "Furniture", "Decor", "Curtains and soft furnishing")
+# architectural features a 360 viewpoint must not stand in, even when they are flush with the floor
+FEATURE_COLLS = ("Pebble court", "Double-height cut-out", "Lift")  # (showers and stair are one mesh per house)
 
 DUSK_TIME = "18:50"          # blue hour for the dusk street view (design.json date)
 INTERIOR_MIN_LENS = 18.0     # mm on a 36 mm sensor: wider than this distorts furniture at the edges
@@ -142,9 +144,11 @@ def auto_lights(ms, mode="day"):
     dusk: warm ceiling light in every room (2700 K, like downlights + coves on), so the glass glows,
           plus a light under the porch roof."""
     clear_auto_lights()
-    practicals({"day": PRACTICALS_DAY, "dusk": 0.3}[mode])
-    w_m2 = {"day": 0.0 if has_fittings() else DAY_FILL, "dusk": 0.15}[mode]
-    if w_m2 <= 0:
+    fittings = has_fittings()
+    practicals({"day": PRACTICALS_DAY, "dusk": 0.6 if fittings else 0.3}[mode])
+    # with coves and downlights in Interior details, they light the rooms; else a ceiling fill
+    w_m2 = 0.0 if fittings else {"day": DAY_FILL, "dusk": 0.15}[mode]
+    if w_m2 <= 0 and mode == "day":
         return
     col = bpy.data.collections.new("Auto lights (render only)")
     scene.collection.children.link(col)
@@ -156,8 +160,26 @@ def auto_lights(ms, mode="day"):
             if mode == "dusk" and m["level"] == "ground" and "Porch" in m["room"]:
                 _area_light(col, "porch " + m["room"], m["poly"], m["ceil"] - 0.08, 0.6 * m["poly"].area, 3000)
             continue
-        _area_light(col, f"ceiling {m['level']} {m['room']}", m["poly"], m["ceil"] - 0.04, w_m2 * m["poly"].area,
-                    2700 if mode == "dusk" else 3000)
+        if w_m2 > 0:  # below any false ceiling (its underside_z), so the light is not hidden above it
+            z = min([m["ceil"]] + [u for u, fp in false_ceilings(m["level"]) if fp.intersects(m["poly"])]) - 0.04
+            _area_light(col, f"ceiling {m['level']} {m['room']}", m["poly"], z, w_m2 * m["poly"].area,
+                        2700 if mode == "dusk" else 3000)
+
+
+_FC = {}
+
+
+def false_ceilings(level):
+    """(underside_z, footprint) of the false ceilings (Interior details: kind = false_ceiling)"""
+    if not _FC:
+        from mathutils import Vector
+        for ob in bpy.data.objects:
+            if ob.get("kind") == "false_ceiling" and "underside_z" in ob:
+                pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+                fp = MultiPoint([(p.x, p.y) for p in pts]).convex_hull
+                _FC.setdefault(ob.get("level", ""), []).append((float(ob["underside_z"]), fp))
+        _FC.setdefault("", [])
+    return _FC.get(level, [])
 
 
 def _area_light(col, name, poly, z, watts, kelvin):
@@ -327,9 +349,14 @@ def render(cam, path, res, category=None):
 
 # =============================================================== tour points
 def furniture_footprints():
-    """(polygon, zmin, zmax) for every furniture mesh, instanced assets included"""
+    """(polygon, zmin, zmax) for every furniture mesh, instanced assets included. Architectural
+    features (pebble court, walk-on glass over the void, lift) report zmin - 1 m so flush ones count."""
     from mathutils import Vector
-    names = set()
+    names, feature = set(), set()
+    for cn in FEATURE_COLLS:
+        c = bpy.data.collections.get(cn)
+        feature |= {o.name for o in (c.all_objects if c else ())}
+    names |= feature
     for cn in FURNITURE_COLLS:
         c = bpy.data.collections.get(cn)
         if c is None:
@@ -355,7 +382,8 @@ def furniture_footprints():
         hull = MultiPoint([(p.x, p.y) for p in pts]).convex_hull
         if hull.area < 1e-4:
             hull = hull.buffer(0.02)
-        out.append((hull, min(zs), max(zs)))
+        lift = 1.0 if (ob.original.name in feature or (owner and owner.original.name in feature)) else 0.0
+        out.append((hull, min(zs) - lift, max(zs) + lift))
     return out
 
 

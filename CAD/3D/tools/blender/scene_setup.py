@@ -29,10 +29,11 @@ DAY_SKIES = ("kloofendal_48d_partly_cloudy_puresky", "syferfontein_18d_clear_pur
              "kloofendal_38d_partly_cloudy_puresky", "rustig_koppie_puresky")
 DUSK_SKIES = ("qwantani_dusk_2_puresky",)
 # Light scale: the sun lamp is SUN_IRRADIANCE W/m2 (= full tropical sun, ~100 000 lux, so 1 W/m2 is
-# ~8 000 lux). Artificial lights are judged against it: in daylight a 10 W downlight or a cove strip
-# with emission strength ~4 reads as a warm accent, as in the brochure renders. Keep lamps (furniture,
-# Interior details) in that range; render.py meters each interior shot for exposure.
-SUN_IRRADIANCE = 12.0  # sun lamp strength (W/m2, direct normal) in full daylight
+# ~800 lux). The fittings in Interior details (cove area lights 6 W/m, 7-12 W spots, LED strips with
+# emission 14) and the furniture lamps are judged against it: by day they add about a third of the
+# light in a room (warm accents) and daylight dominates, as in the brochure renders. render.py
+# meters each interior shot; exteriors use the fixed exposure in LOOKS (it follows this value).
+SUN_IRRADIANCE = 120.0  # sun lamp strength (W/m2, direct normal) in full daylight
 SUN_TO_SKY = 5.0       # sun (direct normal) : sky (on a horizontal plane). Clear day ~5-8, hazy ~3
 SUN_ANGLE_DEG = 1.2    # apparent sun size: 0.53 is the real sun; a little larger softens shadow edges
 DUSK_SKY_IRRADIANCE = 0.03  # horizontal sky irradiance in the blue hour (W/m2 on the same scale)
@@ -130,8 +131,8 @@ def daylight(scene, time_override=None, sky=None):
     """sky + sun from design.json. time_override 'HH:MM'. sky: 'day' | 'dusk' | None (by sun height).
     Returns (azimuth, elevation) of the sun in degrees."""
     s = DESIGN()["sun"]
-    t = time_override or s["time"]
-    when = datetime.fromisoformat(f"{s['date']}T{t}")
+    t = (time_override or s["time"]).replace(" ", "T")
+    when = datetime.fromisoformat(t if "T" in t else f"{s['date']}T{t}")  # "HH:MM" or "YYYY-MM-DDTHH:MM"
     az, el = solar_position(s["latitude"], s["longitude"], when)
     # plan +y is the top of the sheet; north_angle rotates true north clockwise from it
     az_plan = math.radians(az - s.get("north_angle_deg", 0))
@@ -285,8 +286,13 @@ def render_settings(scene, quality="final"):
         c.use_light_tree = True        # many small lamps (furniture, downlights, coves) sample well
     except Exception:
         pass
-    c.use_auto_tile, c.tile_size = True, 1024  # less GPU memory for big frames and panoramas
-    scene.render.use_persistent_data = True   # keep the BVH between the meter pass and the render
+    # memory (the landscape has ~370k plant instances; 24 GB is shared with the system): tiles,
+    # textures capped at 2k for big frames, and no persistent data for final/pano. Quick
+    # qualities keep the scene in memory between the meter pass and the render (faster).
+    big = quality in ("final", "pano")
+    c.use_auto_tile, c.tile_size = True, 1024
+    c.texture_limit_render = "2048" if big else "OFF"
+    scene.render.use_persistent_data = not big
     scene.render.film_transparent = False
     scene.render.filter_size = 1.2 if quality in ("final", "pano") else 1.5
     look(scene, "exterior")
@@ -297,8 +303,8 @@ def render_settings(scene, quality="final"):
 # per category: AgX look, exposure (EV), white balance (K: the light that should look white).
 # Interiors and panoramas are metered per shot in render.py; their exposure here is a start value.
 LOOKS = {
-    "exterior": ("AgX - Medium High Contrast", -1.6, 6000),
-    "dusk":     ("AgX - Medium High Contrast", 4.0, 5600),
+    "exterior": ("AgX - Medium High Contrast", math.log2(12.0 / SUN_IRRADIANCE) - 1.7, 6000),
+    "dusk":     ("AgX - Medium High Contrast", 4.5, 5600),
     "interior": ("AgX - Base Contrast", 0.0, 5600),
     "pano":     ("AgX - Base Contrast", 0.0, 5600),
 }
