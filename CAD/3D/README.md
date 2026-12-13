@@ -194,6 +194,15 @@ python3 CAD/3D/tools/build_site.py --out ../villa55-site  # self-contained folde
 - Deep links: `#tour/<viewpoint id>`. The site is marked `noindex` (personal, unlisted).
 - `.github/workflows/pages.yml` builds and publishes it with GitHub Pages on pushes to `main` and
   `realism-pass` (enable *Settings → Pages → Source: GitHub Actions* first).
+- Architecture review tab (`review.html`, linked from the navigation): an audit of the internal plan,
+  a revised internal layout and a Vastu check. Page template, CSS and JS are in `site/review/`; the
+  drawings (plans with callouts, before/after, true-compass Vastu zones) are SVG written by
+  `tools/review_drawings.py` (stdlib) from `source/house.json`, `source/review/house_revised.json`
+  (same schema, revised internal walls and doors only) and `source/review/review.json` (callouts,
+  furniture, scores, Vastu rows). `python3 CAD/3D/tools/review_drawings.py --out /tmp/rv` writes just
+  the SVGs and prints each room's compass bearing. The review takes the orientation from the owner's
+  directions sheet (main door, plan -x, faces 28°, so the street faces WNW), which differs from
+  `design.json` (`north_angle_deg` 152, street = 28°); `review.json` -> `orientation` sets it.
 
 ## How it works
 

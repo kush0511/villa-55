@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Build the Villa 55 website (a static site: hero, 360-degree walkthrough, gallery, plans, specs).
+Build the Villa 55 website (a static site: hero, 360-degree walkthrough, gallery, plans, specs),
+plus the architecture review page (review.html).
 
     python3 CAD/3D/tools/build_site.py                 # -> site/dist
     python3 CAD/3D/tools/build_site.py --out ../villa55-site
@@ -12,6 +13,7 @@ Inputs (all read, nothing here is edited):
   CAD/3D/tour/lib/           the viewer (pannellum + villa-tour.js/css), shared with the local tour
   CAD/3D/source/house.json   walls/rooms for hotspots and the minimap; source/plans/*.png
   CAD/3D/renders/{exterior,interiors,views}/*.jpg   stills for the hero and gallery
+  site/review/page.html + CAD/3D/source/review/*      the review page; drawings by tools/review_drawings.py
 
 Output: a self-contained folder that works from any URL path (all links are relative), e.g. GitHub
 Pages under https://<user>.github.io/<repo>/, or pushed as-is to a separate public repository.
@@ -339,6 +341,34 @@ def facts(house, tour):
     ]
 
 
+# ------------------------------------------------------------------------------------- review
+
+REVIEW_TEMPLATE = "review/page.html"   # site/review/page.html -> review.html (not copied as is)
+
+
+def build_review(b, built):
+    """The architecture review page: drawings from tools/review_drawings.py, page from site/review/."""
+    sys.path.insert(0, str(HERE))
+    import review_drawings as rd
+    house, revised, review = rd.load()
+    svgs = rd.drawings(house, revised, review)
+    for name, svg in svgs.items():
+        p = b.out / "img" / "review" / f"{name}.svg"
+        data = '<?xml version="1.0" encoding="UTF-8"?>\n' + svg + "\n"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if not p.exists() or p.read_text(encoding="utf-8") != data:
+            p.write_text(data, encoding="utf-8")
+    page = (SITE / REVIEW_TEMPLATE).read_text(encoding="utf-8")
+    page = rd.render_page(page, lambda n: b.url(f"img/review/{n}.svg"), house, revised, review)
+    page = page.replace("{{V:site.css}}", b.url("assets/site.css").split("?v=")[1])
+    for k in ("review.css", "review.js"):
+        page = page.replace("{{V:" + k + "}}", b.url(f"review/{k}").split("?v=")[1])
+    page = page.replace("{{BUILT}}", built)
+    (b.out / "review.html").write_text(page, encoding="utf-8")
+    b.log(f"review page: {len(svgs)} drawings")
+    return page
+
+
 # ------------------------------------------------------------------------------------- main
 
 def prepare_out(out, force):
@@ -395,7 +425,7 @@ def main(argv=None):
         rel = src.relative_to(SITE)
         if src.is_dir() or rel.parts[0] in ("dist",) or src.name.startswith(".") and src.name != ".nojekyll":
             continue
-        if rel.as_posix() == "index.html":
+        if rel.as_posix() in ("index.html", REVIEW_TEMPLATE):
             continue
         b.copy(src, rel.as_posix())
     for src in (ROOT3D / "tour" / "lib").iterdir():
@@ -427,16 +457,18 @@ def main(argv=None):
     page = page.replace("{{FACTS}}", facts_html).replace("{{BUILT}}", built)
     page = page.replace("{{FIRST}}", html.escape(tour["first"]))
     (out / "index.html").write_text(page, encoding="utf-8")
+    review_page = build_review(b, built)
 
     written = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
     referenced = set()
-    for u in re.findall(r'"((?:panos|img|lib|assets)/[^"?]+)', js + page):
+    for u in re.findall(r'"((?:panos|img|lib|assets|review)/[^"?]+)', js + page + review_page):
         referenced.add(u)
-    for f in ("index.html", "robots.txt", ".nojekyll", MARKER, "assets/data.js"):
+    for f in ("index.html", "review.html", "robots.txt", ".nojekyll", MARKER, "assets/data.js"):
         referenced.add(f)
     referenced |= {f"lib/{p.name}" for p in (ROOT3D / "tour" / "lib").iterdir() if p.is_file()}
     referenced |= {r.relative_to(SITE).as_posix() for r in SITE.rglob("*")
-                   if r.is_file() and "dist" not in r.relative_to(SITE).parts and not r.name.startswith(".")}
+                   if r.is_file() and "dist" not in r.relative_to(SITE).parts and not r.name.startswith(".")
+                   and r.relative_to(SITE).as_posix() != REVIEW_TEMPLATE}
     missing = [u for u in referenced if u not in written]
     if missing:
         sys.exit(f"build error, referenced but not written: {missing[:10]}")

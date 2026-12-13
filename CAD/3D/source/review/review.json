@@ -1,0 +1,1031 @@
+{
+ "about": "Data for the architecture review page (site/review/) and its drawings (CAD/3D/tools/review_drawings.py). Plan metres in the house.json frame (x along the 35 ft side, y along the 45 ft side, y = 0 at the street). 'as_drawn' = house.json (developer plans 11.02.2026, second floor Option 1); 'revised' = review/house_revised.json. Furniture here is only what the review needs (beds, hob, sinks, WCs, pooja, tables); furniture.json is the 3D model's own layout. Directions: '+x' etc. are plan directions; their true bearings follow from 'orientation'.",
+ "orientation": {
+  "door_side": "-x",
+  "door_bearing_deg": 28,
+  "source": "V55 Unofficial Custom Directions.pdf: 'Main door faces 28 degrees to the North East'. The main door (G-MAIN) is in the wall at x = 1.67 and faces -x (the side road). The owner's 23 Oct 2026 Andhra Vastu report and 15 Nov 2026 chat use the same reading (door ~28-29 deg, parking frontage ~298-299 deg).",
+  "note": "CAD/3D/source/design.json (north_angle_deg 152) assumes the street side (-y) faces 28 deg; that is 90 deg off this reading. Change door_bearing_deg/door_side here and rebuild to redraw every compass and zone."
+ },
+ "vastu_centre": "envelope",
+ "vastu_centre_note": "Zones are measured from the centre of the house's main rectangle (envelope), 0.3 m from the plot centre. Set vastu_centre to \"plot\" to measure from the plot centre instead.",
+ "envelope": [0.9197, 1.1994, 9.9201, 13.1168],
+ "site_labels": [
+  {
+   "text": "Street (faces WNW)",
+   "at": [5.33, -0.45],
+   "rot": 0
+  },
+  {
+   "text": "Side road and verge (NNE)",
+   "at": [-0.45, 6.86],
+   "rot": -90
+  },
+  {
+   "text": "Villa 44 backs on here (ESE)",
+   "at": [5.33, 14.15],
+   "rot": 0
+  },
+  {
+   "text": "Villa 56 next door (SSW)",
+   "at": [11.12, 6.86],
+   "rot": 90
+  }
+ ],
+ "levels": {
+  "ground": {
+   "as_drawn": {
+    "sizes": {
+     "Living Area": "5.37 × 3.96",
+     "Kitchen": "3.15 × 2.90",
+     "Utility": "3.15 × 1.47",
+     "Dining": "4.77 × 3.37",
+     "Foyer": "1.35 × 1.65",
+     "Guest Bedroom": "3.15 × 3.60",
+     "Toilet": "1.50 × 2.40",
+     "Powder Room": "1.95 × 1.05",
+     "Parking": "4.72 × 4.94"
+    },
+    "furniture": [
+     {"t": "car", "rect": [0.55, 0.25, 2.35, 4.75]},
+     {"t": "car", "rect": [2.75, 0.25, 4.55, 4.75]},
+     {"t": "sofa", "rect": [1.45, 11.0, 1.95, 12.6]},
+     {"t": "sofa", "rect": [1.45, 12.1, 3.6, 12.6]},
+     {"t": "table", "rect": [2.75, 10.9, 3.45, 11.35]},
+     {"t": "pooja", "rect": [5.75, 11.45, 6.43, 12.95], "face": "-x"},
+     {"t": "table", "rect": [8.16, 5.5, 9.07, 7.6], "label": "dining"},
+     {"t": "counter", "rect": [9.2, 9.0, 9.77, 10.6]},
+     {"t": "hob", "rect": [9.22, 9.55, 9.75, 10.3], "face": "+x"},
+     {"t": "counter", "rect": [7.5, 8.5, 9.2, 9.07]},
+     {"t": "sink", "at": [9.45, 8.78]},
+     {"t": "counter", "rect": [7.45, 10.76, 9.77, 11.34]},
+     {"t": "sink", "at": [8.95, 11.05]},
+     {"t": "counter", "rect": [6.7, 12.37, 9.77, 12.97]},
+     {"t": "sink", "at": [8.3, 12.67]},
+     {"t": "bed", "rect": [7.6, 1.98, 9.75, 3.58], "head": "+x"},
+     {"t": "wardrobe", "rect": [5.0, 1.4, 6.45, 1.95]},
+     {"t": "shower", "rect": [5.0, 4.2, 6.45, 4.93]},
+     {"t": "wc", "at": [5.35, 3.6], "face": "+x"},
+     {"t": "sink", "at": [5.3, 2.95]},
+     {"t": "wc", "at": [3.25, 6.68], "face": "+x"},
+     {"t": "sink", "at": [4.4, 6.45]}
+    ],
+    "route": {
+     "pts": [[2.45, 2.7], [1.05, 4.7], [1.0, 7.4], [1.55, 7.9], [2.5, 8.1], [2.6, 9.45], [5.7, 9.45], [5.7, 8.2], [7.3, 8.1], [8.2, 9.6]],
+     "label": "car → kitchen"
+    },
+    "callouts": [
+     {
+      "n": 1,
+      "at": [1.3, 8.55],
+      "title": "A small foyer that opens straight into the living room",
+      "text": "1.35 × 1.65 m, with the 1.05 m main door swinging into it and no shoe or coat storage. Step forward and you are in the living room, which anyone at the door can see."
+     },
+     {
+      "n": 2,
+      "at": [5.55, 7.9],
+      "title": "The dining area is the house's crossroads",
+      "text": "Six openings meet around it, from the living room, kitchen, stair, lift, powder room and guest bedroom. The walk from the living room to the stair, lift or guest room passes the table."
+     },
+     {
+      "n": 3,
+      "at": [5.3, 11.55],
+      "title": "Pooja cabinet on the kitchen wall",
+      "text": "It sits in the living room's south-east corner, and the worshipper faces SSW. Your own Vastu reports and this one both move it to the north-east."
+     },
+     {
+      "n": 4,
+      "at": [5.3, 6.45],
+      "title": "Powder room under the stair",
+      "text": "The WC sits under the upper flight with about 1.8 m of headroom, and its door opens onto the dining area. In Vastu terms it is a WC in the north, next to the centre."
+     },
+     {
+      "n": 5,
+      "at": [8.75, 9.35],
+      "title": "Hob under the open slot",
+      "text": "The cook faces SSW. Cooking fumes rise into the double-height slot, and a first-floor toilet window and the second-floor office window both open onto that slot. A WC sits over the kitchen."
+     },
+     {
+      "n": 6,
+      "at": [7.15, 11.95],
+      "title": "Utility with no door to the outside",
+      "text": "Gas cylinders, laundry, rubbish, deliveries and house help all come in through the main door and the living room."
+     },
+     {
+      "n": 7,
+      "at": [3.6, 12.75],
+      "title": "Big glass, short view",
+      "text": "The 4.3 m floor-to-ceiling glass faces the rear boundary 0.6 m away, with Villa 44 behind it. It gets good morning light but has no garden to open onto."
+     },
+     {
+      "n": 8,
+      "at": [9.55, 7.0],
+      "title": "Dining glass faces the neighbour",
+      "text": "The 2.8 m glass wall faces a side yard about 0.75 m wide on the Villa 56 side. Together with the skylight above, it makes this the brightest room downstairs, but the view is short and privacy needs a screen or planting."
+     },
+     {
+      "n": 9,
+      "at": [7.2, 5.3],
+      "title": "Guest bedroom opens off the dining area",
+      "text": "It has a good en-suite and a wardrobe passage, but its door is next to the dining table."
+     }
+    ]
+   },
+   "revised": {
+    "sizes": {
+     "Living": "about 19 m²",
+     "Pooja Room": "1.05 × 1.85",
+     "Kitchen": "3.15 × 1.95",
+     "Scullery": "3.15 × 2.40",
+     "Dining": "3.15 × 3.35",
+     "Elders' Bedroom": "3.15 × 3.60",
+     "Shared Toilet": "1.50 × 2.40",
+     "Laundry + Handwash": "1.95 × 1.05",
+     "Foyer": "1.35 × 1.65"
+    },
+    "furniture": [
+     {"t": "car", "rect": [0.55, 0.25, 2.35, 4.75]},
+     {"t": "car", "rect": [2.75, 0.25, 4.55, 4.75]},
+     {"t": "pooja", "rect": [1.12, 10.42, 2.07, 10.84], "face": "-y"},
+     {"t": "cabinet", "rect": [1.85, 7.37, 3.15, 7.72], "label": "shoes"},
+     {"t": "sofa", "rect": [5.75, 9.9, 6.4, 12.4]},
+     {"t": "sofa", "rect": [3.6, 12.35, 5.75, 12.9]},
+     {"t": "table", "rect": [4.3, 10.6, 5.1, 11.5]},
+     {"t": "table", "rect": [8.16, 5.5, 9.07, 7.6], "label": "dining"},
+     {"t": "counter", "rect": [7.42, 9.82, 9.77, 10.42]},
+     {"t": "sink", "at": [7.85, 10.12]},
+     {"t": "hob", "rect": [8.9, 9.85, 9.62, 10.4], "face": "+y"},
+     {"t": "tall", "rect": [6.62, 8.56, 7.27, 9.26], "label": "fridge"},
+     {"t": "counter", "rect": [6.7, 12.37, 9.77, 12.97]},
+     {"t": "sink", "at": [8.3, 12.67]},
+     {"t": "tall", "rect": [9.17, 10.62, 9.77, 12.3], "label": "pantry"},
+     {"t": "machine", "rect": [2.95, 6.58, 3.55, 7.16], "label": "W"},
+     {"t": "machine", "rect": [3.57, 6.58, 4.17, 7.16], "label": "D"},
+     {"t": "sink", "at": [4.48, 6.85]},
+     {"t": "bed", "rect": [7.6, 1.98, 9.75, 3.58], "head": "+x"},
+     {"t": "wardrobe", "rect": [5.0, 1.4, 6.45, 1.95]},
+     {"t": "shower", "rect": [4.99, 2.58, 5.86, 3.55]},
+     {"t": "wc", "at": [5.3, 4.5], "face": "+x"},
+     {"t": "sink", "at": [5.25, 3.85]}
+    ],
+    "route": {
+     "pts": [[2.45, 2.7], [1.05, 4.7], [1.0, 7.4], [1.55, 7.9], [2.65, 8.1], [2.7, 9.45], [5.7, 9.45], [5.7, 8.2], [7.3, 8.1], [8.2, 9.15]],
+     "label": "car → kitchen (unchanged)"
+    },
+    "callouts": [
+     {
+      "n": 1,
+      "at": [2.65, 9.55],
+      "id": "G1",
+      "title": "Pooja room in the north-east",
+      "text": "A 1.05 × 1.85 m room in the living room's front corner, lit by the existing side window. The idols stand on its far wall, so the worshipper faces the house's east, which is ESE. Nothing wet is above or beside it. It also screens the living room from the front door, because the foyer now opens through a 0.95 m gap.",
+      "cost": "low"
+     },
+     {
+      "n": 2,
+      "at": [2.5, 7.55],
+      "id": "G2",
+      "title": "Shoe cabinet in the foyer",
+      "text": "A 35 cm deep cabinet on the stair wall. Hang the main door so that it opens against the lift wall.",
+      "cost": "low"
+     },
+     {
+      "n": 3,
+      "at": [5.3, 6.45],
+      "id": "G3",
+      "title": "Powder room becomes laundry and handwash",
+      "text": "Washer and dryer side by side under a worktop, which sidesteps the low headroom, plus a handwash basin by the door. This removes the WC from the north and the centre, as you asked. Use a condenser or heat-pump dryer, because the room has no outside wall.",
+      "cost": "medium"
+     },
+     {
+      "n": 4,
+      "at": [5.95, 5.25],
+      "id": "G4",
+      "title": "Guest toilet shared with visitors",
+      "text": "A second, lockable sliding door from the lobby turns it into the visitors' WC. The WC and basin move to the lobby end and a 0.9 × 1.0 m shower to the bedroom end, leaving a 0.6 m path past it. It is tight but workable, and it is the one real compromise on this floor.",
+      "cost": "medium"
+     },
+     {
+      "n": 5,
+      "at": [9.35, 8.95],
+      "id": "G5",
+      "title": "Kitchen rebuilt around a Vastu hob",
+      "text": "A new partition runs under the first-floor wall line. The hob sits in the kitchen's south-east corner, under the open slot rather than a toilet, and the cook faces the house's east. The sink is at the north end of the counter, 1 m from the hob. A glass screen with a sliding door keeps cooking smells out of the dining area.",
+      "cost": "medium"
+     },
+     {
+      "n": 6,
+      "at": [7.15, 11.55],
+      "id": "G6",
+      "title": "Bigger scullery behind",
+      "text": "3.15 × 2.4 m, up from 1.47 m deep, with the rear window. The second sink, dishwasher, wet grinder, pantry and the messy cooking go here.",
+      "cost": "low"
+     },
+     {
+      "n": 7,
+      "at": [7.05, 5.3],
+      "id": "G7",
+      "title": "Elders' bedroom, door at the lobby corner",
+      "text": "The south-west room goes to the elders or owners, as Andhra practice wants. Its door moves 10 cm west so you reach it from the lobby without passing the dining table. The bed head stays to the SSW.",
+      "cost": "low"
+     },
+     {
+      "n": 8,
+      "at": [5.7, 7.25],
+      "id": "G8",
+      "title": "Lobby and centre kept open",
+      "text": "Nothing is built or stored in the strip between the stair, lift and dining area. This is the centre of the house, the Brahmasthan.",
+      "cost": "low"
+     }
+    ]
+   },
+   "ask": [
+    "Can the pooja room, kitchen partition, glass screen and second toilet door be built instead of the drawn layout, and by which stage must we confirm?",
+    "Can the powder room be finished as a laundry with a water inlet, a floor drain, a 16 A socket and no WC? What is the headroom at its low end?",
+    "Where can the kitchen exhaust duct and gas line run to the outside? Where do the drains for the kitchen sink and the scullery go?",
+    "Can the guest toilet's WC and drain move to the lobby end, with a second door?"
+   ]
+  },
+  "first": {
+   "as_drawn": {
+    "sizes": {
+     "Suite-01": "5.10 × 3.95",
+     "Bedroom-02": "3.45 × 4.40",
+     "Indoor Party Area /Lounge": "5.10 × 3.60",
+     "Study": "2.10 × 1.65",
+     "Balcony": "2.45 × 1.45"
+    },
+    "furniture": [
+     {"t": "bed", "rect": [2.79, 9.0, 4.59, 11.2], "head": "-y"},
+     {"t": "desk", "rect": [2.75, 7.4, 3.14, 8.75], "face": "+x"},
+     {"t": "bed", "rect": [7.6, 3.03, 9.75, 4.63], "head": "+x"},
+     {"t": "wc", "at": [8.35, 9.25], "face": "-x"},
+     {"t": "shower", "rect": [6.36, 8.66, 7.25, 10.38]},
+     {"t": "wc", "at": [9.45, 12.0], "face": "-x"},
+     {"t": "shower", "rect": [8.6, 12.0, 9.75, 12.93]},
+     {"t": "sofa", "rect": [1.4, 2.2, 3.2, 3.6]}
+    ],
+    "callouts": [
+     {
+      "n": 1,
+      "at": [2.4, 2.2],
+      "title": "Glass-corner lounge, the best room upstairs",
+      "text": "Light comes from two sides. The glass faces the street to the WNW and the side road to the NNE, so expect evening sun on the long side and passers-by looking in."
+     },
+     {
+      "n": 2,
+      "at": [7.75, 9.95],
+      "title": "Toilet over the kitchen, venting into the slot",
+      "text": "Bedroom-02's WC sits over the kitchen. Its only window opens into the double-height slot above the dining and the hob."
+     },
+     {
+      "n": 3,
+      "at": [3.7, 10.35],
+      "title": "Main suite: the bed head points to the street side",
+      "text": "A generous 5.1 × 3.95 m suite with bay windows, but its study corner can only be reached through the bedroom. In Vastu terms the master bedroom is in the east, with the bed head to the WNW."
+     },
+     {
+      "n": 4,
+      "at": [8.15, 11.0],
+      "title": "Suite toilet over the utility",
+      "text": "Wet over wet, which is good for plumbing. In Vastu terms it is in the SE, which is tolerated but not preferred."
+     },
+     {
+      "n": 5,
+      "at": [5.57, 7.6],
+      "title": "A short, efficient corridor",
+      "text": "The stair, the lift and three doors all sit within 4 m."
+     },
+     {
+      "n": 6,
+      "at": [7.0, 4.0],
+      "title": "Bedroom-02: balcony and two-sided light",
+      "text": "The glass faces WNW and SSW, so this is the warmest bedroom on summer afternoons. It is also the Vastu master bedroom, being in the south-west."
+     }
+    ]
+   },
+   "revised": {
+    "sizes": {
+     "Children's Suite": "5.10 × 3.95",
+     "Master Bedroom": "3.45 × 4.40",
+     "Family Lounge": "5.10 × 3.60"
+    },
+    "furniture": [
+     {"t": "bed", "rect": [3.01, 11.25, 4.51, 13.33], "head": "+y"},
+     {"t": "desk", "rect": [1.1, 7.45, 1.62, 8.75], "face": "-x"},
+     {"t": "bed", "rect": [7.6, 3.03, 9.75, 4.63], "head": "+x"},
+     {"t": "cabinet", "rect": [9.2, 2.28, 9.75, 2.85], "label": "safe"},
+     {"t": "wc", "at": [8.35, 9.25], "face": "-x"},
+     {"t": "shower", "rect": [6.36, 8.66, 7.25, 10.38]},
+     {"t": "wc", "at": [9.45, 12.0], "face": "-x"},
+     {"t": "shower", "rect": [8.6, 12.0, 9.75, 12.93]},
+     {"t": "sofa", "rect": [1.4, 2.2, 3.2, 3.6]}
+    ],
+    "callouts": [
+     {
+      "n": 1,
+      "at": [7.0, 4.0],
+      "id": "F1",
+      "title": "Bedroom-02 becomes the master suite",
+      "text": "This is the true south-west room, the Vastu seat of the head of the family, with its own dressing room, bathroom and balcony. The bed head stays to the SSW, with a safe in the south-west corner. Ask for solar-control glass, because the glass faces WNW and SSW.",
+      "cost": "low"
+     },
+     {
+      "n": 2,
+      "at": [3.7, 10.6],
+      "id": "F2",
+      "title": "Suite-01 for the children",
+      "text": "The bed turns so its head sits against the solid wall between the two bay windows, pointing to the house's east. The study desk faces the north-north-east glass.",
+      "cost": "low"
+     },
+     {
+      "n": 3,
+      "at": [7.75, 9.95],
+      "id": "F3",
+      "title": "Master toilet window made fixed",
+      "text": "Fit fixed obscure glass so the toilet still borrows light from the slot but no longer airs into it, and add an exhaust fan ducted outside. Its WC still sits over the kitchen aisle, though not over the hob, so ask for a well-sealed sunken slab.",
+      "cost": "low"
+     },
+     {
+      "n": 4,
+      "at": [2.4, 2.2],
+      "id": "F4",
+      "title": "Family lounge stays",
+      "text": "A north-west lounge suits social use in Vastu. Put the heavier furniture on the sides away from the glass corner.",
+      "cost": "low"
+     }
+    ]
+   },
+   "ask": [
+    "Can the master toilet's window into the slot be fixed obscure glass, with an exhaust fan ducted outside?",
+    "What glass goes on the WNW and SSW faces? Ask for solar-control glass in the master bedroom and lounge.",
+    "Is the slab under the master toilet sunken and waterproofed over the kitchen? Ask for no pipes over the hob."
+   ]
+  },
+  "second": {
+   "as_drawn": {
+    "sizes": {
+     "Suite 2": "5.10 × 3.95",
+     "Indoor Party Area /Lounge": "3.75 × 3.75",
+     "Study /Home Office": "2.40 × 1.56",
+     "Outdoor Party Area/Lounge": "9.0 × 2.85 m, about 7.7 × 2.0 clear",
+     "Passageway": "1.05 × 5.60"
+    },
+    "furniture": [
+     {"t": "bed", "rect": [2.79, 9.0, 4.59, 11.2], "head": "-y"},
+     {"t": "desk", "rect": [6.45, 9.75, 8.65, 10.38], "face": "+y"},
+     {"t": "wc", "at": [9.45, 12.0], "face": "-x"},
+     {"t": "sofa", "rect": [6.2, 5.4, 8.5, 6.0]}
+    ],
+    "callouts": [
+     {
+      "n": 1,
+      "at": [6.1, 7.3],
+      "title": "The lounge is really the landing",
+      "text": "The stair arrives in the middle of a 3.75 m room, and the lift and the suite door open onto it too."
+     },
+     {
+      "n": 2,
+      "at": [7.0, 8.5],
+      "title": "A party floor with no toilet",
+      "text": "Guests on the terrace have to use the suite's bathroom or go down two floors. The developer's Option 4 puts a toilet exactly here."
+     },
+     {
+      "n": 3,
+      "at": [2.0, 3.45],
+      "title": "Terrace: 9 × 2.85 m on paper",
+      "text": "That is measured over the parapets. The clear floor between the planters is about 7.7 × 2.0 m. It faces WNW, so the pergola matters for evening sun."
+     },
+     {
+      "n": 4,
+      "at": [9.4, 7.9],
+      "title": "Walk-on glass over the slot",
+      "text": "It lets light down to the dining area. Check the slip rating and how rain is kept off, because the roof is open above the passage."
+     }
+    ]
+   },
+   "revised": {
+    "sizes": {
+     "Guest Suite": "5.10 × 3.95",
+     "Lounge": "3.75 × 3.75",
+     "Shared Toilet": "2.40 × 1.32"
+    },
+    "furniture": [
+     {"t": "bed", "rect": [3.01, 11.25, 4.51, 13.33], "head": "+y"},
+     {"t": "desk", "rect": [1.1, 7.45, 1.62, 8.75], "face": "-x"},
+     {"t": "wc", "at": [8.3, 9.95], "face": "-x"},
+     {"t": "sink", "at": [7.3, 10.15]},
+     {"t": "wc", "at": [9.45, 12.0], "face": "-x"},
+     {"t": "sofa", "rect": [6.2, 5.4, 8.5, 6.0]},
+     {"t": "planter", "rect": [8.6, 2.25, 9.8, 4.7], "label": "heavy planters"},
+     {"t": "tank", "rect": [7.5, 5.4, 8.75, 6.9], "label": "roof tank"}
+    ],
+    "callouts": [
+     {
+      "n": 1,
+      "at": [7.0, 8.5],
+      "id": "S1",
+      "title": "Shared toilet: Option 1's lounge with Option 4's toilet",
+      "text": "A 2.4 × 1.3 m toilet where Option 1 has its open home office. It stacks exactly over the master toilet, so the plumbing runs straight down, and it serves the terrace and lounge. Its window into the slot becomes fixed, with an exhaust fan.",
+      "cost": "medium"
+     },
+     {
+      "n": 2,
+      "at": [3.7, 10.6],
+      "id": "S2",
+      "title": "Guest suite",
+      "text": "Keep it for guests or grown-up children. The bed head goes against the wall between the bays, as on the first floor.",
+      "cost": "low"
+     },
+     {
+      "n": 3,
+      "at": [9.2, 2.6],
+      "id": "S3",
+      "title": "Weight at the terrace's south-west end",
+      "text": "Put the heavy planters and pergola posts at the Villa 56 end, which is true SW, and keep the side-road end light. This follows the remedy in your own Vastu study for the open west terrace.",
+      "cost": "low"
+     },
+     {
+      "n": 4,
+      "at": [8.1, 7.3],
+      "id": "S4",
+      "title": "Overhead tank and solar heater at the roof's south-west",
+      "text": "On the roof above this corner, set back from the front edge so it stays out of the street view. Ask the developer, because tanks often sit over the stair and lift core, which here is in the north and north-east.",
+      "cost": "low"
+     }
+    ]
+   },
+   "ask": [
+    "Can we have the Option 4 toilet together with the Option 1 open lounge? What does it cost?",
+    "Where will the overhead tank and solar heater stand? Ask for the roof's SW corner, set back from the street edge.",
+    "Can the window from the toilet into the slot be fixed obscure glass with an exhaust fan?",
+    "What slip rating does the walk-on glass have, and how is rain kept off it?"
+   ]
+  }
+ },
+ "vastu_rooms": {
+  "ground": {
+   "as_drawn": [
+    {
+     "room": "Main door and foyer",
+     "rect": [1.82, 7.35, 3.17, 8.85],
+     "fit": "yes",
+     "note": "Door faces NNE, in the exalted (uccha) part of the north side: the most important Vastu point, and it is right."
+    },
+    {
+     "room": "Living room",
+     "rect": [1.07, 9.0, 6.45, 12.97],
+     "fit": "yes",
+     "note": "Living room in the east is ideal."
+    },
+    {
+     "room": "Pooja cabinet",
+     "rect": [5.75, 11.45, 6.43, 12.95],
+     "fit": "no",
+     "note": "SE corner, on the kitchen wall; the worshipper faces SSW. It belongs in the NE, with the worshipper facing east."
+    },
+    {
+     "room": "Kitchen + utility",
+     "rect": [6.6, 8.49, 9.77, 12.97],
+     "fit": "yes",
+     "note": "The SE (Agneya) is the right zone for fire."
+    },
+    {
+     "room": "Hob",
+     "rect": [9.22, 9.55, 9.75, 10.3],
+     "fit": "no",
+     "note": "The cook faces SSW (should face east), and a WC sits over the kitchen."
+    },
+    {
+     "room": "Dining",
+     "rect": [4.97, 5.1, 9.77, 8.49],
+     "fit": "partial",
+     "note": "Next to the kitchen and hidden from the door, which is good. The table stands in the SW, clear of the centre."
+    },
+    {
+     "room": "Stair",
+     "rect": [1.82, 5.1, 4.82, 7.19],
+     "fit": "no",
+     "note": "Stairs belong in the S, SW or W; this one is in the north. It does climb clockwise, which is good."
+    },
+    {
+     "room": "Lift shaft",
+     "rect": [3.32, 7.35, 4.82, 8.85],
+     "fit": "partial",
+     "note": "A heavy core on the east edge of the centre."
+    },
+    {
+     "room": "Powder room (WC)",
+     "rect": [2.87, 6.16, 4.82, 7.2],
+     "fit": "no",
+     "note": "A WC in the north, next to the centre."
+    },
+    {
+     "room": "Guest bedroom",
+     "rect": [6.62, 1.35, 9.77, 4.95],
+     "fit": "partial",
+     "note": "The W/SW room is the seat of the head of the family or elders, not guests. Bed head SSW (good)."
+    },
+    {
+     "room": "Guest toilet",
+     "rect": [4.97, 2.55, 6.47, 4.95],
+     "fit": "yes",
+     "note": "The west is a preferred toilet zone."
+    },
+    {
+     "room": "Parking",
+     "rect": [0.0, 0.0, 4.82, 4.95],
+     "fit": "yes",
+     "note": "The NW (Vayavya) is ideal for vehicles."
+    }
+   ],
+   "revised": [
+    {
+     "room": "Main door and foyer",
+     "rect": [1.82, 7.35, 3.17, 8.85],
+     "fit": "yes",
+     "note": "Unchanged and right. Keep the shoe cabinet low and the foyer bright."
+    },
+    {
+     "room": "Pooja room",
+     "rect": [1.07, 9.0, 2.12, 10.85],
+     "fit": "yes",
+     "note": "NE, on the ground floor as Andhra practice prefers. The worshipper faces the house's east, and no toilet is above, below or beside it."
+    },
+    {
+     "room": "Living room",
+     "rect": [2.22, 9.0, 6.45, 12.97],
+     "fit": "yes",
+     "note": "East zone, with the heavy sofa on the room's S side and the NE corner given to the pooja."
+    },
+    {
+     "room": "Kitchen + scullery",
+     "rect": [6.6, 8.49, 9.77, 12.97],
+     "fit": "yes",
+     "note": "SE zone, unchanged."
+    },
+    {
+     "room": "Hob",
+     "rect": [8.9, 9.85, 9.62, 10.4],
+     "fit": "partial",
+     "note": "In the kitchen's SE corner on the house grid, with the cook facing the house's east (ESE, 28° off true east). On the true compass it lies in the S zone, because the plot is skewed. The open slot is above it, not a toilet."
+    },
+    {
+     "room": "Kitchen sink",
+     "rect": [7.55, 9.9, 8.15, 10.35],
+     "fit": "yes",
+     "note": "NNE of the hob, 1 m away: fire and water kept apart."
+    },
+    {
+     "room": "Dining",
+     "rect": [6.62, 5.1, 9.77, 8.44],
+     "fit": "partial",
+     "note": "Next to the kitchen, out of sight of the door and off the centre. SW is acceptable for dining but not ideal."
+    },
+    {
+     "room": "Lobby (centre)",
+     "rect": [4.97, 5.1, 6.45, 8.44],
+     "fit": "yes",
+     "note": "Kept open."
+    },
+    {
+     "room": "Laundry + handwash",
+     "rect": [2.87, 6.16, 4.82, 7.2],
+     "fit": "partial",
+     "note": "The WC has gone, as you asked. A laundry in the north is not the textbook place but is a mild point."
+    },
+    {
+     "room": "Stair",
+     "rect": [1.82, 5.1, 4.82, 7.19],
+     "fit": "no",
+     "note": "Fixed. See the deviations list."
+    },
+    {
+     "room": "Lift shaft",
+     "rect": [3.32, 7.35, 4.82, 8.85],
+     "fit": "partial",
+     "note": "Fixed. Keep the space around it open."
+    },
+    {
+     "room": "Elders' bedroom",
+     "rect": [6.62, 1.35, 9.77, 4.95],
+     "fit": "yes",
+     "note": "W/SW room for the elders or owners, with the bed head to the SSW."
+    },
+    {
+     "room": "Shared toilet",
+     "rect": [4.97, 2.55, 6.47, 4.95],
+     "fit": "yes",
+     "note": "West zone. Set the WC on the house's north-south axis."
+    },
+    {
+     "room": "Parking",
+     "rect": [0.0, 0.0, 4.82, 4.95],
+     "fit": "yes",
+     "note": "NW."
+    },
+    {
+     "room": "Sump / borewell (if any)",
+     "rect": [0.2, 9.2, 0.8, 10.6],
+     "fit": "yes",
+     "note": "If the villa has its own sump, put it in the NE strip by the side road, off the diagonal."
+    },
+    {
+     "room": "Sewer / septic chamber",
+     "rect": [3.4, 0.15, 4.6, 0.75],
+     "fit": "yes",
+     "note": "W/NW, on the street side."
+    }
+   ]
+  },
+  "first": {
+   "as_drawn": [
+    {
+     "room": "Lounge",
+     "rect": [0.92, 1.35, 6.17, 4.95],
+     "fit": "yes",
+     "note": "A social space in the NW is fine."
+    },
+    {
+     "room": "Bedroom-02",
+     "rect": [6.32, 2.25, 9.77, 6.67],
+     "fit": "partial",
+     "note": "The true SW room, best for the master bedroom, but planned as the second bedroom. Bed head SSW."
+    },
+    {
+     "room": "Bedroom-02 toilet",
+     "rect": [6.32, 8.6, 8.72, 10.42],
+     "fit": "partial",
+     "note": "The zone is tolerable, but the WC sits over the kitchen."
+    },
+    {
+     "room": "Suite-01 (master)",
+     "rect": [1.07, 9.0, 6.17, 12.97],
+     "fit": "no",
+     "note": "A master bedroom in the E; Andhra practice puts the couple in the SW. The bed head points WNW."
+    },
+    {
+     "room": "Suite-01 toilet",
+     "rect": [7.67, 10.57, 9.77, 12.97],
+     "fit": "partial",
+     "note": "A toilet in the SE (Agneya) is tolerated, not preferred."
+    },
+    {
+     "room": "Study corner",
+     "rect": [1.07, 7.35, 3.17, 8.85],
+     "fit": "partial",
+     "note": "The NE suits study, but the desk faces SSW. It should face N or E."
+    },
+    {
+     "room": "Stair",
+     "rect": [1.82, 5.1, 4.82, 7.19],
+     "fit": "no",
+     "note": "North."
+    },
+    {
+     "room": "Lift shaft",
+     "rect": [3.32, 7.35, 4.82, 8.85],
+     "fit": "partial",
+     "note": "East edge of the centre."
+    }
+   ],
+   "revised": [
+    {
+     "room": "Family lounge",
+     "rect": [0.92, 1.35, 6.17, 4.95],
+     "fit": "yes",
+     "note": "NW social space."
+    },
+    {
+     "room": "Master bedroom (was Bedroom-02)",
+     "rect": [6.32, 2.25, 9.77, 6.67],
+     "fit": "yes",
+     "note": "SW. Bed head SSW, with the safe in the SW corner opening north."
+    },
+    {
+     "room": "Master toilet",
+     "rect": [6.32, 8.6, 8.72, 10.42],
+     "fit": "partial",
+     "note": "S zone, which is acceptable. The WC is over the kitchen aisle but not over the hob. Set the WC on the north-south axis."
+    },
+    {
+     "room": "Children's suite (was Suite-01)",
+     "rect": [1.07, 9.0, 6.17, 12.97],
+     "fit": "yes",
+     "note": "An E bedroom suits children. Bed head to the house's east."
+    },
+    {
+     "room": "Suite toilet",
+     "rect": [7.67, 10.57, 9.77, 12.97],
+     "fit": "partial",
+     "note": "SE, stacked over the scullery. Remedy: WC on the north-south axis, an exhaust fan and a door closer."
+    },
+    {
+     "room": "Study corner",
+     "rect": [1.07, 7.35, 3.17, 8.85],
+     "fit": "yes",
+     "note": "NE, with the desk facing NNE."
+    },
+    {
+     "room": "Stair",
+     "rect": [1.82, 5.1, 4.82, 7.19],
+     "fit": "no",
+     "note": "Fixed."
+    },
+    {
+     "room": "Lift shaft",
+     "rect": [3.32, 7.35, 4.82, 8.85],
+     "fit": "partial",
+     "note": "Fixed."
+    }
+   ]
+  },
+  "second": {
+   "as_drawn": [
+    {
+     "room": "Open terrace",
+     "rect": [0.92, 2.12, 9.92, 4.78],
+     "fit": "partial",
+     "note": "Open in the W and NW while the built mass stands to the E, the reverse of the Vastu ideal, as your own study found."
+    },
+    {
+     "room": "Lounge",
+     "rect": [4.97, 5.1, 8.72, 8.85],
+     "fit": "partial",
+     "note": "A light-use room by the centre. Keep it uncluttered."
+    },
+    {
+     "room": "Home office",
+     "rect": [6.32, 8.85, 8.72, 10.42],
+     "fit": "yes",
+     "note": "S zone."
+    },
+    {
+     "room": "Suite 2",
+     "rect": [1.07, 9.0, 6.17, 12.97],
+     "fit": "partial",
+     "note": "An E bedroom suits guests or grown-up children. The bed head points WNW."
+    },
+    {
+     "room": "Suite 2 toilet",
+     "rect": [7.97, 10.57, 9.77, 12.97],
+     "fit": "partial",
+     "note": "SE, stacked."
+    },
+    {
+     "room": "Passage + walk-on glass",
+     "rect": [8.87, 5.1, 9.92, 10.57],
+     "fit": "partial",
+     "note": "The SW is an open void, where Vastu wants weight."
+    },
+    {
+     "room": "Stair",
+     "rect": [1.82, 5.1, 4.82, 7.19],
+     "fit": "no",
+     "note": "North."
+    }
+   ],
+   "revised": [
+    {
+     "room": "Open terrace",
+     "rect": [0.92, 2.12, 9.92, 4.78],
+     "fit": "partial",
+     "note": "Fixed. Heavy planters and pergola posts go at the SW end, light seating at the N end."
+    },
+    {
+     "room": "Lounge",
+     "rect": [4.97, 5.1, 8.72, 8.85],
+     "fit": "partial",
+     "note": "Kept light and open."
+    },
+    {
+     "room": "Shared toilet",
+     "rect": [6.32, 9.1, 8.72, 10.42],
+     "fit": "partial",
+     "note": "SSE: tolerated rather than preferred. It is chosen because it stacks exactly over the master toilet, and it stays out of the centre."
+    },
+    {
+     "room": "Guest suite",
+     "rect": [1.07, 9.0, 6.17, 12.97],
+     "fit": "yes",
+     "note": "E zone for guests. Bed head to the house's east."
+    },
+    {
+     "room": "Suite toilet",
+     "rect": [7.97, 10.57, 9.77, 12.97],
+     "fit": "partial",
+     "note": "SE, stacked over the first-floor suite toilet. Same remedies as on the first floor."
+    },
+    {
+     "room": "Tank + solar heater (roof)",
+     "rect": [7.5, 5.4, 8.75, 6.9],
+     "fit": "yes",
+     "note": "The highest, heaviest item sits in the SW, as Vastu asks."
+    },
+    {
+     "room": "Stair",
+     "rect": [1.82, 5.1, 4.82, 7.19],
+     "fit": "no",
+     "note": "Fixed."
+    }
+   ]
+  }
+ },
+ "vastu_checklist": {
+  "about": "The owner's own 17-point weighted Andhra Vastu checklist (Archive/V55_Vastu_Scoring_V1.xlsx), scored here on the 11.02.2026 plans with true-compass zones. Weights are the owner's report's own judgement, not a traditional measure.",
+  "rows": [
+   {
+    "c": "Main door in the exalted (uccha) half of its side",
+    "w": 10,
+    "a": 1,
+    "r": 1,
+    "why": "The NNE-facing door sits 56% along the north side from its west end, in the exalted half. Fixed and already right."
+   },
+   {
+    "c": "House aligned to the compass",
+    "fixed": "The plot's 28° skew.",
+    "w": 8,
+    "a": 0.5,
+    "r": 0.5,
+    "why": "The 28° skew is a site condition."
+   },
+   {
+    "c": "Kitchen in the SE",
+    "w": 10,
+    "a": 1,
+    "r": 1,
+    "why": "The kitchen block sits in the SE zone."
+   },
+   {
+    "c": "Cook faces east",
+    "w": 6,
+    "a": 0,
+    "r": 1,
+    "why": "Hob turned so the cook faces the house's east (ESE)."
+   },
+   {
+    "c": "Stove in the kitchen's SE, sink to the N or NE, fire and water apart",
+    "w": 4,
+    "a": 0.25,
+    "r": 0.75,
+    "why": "Hob in the kitchen's SE corner, sink to its north. On the true compass the hob is still in the house's S zone."
+   },
+   {
+    "c": "Main bedroom in the SW",
+    "w": 10,
+    "a": 0.5,
+    "r": 1,
+    "why": "Bedroom-02 becomes the master, and the elders take the ground-floor SW room."
+   },
+   {
+    "c": "NE light and open, living room in the N, E or NE",
+    "fixed": "The stair and lift core sits in the N and E.",
+    "w": 8,
+    "a": 0.5,
+    "r": 0.75,
+    "why": "The NE now holds the porch, foyer and pooja. The lift and stair still sit in the N and E."
+   },
+   {
+    "c": "Pooja in the NE, worshipper facing east",
+    "w": 8,
+    "a": 0,
+    "r": 1,
+    "why": "Pooja room in the NE on the ground floor."
+   },
+   {
+    "c": "Centre (Brahmasthan) free",
+    "fixed": "The lift shaft overlaps the centre.",
+    "w": 6,
+    "a": 0.25,
+    "r": 0.5,
+    "why": "The lobby stays open, but the lift shaft still touches the centre."
+   },
+   {
+    "c": "Stair in the S, SW or W",
+    "fixed": "The stair is in the north.",
+    "w": 6,
+    "a": 0,
+    "r": 0,
+    "why": "In the north. Fixed unless the core moves."
+   },
+   {
+    "c": "No toilets in the NE, SW or centre",
+    "w": 8,
+    "a": 0.5,
+    "r": 0.75,
+    "why": "The powder-room WC is gone. The SE suite toilets upstairs remain, which Vastu tolerates."
+   },
+   {
+    "c": "No toilet above the stove or pooja",
+    "w": 4,
+    "a": 0.5,
+    "r": 0.75,
+    "why": "Nothing over the hob or pooja. A WC is still over the kitchen aisle."
+   },
+   {
+    "c": "Parking in the NW",
+    "w": 4,
+    "a": 1,
+    "r": 1,
+    "why": "Already right."
+   },
+   {
+    "c": "Dining near the kitchen, in E/W, not seen from the door",
+    "w": 4,
+    "a": 0.75,
+    "r": 0.75,
+    "why": "Next to the kitchen and hidden from the door, but in the SW."
+   },
+   {
+    "c": "Sleeping with the head to the S or E",
+    "w": 4,
+    "a": 0.5,
+    "r": 1,
+    "why": "All beds point SSW or ESE, the house's south or east."
+   },
+   {
+    "c": "SW heavier and higher than NE",
+    "fixed": "The double-height slot and open terrace sit to the S and W.",
+    "w": 8,
+    "a": 0.25,
+    "r": 0.5,
+    "why": "Tank, solar heater and heavy planters at the SW. The slot is still a void there."
+   },
+   {
+    "c": "More open space to the N and E than to the S and W",
+    "fixed": "The plot's setbacks and the terrace are fixed.",
+    "w": 6,
+    "a": 0.5,
+    "r": 0.5,
+    "why": "Site layout, fixed."
+   }
+  ]
+ },
+ "scores": {
+  "about": "Architecture scores out of 10. 'overall' is the plain average of the nine architecture scores; Vastu fit is reported separately as a lens.",
+  "rows": [
+   {
+    "k": "Circulation",
+    "a": 6.0,
+    "r": 7.0,
+    "why": "The compact central core keeps vertical routes short, but the ground-floor dining area doubles as the corridor and there is no service route."
+   },
+   {
+    "k": "Privacy and zoning",
+    "a": 6.0,
+    "r": 7.0,
+    "why": "Each floor has a clear use, but the living room is on view from the door, and the guest room and powder room open onto the dining area."
+   },
+   {
+    "k": "Daylight and ventilation",
+    "a": 6.5,
+    "r": 7.0,
+    "why": "Generous glass and a skylight slot, but the glass faces close boundaries, the kitchen has no window and two toilets vent into the slot."
+   },
+   {
+    "k": "Space efficiency",
+    "a": 7.0,
+    "r": 7.0,
+    "why": "Almost no corridor and well-proportioned rooms, but the foyer is tiny and the second floor is cut up."
+   },
+   {
+    "k": "Storage",
+    "a": 5.0,
+    "r": 6.0,
+    "why": "Walk-in closets in the suites, but no store room, linen cupboard or foyer storage."
+   },
+   {
+    "k": "Flexibility and ageing in place",
+    "a": 7.5,
+    "r": 8.0,
+    "why": "A ground-floor bedroom suite plus a lift to every floor, but three steps up to the front door and a small lift car."
+   },
+   {
+    "k": "Bathrooms",
+    "a": 6.5,
+    "r": 7.5,
+    "why": "Every bedroom has its own bathroom, but there is a WC under the stair, one over the kitchen and none on the party floor."
+   },
+   {
+    "k": "Kitchen and service",
+    "a": 5.0,
+    "r": 6.5,
+    "why": "The open kitchen has no window, the hob sits under a void that reaches the bedrooms, the utility is small and everything comes in through the living room."
+   },
+   {
+    "k": "Outdoor connection",
+    "a": 6.0,
+    "r": 6.0,
+    "why": "Balcony and terrace, but the ground floor has no usable garden and the terrace faces the evening sun."
+   }
+  ],
+  "vastu": {
+   "k": "Vastu fit (optional lens)",
+   "why": "From your own 17-point checklist. Most of what is still missing is fixed by the stair, the plot's skew and the site."
+  }
+ },
+ "changes_cost": {
+  "low": "Furniture, room use, fixed glass, cabinets: a few days' work, little or no cost if agreed before fit-out.",
+  "medium": "New internal partitions or moved plumbing points: must be agreed before brickwork, sunken slabs and plumbing first-fix.",
+  "high": "Moving the stair, lift, cut-out or structure: a redesign and new structural drawings."
+ }
+}
