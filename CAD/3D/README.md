@@ -19,7 +19,7 @@ the whole model, renders and tour are regenerated.
 | `renders/` | Stills: `exterior/`, `interiors/`, `views/` | – |
 | `tour/index.html` | 360° walkthrough (open with `open_tour.bat`) | – |
 | `tools/` | The scripts (see "How it works") | Only to change behaviour |
-| `assets/` | Poly Haven CC0 models (furniture, plants, decor), downloaded by `tools/fetch_assets.py`; not in git (~1.3 GB) | – |
+| `assets/` | Poly Haven CC0 models (furniture, plants, decor), PBR textures and sky HDRIs, downloaded by `tools/fetch_assets.py` (lists: `tools/assets_manifest*.json`); not in git (~1.6 GB) | – |
 
 ## Everyday use
 
@@ -32,12 +32,13 @@ Double-click, or run from a terminal in this folder. On a Mac use `./build.sh` w
 | `build.bat exterior` | + exterior stills (draft, ~1 min) |
 | `build.bat interiors` | + one still per room (draft, ~3 min) |
 | `build.bat tour` | + 360° panoramas and the walkthrough page (draft, ~20 min) |
-| `build.bat all final` | Everything at final quality. Slow (an hour or more): start it and leave it. |
+| `build.bat all final` | Everything at final quality: 1920×1080 stills, 4096×2048 panoramas. Slow (several hours on an M4 Pro GPU): start it and leave it. |
 | `open_tour.bat` | Opens the walkthrough in your browser. Close the black window when done. |
 | `open_interior.bat` | Opens `interior.blend` in Blender. |
 | `open_tour.command`, `open_interior.command` | The same on a Mac (double-click in Finder). |
 
-Draft renders are for checking; use `final` for the pictures you keep.
+Draft renders are for checking; use `final` for the pictures you keep. `preview` (640×360, a few seconds) is for
+quick looks at one camera: `blender -b interior.blend -P tools/blender/render.py -- "Camera - ground - Living Area" preview`.
 
 ## Changing the architecture
 
@@ -60,10 +61,11 @@ overwrite `house.json` unless you pass `--force`, because hand edits would be lo
 - `floor_finishes`: floor material by room name (first match wins; `*` = everything else).
 - `planters`, `box_frames`, `glass_balustrades`, `pergolas`, `site.frontage_beds`: positions and sizes. The
   `landscape` section chooses the Poly Haven plant models used for hedges, creepers, vines and the lawn.
-- `sun`: date and time of day for the lighting. `north_angle_deg` is **0 until we know which way the
+- `sun`: date and time of day for the lighting (15 Dec, 11:00: the street facade is sunlit, with dappled tree shade). `north_angle_deg` is **0 until we know which way the
   villa faces** – set it to the angle of true north measured clockwise from the top of the drawing.
-- Materials are defined in `tools/blender/materials.py`: 24 of them (render_white, terracotta_fluted,
-  marble_floor, wood_laminate, teak, …). Any name from that list can be used in design.json.
+- Materials are defined in `tools/blender/materials.py` (render_white, terracotta_fluted, marble_floor,
+  wood_laminate, teak, …): Poly Haven PBR textures with per-tile variation, and a procedural fallback when the
+  textures are not downloaded. Any name from that list can be used in design.json.
 
 ## Interior design in Blender (`interior.blend`)
 
@@ -85,7 +87,8 @@ Tips:
   viewport and use *Object → Library Override → Make → Selected & Content*, then change the material.
   For a permanent finish change, edit `design.json` instead so it survives rebuilds.
 - Furniture: *File → Append* from any .blend, or *File → Import* (glTF/FBX/OBJ) from a model library.
-- If you add any lights to *Lighting*, the automatic per-room ceiling lights used for renders are switched off.
+- Lighting is daylight through the windows (a Poly Haven sky HDRI plus a sun lamp at the design.json time), with
+  the cove LEDs, downlights and lamps as warm accents. Each shot is metered for its own exposure.
 - Dimensions: *N* panel → Item shows sizes; units are metres.
 
 ## Furniture (`source/furniture.json`)
@@ -150,7 +153,7 @@ keep them darker than they look on screen.
 
 ## The walkthrough (`tour/`)
 
-`build.bat tour` puts a 360° camera at eye height (1.55 m) in each room, renders an equirectangular
+`build.bat tour` places 360° viewpoints at eye height (1.6 m), one to three per room, clear of furniture, renders an equirectangular
 panorama, and `tools/make_tour.py` writes `tour/index.html` (no Blender needed; plain Python 3) with:
 
 - white circles: walk to another spot you can see from here (walls block, doors/glass don't),
@@ -215,6 +218,8 @@ PDF plans --tools/extract_house.py--> source/house.json --+
   terracotta frame around the first-floor glass corner, hedge planters, white pergola on the terrace).
   The brochure shows a typical villa, so details may differ on site.
 - Orientation (north) is not known yet: north is assumed to be the top of the drawing.
-- Materials are procedural (no image textures yet), except the Poly Haven models, which bring their own.
+- Interior details (false ceilings with LED coves, downlights, skirting, doors, lift doors, stair rail, shower glass,
+  pebble court) are generated by `tools/blender/arch_details.py` into Architecture → *Interior details*.
+- Neighbouring villas are copies of this villa's facade; the street, trees and planting are illustrative.
 - Furniture positions are read off the plan drawings to about ±5 cm; sizes are standard (king bed 1.8 × 2.2 m,
   wardrobes 2.4 m high, counters 0.9 m).
