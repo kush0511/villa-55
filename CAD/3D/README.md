@@ -58,7 +58,8 @@ overwrite `house.json` unless you pass `--force`, because hand edits would be lo
   A rule picks faces by floor, a plan region `[x0, y0, x1, y1]` and the direction the face looks
   (`N/S/E/W`; S is the street). Inside rules pick walls by room (e.g. bathroom tiles).
 - `floor_finishes`: floor material by room name (first match wins; `*` = everything else).
-- `planters`, `box_frames`, `glass_balustrades`, `pergolas`, `site.trees`/`shrubs`: positions and sizes.
+- `planters`, `box_frames`, `glass_balustrades`, `pergolas`, `site.frontage_beds`: positions and sizes. The
+  `landscape` section chooses the Poly Haven plant models used for hedges, creepers, vines and the lawn.
 - `sun`: date and time of day for the lighting. `north_angle_deg` is **0 until we know which way the
   villa faces** – set it to the angle of true north measured clockwise from the top of the drawing.
 - Materials are defined in `tools/blender/materials.py`: 24 of them (render_white, terracotta_fluted,
@@ -213,8 +214,7 @@ PDF plans --tools/extract_house.py--> source/house.json --+
 - Facade treatment follows the brochure renders (terracotta fluting at the car porch and entry, the
   terracotta frame around the first-floor glass corner, hedge planters, white pergola on the terrace).
   The brochure shows a typical villa, so details may differ on site.
-- Orientation (north) and neighbouring villas are not known yet: north is assumed to be the top of
-  the drawing and neighbours are left out (`site.neighbours` in design.json).
+- Orientation (north) is not known yet: north is assumed to be the top of the drawing.
 - Materials are procedural (no image textures yet), except the Poly Haven models, which bring their own.
 - Furniture positions are read off the plan drawings to about ±5 cm; sizes are standard (king bed 1.8 × 2.2 m,
-  wardrobes 2.4 m high, counters 0.9 m). Bathrooms have simple fixtures only; the shower glass is not modelled.
+  wardrobes 2.4 m high, counters 0.9 m).
