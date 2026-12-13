@@ -61,7 +61,7 @@
  ],
 
  "site": {
-  "about": "Street, plot planting and the neighbourhood, laid out from the brochure master plan (p.11): Villa 55 is the east end of the row 55-64, a corner plot. Its street (y < 0, facing 28 deg east of north) has Villas 87, 86, ... opposite; the side road runs along its x = 0 side (east-south-east), with the planted verge, the service yard, the open STRR land, the park and the clubhouse beyond; Villa 44 backs directly onto it (rear_gap 0), Villas 45-52 sit across the side road behind that. y < 0 is the street. Trees [x, y, height(, role)]. frontage_beds are planters on the street side of the plot (balls: [x, y, radius, centre height]). Everything on the plot and its frontage is repeated on the neighbours.",
+  "about": "Street, plot planting and the neighbourhood, laid out from the brochure master plan (p.11): Villa 55 is the east end of the row 55-64, a corner plot. Its street (y < 0, facing WNW, 298 deg) has Villas 87, 86, ... opposite; the side road runs along its x = 0 side (NNE, the main-door side), with the planted verge, the service yard, the open STRR land, the park and the clubhouse beyond; Villa 44 backs directly onto it (rear_gap 0), Villas 45-52 sit across the side road behind that. y < 0 is the street. Trees [x, y, height(, role)]. frontage_beds are planters on the street side of the plot (balls: [x, y, radius, centre height]). Everything on the plot and its frontage is repeated on the neighbours.",
   "plot_ground": "lawn",
   "street": {"frontage": 0.9, "footpath": 0.9, "kerb": 0.15, "carriageway": 4.8, "note": "about 8.7 m between plot fronts (master plan)"},
   "corner": {"side": "x0", "footpath": 1.2, "kerb": 0.15, "carriageway": 4.8, "y_from": -46.0, "y_to": 36.132,
@@ -120,15 +120,15 @@
  },
 
  "sun": {"location": "Devanahalli, Bengaluru", "latitude": 13.24, "longitude": 77.71,
-         "north_angle_deg": 152, "date": "2026-05-20", "time": "09:00",
-         "note": "north_angle_deg: rotation of true north from the plan's +y (the top of the sheet), clockwise. Villa 55 faces 28 deg east of north (V55 directions sheet), so the plan's -y (the street) points to azimuth 28 and true north is 152 deg clockwise from +y. 20 May, 09:00: morning sun from the east-north-east lights both the street front and the corner side."},
+         "north_angle_deg": 242, "date": "2026-05-20", "time": "16:00",
+         "note": "north_angle_deg: rotation of true north from the plan's +y (the top of the sheet), clockwise. The main door faces 28 deg east of north (V55 directions sheet) and opens on the x = 0 side, so the plan's -x points to azimuth 28, -y (the street) to 298, +y (the rear) to 118 and +x (Villa 56) to 208; true north is 242 deg clockwise from +y. The street front only gets sun in the afternoon and the corner side only in the morning; 20 May, 16:00 (sun 285 deg, 36 deg up) lights the street front like the brochure renders."},
 
  "exterior_cameras": [
   {"name": "Exterior - street view", "at": [7.53, -7.4, 1.6], "look_at": [5.03, 3.0, 4.0], "lens": 18},
   {"name": "Exterior - corner view", "at": [-6.9, -7.3, 1.6], "look_at": [4.0, 5.5, 4.6], "lens": 18},
   {"name": "Exterior - side road", "at": [-4.0, 31.0, 1.6], "look_at": [-0.5, 2.0, 4.5], "lens": 20},
-  {"name": "Exterior - aerial north-east", "at": [-22.0, -30.0, 26.0], "look_at": [3.0, 6.0, 2.0], "lens": 26},
-  {"name": "Exterior - aerial north-west", "at": [24.7, -18.0, 17.0], "look_at": [5.33, 5.86, 3.5], "lens": 26},
+  {"name": "Exterior - aerial over the corner", "at": [-22.0, -30.0, 26.0], "look_at": [3.0, 6.0, 2.0], "lens": 26},
+  {"name": "Exterior - aerial over the street", "at": [24.7, -18.0, 17.0], "look_at": [5.33, 5.86, 3.5], "lens": 26},
   {"name": "Exterior - terrace", "at": [8.6, 2.6, 8.07], "look_at": [1.5, 4.2, 7.87], "lens": 18}
  ]
 }

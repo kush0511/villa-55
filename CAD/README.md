@@ -92,7 +92,8 @@ doors, windows, stairs, fixtures, furniture and room labels.
 * SketchUp (Import → DXF, units = inches), Blender (DXF importer) and FreeCAD
   (Draft → Upgrade → Extrude) can all use these files directly.
 * Orientation note from `V55 Unofficial Custom Directions.pdf`: for Villa 55 the main door
-  faces 28° east of north. That's relevant for sun studies; it is not drawn on these sheets.
+  faces 28° east of north. The main door opens on the corner (side-road) side, so the street
+  front faces WNW (298°). That's relevant for sun studies; it is not drawn on these sheets.
 
 ## Room-size audit
 
