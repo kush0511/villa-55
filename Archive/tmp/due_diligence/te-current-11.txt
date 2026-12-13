@@ -1,0 +1,240 @@
+V30a
+V30b
+V30d
+V50a
+30
+26
+16
+14
+ElectricalPanel
+OWC/STP
+GASBANK
+STP
+UNDERGROUND
+TANK
+Rajankunte
+ 1 7 M EXISTING ACCESS  ROAD
+RAILWAY TRACK
+BIAL RoadBIAL Road
+RESERVED FOR ROAD WIDENING (1117.83 SMT)
+GAS BANK
+C E N T R A L  G R E E N
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 10 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 10 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+12 M WIDE ROAD
+ 10 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 10 M WIDE DRIVEWAY
+ 10 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+12 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+12 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+12 M WIDE ROAD
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+12 M WIDE ROAD
+ 9 M WIDE DRIVEWAY
+12 M WIDE ROAD
+12 M WIDE ROAD
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+12 M WIDE ROAD
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY12 M WIDE ROAD
+ 10 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+ 9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+P2
+P1
+P3
+P4
+P5
+MASTER DEVELOPMENT LAND
+LEGEND:
+PROJECT LAND
+ Total Nos. of Units 86 Nos.
+V50a UNIT  : 5120 Sqft.
+Plot Size: 55' x 67'
+Plot Size: 46' x 98'5''
+V30b UNIT  : 3255 Sqft.
+V30d UNIT : 3183 Sqft.
+Plot Size: 52'5" x 67'
+14 Nos.
+26 Nos.
+16 Nos.
+Plot Size: 53' x 67'
+V30a  UNIT  : 3200 Sqft. 30 Nos.
+67 69 71 73 75 77 78 79
+43 45 47 49 51 53 55 57
+56
+42 44 46 48 50 52 54
+2931 27 25 23 21 19 17
+130
+131
+132
+133
+167 169
+171 173
+175
+176 178
+180 182
+184
+177 179
+181 183
+185
+186 188
+190 192
+194 196 198
+187 189
+191 193
+195 197
+199
+200 202
+204 206
+208 210
+212
+201 203 205 207 209 211
+215
+216
+217
+218
+222
+224
+225
+226
+PHASE IIA
+Legend
+Nos.
+86
+Unit Type
+Total no. of units
+Block Plan
+14, 15
+(Phase IIA)
+Master Development Land
+Project Land
+Plot Size: 53’x 67’
+Plot Size: 55’x 67’
+Plot Size: 52’5”x 67’
+Plot Size: 46’x 98’5’’
+Master Plan
+Phase lIA
+MASTER PLAN - PHASE I
+As per the provisions of the Copyright Act, copyright in all the drawings and in the work executed from them, shall remain the property of the architect. Drawings and specifications as instruments of service are the property of the architect whether the work for which they are made be executed or not and are not to be used on any other work except by agreement.
+'Imagine', 78, ITPL Main Road,EPIP
+Zone, Whitefield,  Bangalore-560066 India
+T+91 80 4245 3333 F +91 80 4245 3804
+U www.total-environment.com,
+   E sales@total-environment.com
+A R C H I T E C T S
+A F T E R    T H E    R A I N    -   B E T T A H A L A S U R
+A Total Environment Project V44m.01.02
+Note : Boundary line arround the V35 type subject to change as per site.
+9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+79
+56545250
+48
+2527
+46
+44
+2931
+42
+23 21 19 17
+78
+7775
+73716967
+4543
+4947
+51 53
+5755
+Block Plan
+13, 16, 17, 18, 19, 20 Clubhouse
+(Phase IIA)
+MASTER PLAN - PHASE IIA
+As per the provisions of the Copyright Act, copyright in all the drawings and in the work executed from them, shall remain the property of the architect. Drawings and specifications as instruments of service are the property of the architect whether the work for which they are made be executed or not and are not to be used on any other work except by agreement.
+'Imagine', 78, ITPL Main Road,EPIP
+Zone, Whitefield,  Bangalore-560066 India
+T+91 80 4245 3333 F +91 80 4245 3804
+U www.total-environment.com,
+   E sales@total-environment.com
+A R C H I T E C T S
+A F T E R    T H E    R A I N    -   B E T T A H A L A S U R
+A Total Environment Project V44m.02.02
+Note : Boundary line arround the V35 type subject to change as per site.
+9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+12 M WIDE DRIVEWAY
+222
+218
+217
+216
+215
+224
+225
+226
+133
+132
+131
+130
+MASTER PLAN - PHASE IIB
+As per the provisions of the Copyright Act, copyright in all the drawings and in the work executed from them, shall remain the property of the architect. Drawings and specifications as instruments of service are the property of the architect whether the work for which they are made be executed or not and are not to be used on any other work except by agreement.
+'Imagine', 78, ITPL Main Road,EPIP
+Zone, Whitefield,  Bangalore-560066 India
+T+91 80 4245 3333 F +91 80 4245 3804
+U www.total-environment.com,
+   E sales@total-environment.com
+A R C H I T E C T S
+A F T E R    T H E    R A I N    -   B E T T A H A L A S U R
+A Total Environment Project V44m.03.02
+Note : Boundary line arround the V35 type subject to change as per site.
+9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+9 M WIDE DRIVEWAY
+211209
+207205203
+201
+202
+204 206
+208 217-7
+212
+200
+187
+186
+190 192
+194 196
+198-1
+177
+176
+167 169
+171 173
+175
+184
+180 182
+178
+181 183
+185
+179-1
+188-2
+189
+191 193
+195 197
+199
+12 13
+N

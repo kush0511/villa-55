@@ -1,0 +1,74 @@
+{
+  "purpose": "Evidence notes for Andhra/Telugu residential Vastu review; accessed 23 October 2026.",
+  "approach": "Use a declared conservative Telugu household convention, recognize practitioner disagreement, and describe traditional preferences without asserting health or financial causation. The assessment score is a report-specific comparison rubric, not a classical or certified metric.",
+  "sources": [
+    {
+      "id": "R1",
+      "title": "The Great Indian Vaastu Shastra for a Common Man",
+      "author": "Sree Chilakamarthi Prabhakar Chakravarthy Sarma",
+      "url": "https://chilakamarthi.com/files/documents/60b25563-2f24-4aba-b554-fd292d164b19.pdf",
+      "local_copy": "tmp/pdfs/chilakamarthi_reference.pdf",
+      "regional_basis": "Author's own website and author biography identify Rajahmundry, Andhra Pradesh, Telugu Panchangam authorship and traditional study at Bhadrachalam/Chittoor.",
+      "regional_bio_url": "https://chilakamarthi.com/",
+      "notes": "Printed pp10–13: puja NE, also E/N; kitchen SE, NW secondary; cooking E; separate sink. pp14–18: SW owner bedroom, S/W alternatives, NW guest, W/NW children; sleeping head S/E. p17 distinguishes bathing space from WC. p20: stairs S/SW preferred, no NE; E-to-W or N-to-S first ascent, clockwise turns, but N/W exceptions in text. pp23–24 favor WNW entrance over WSW. p43 gives N/E more open, S/W taller/heavier; west-road gate W/NW, avoid SW. These are traditional preferences, not evidence of claimed outcomes.",
+      "citation_pages": {"puja": "printed 10–11; PDF 24–25", "kitchen": "printed 11–13; PDF 25–27", "bedroom": "printed 14–16; PDF 28–30", "toilets": "printed 17–18; PDF 31–32", "stairs": "printed 20; PDF 34", "entrances": "printed 23–24; PDF 37–38", "building": "printed 43; PDF 57"}
+    },
+    {
+      "id": "R2",
+      "title": "Vaastu Shastra for House Construction in North Andhra Pradesh",
+      "author": "Creative Constructions",
+      "url": "https://www.creativeconstructions.ind.in/blog-vaastu-guide-north-andhra",
+      "notes": "North Andhra construction practitioner's guide explicitly covers Srikakulam, Vizag and Vizianagaram. SE kitchen, SW master, NE puja, N/E/NE hall, NW guest, W children. Stair preference S/SW/W, avoiding NE/centre. Toilets accepted S/SW/W/NW, away from NE/centre and puja above/below; avoid sharing kitchen wall. West dining preferred; N/E openness. Its acceptance of SW toilets differs from SubhaVaastu. Its nine-pada door convention should not be mixed with eight/32-zone schemes. Use broad placement only until boundary, bearing and wall dimensions are surveyed."
+    },
+    {
+      "id": "R3",
+      "title": "Useful Tips on Staircase",
+      "author": "SubhaVaastu",
+      "url": "https://www.subhavaastu.com/vastu-tips-staircase.html",
+      "notes": "Internal stairs SE/S/W/NW accepted; N/E/NE disfavored; internal SW disfavored here despite other schools preferring SW. External SW is accepted under conditions. First flight E-to-W or N-to-S. The page rejects a compulsory step count and warns that artificial extra steps can cause falls. Strong practical implication: classify NW stairs as school-dependent, avoid remaking safe risers solely for odd/even counts. Heavy stairs extending into true north deserve a moderate directional compromise, not an automatic NE-failure rating."
+    },
+    {
+      "id": "R4",
+      "title": "Vastu Master Bedroom / Sleeping Positions",
+      "author": "SubhaVaastu",
+      "url": "https://www.subhavaastu.com/bedroom-vastu.html",
+      "notes": "SW owner bedroom first preference, S/W alternatives; NW better guest/secondary room and a mismatch for principal owner. NE master disfavored. Head S/E preferred. Assess actual occupancy, bed and door separately from a marketing label. The article openly acknowledges conflicting rules and contextual exceptions. Do not repeat claimed disease, financial, or relationship outcomes as facts."
+    },
+    {
+      "id": "R5",
+      "title": "Pooja Room Vastu",
+      "author": "SubhaVaastu",
+      "url": "https://www.subhavaastu.com/vastu-pooja-room.html",
+      "notes": "NE is a traditional first preference, with alternatives available; SW shrine disfavored. Avoid common toilet wall and opposite bathroom door, storage clutter and placing shrine over stove. Unlike the Chilakamarthi book's ground-floor preference, this source accepts upper-floor puja if accessible and clean. Therefore absence of a shrine on every upper floor is not a defect; one household shrine is sufficient."
+    },
+    {
+      "id": "R6",
+      "title": "Bathroom and Toilet Vastu Tips",
+      "author": "SubhaVaastu",
+      "url": "https://www.subhavaastu.com/vastu-tips-bathroom.html/",
+      "notes": "Accepts NW/SE bath/toilet under room-specific conditions, discourages SW/NE. Distinguishes bath-only space from WC and considers door position. Together with R2 this proves meaningful local variation in SW and SE toilet preferences. Grade SW upper toilets as unfavorable under the declared conservative convention but disputed, not an uncontested universal Andhra prohibition. Fixture alignment, plumbing, ventilation and waterproofing need actual drawings."
+    },
+    {
+      "id": "R7",
+      "title": "Kitchen Vastu Tips",
+      "author": "SubhaVaastu",
+      "url": "https://www.subhavaastu.com/vastu-tips-kitchen.html/",
+      "notes": "Kitchen SE first, NW second; cook E, sink NE in kitchen; maintain separation where practical. Cabinets/heavy stores S/W/SW, lighter NE. NE kitchen disfavored. Cross ventilation practical priority. Platform and paint details vary and should receive small weight compared with the whole-house kitchen sector. A room spanning S/SE gets partial credit until hob position and cooking-facing are known."
+    },
+    {
+      "id": "R8",
+      "title": "West Facing House Vastu",
+      "author": "SubhaVaastu",
+      "url": "https://www.subhavaastu.com/vastu-west-direction.html/",
+      "notes": "West entry itself is acceptable with appropriate placement. Keep E/N lighter and more open; assess actual bearing, doorway and plot rather than name. Do not derive precise numbered padas from a rotated marketing plan. R1 pp23–24 gives the more directly Telugu WNW-vs-WSW preference."
+    }
+  ],
+  "scoring_guidance": {
+    "statement": "The cited sources do not supply the proposed 100-point weighted scoring system; label it the report's own explicit rubric.",
+    "missing_data": "Do not count unknowns as passes or failures. Show assessed points, maximum assessed, coverage and provisional score; separate layout score from bearing certainty.",
+    "comparison": "A comparable whole-villa score should not simply average floor percentages when floors have different applicable items. Aggregate earned and applicable points or declare equal-floor weighting.",
+    "avoid_double_count": "Avoid penalizing the same staircase footprint independently as stair location, north openness and centre obstruction without explaining separate effects.",
+    "traditional_disagreement": "Give partial credit or a score range for SW toilets or NW stairs rather than treating all practitioner variants as certain failure.",
+    "scope": "No scientific inference about future health, wealth, fertility or family relationships can be drawn from these scores. Structural, ventilation, fire egress, accessibility and sanitary requirements take priority over directional preferences."
+  }
+}

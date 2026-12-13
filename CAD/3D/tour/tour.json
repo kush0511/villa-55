@@ -1,0 +1,210 @@
+[
+ {
+  "id": "ground-utility",
+  "room": "Utility",
+  "level": "ground",
+  "x": 8.140000343322754,
+  "y": 12.165499687194824,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-living-area",
+  "room": "Living Area",
+  "level": "ground",
+  "x": 4.676300048828125,
+  "y": 10.175600051879883,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-kitchen",
+  "room": "Kitchen",
+  "level": "ground",
+  "x": 8.118200302124023,
+  "y": 10.162599563598633,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-foyer",
+  "room": "Foyer",
+  "level": "ground",
+  "x": 2.522900104522705,
+  "y": 8.291500091552734,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-entry-porch",
+  "room": "Entry Porch",
+  "level": "ground",
+  "x": 0.8102999925613403,
+  "y": 8.278499603271484,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-dining",
+  "room": "Dining",
+  "level": "ground",
+  "x": 6.44920015335083,
+  "y": 7.342100143432617,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-powder-room",
+  "room": "Powder Room",
+  "level": "ground",
+  "x": 3.84525,
+  "y": 6.6815,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-guest-bedroom",
+  "room": "Guest Bedroom",
+  "level": "ground",
+  "x": 8.54010009765625,
+  "y": 4.1666998863220215,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "ground-toilet",
+  "room": "Toilet",
+  "level": "ground",
+  "x": 5.95550012588501,
+  "y": 3.7207000255584717,
+  "z": 1.9299999952316285
+ },
+ {
+  "id": "first-suite-01",
+  "room": "Suite-01",
+  "level": "first",
+  "x": 3.682800054550171,
+  "y": 12.178099632263184,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-walk-in-closet",
+  "room": "Walk In Closet",
+  "level": "first",
+  "x": 6.808300018310547,
+  "y": 11.87660026550293,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-toilet",
+  "room": "Toilet",
+  "level": "first",
+  "x": 8.592499732971191,
+  "y": 11.861599922180176,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-toilet-2",
+  "room": "Toilet",
+  "level": "first",
+  "x": 7.699399948120117,
+  "y": 9.218000411987305,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-study",
+  "room": "Study",
+  "level": "first",
+  "x": 1.8873000144958496,
+  "y": 8.204299926757812,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-walk-in-closet-2",
+  "room": "Walk In Closet",
+  "level": "first",
+  "x": 7.509200096130371,
+  "y": 7.684199810028076,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-bedroom-02",
+  "room": "Bedroom-02",
+  "level": "first",
+  "x": 7.657100200653076,
+  "y": 5.969600200653076,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-indoor-party-area-lounge",
+  "room": "Indoor Party Area /Lounge",
+  "level": "first",
+  "x": 5.153500080108643,
+  "y": 3.797100067138672,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "first-balcony",
+  "room": "Balcony",
+  "level": "first",
+  "x": 8.046189439240313,
+  "y": 1.3571417424613998,
+  "z": 4.970000076293945
+ },
+ {
+  "id": "second-suite-2",
+  "room": "Suite 2",
+  "level": "second",
+  "x": 3.794300079345703,
+  "y": 12.617600440979004,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-walk-in-closet",
+  "room": "Walk In Closet",
+  "level": "second",
+  "x": 6.979800224304199,
+  "y": 11.892900466918945,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-toilet",
+  "room": "Toilet",
+  "level": "second",
+  "x": 8.4201,
+  "y": 11.76655,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-study-home-office",
+  "room": "Study /Home Office",
+  "level": "second",
+  "x": 7.536900043487549,
+  "y": 9.293399810791016,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-study",
+  "room": "Study",
+  "level": "second",
+  "x": 1.886199951171875,
+  "y": 8.20460033416748,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-passageway",
+  "room": "Passageway",
+  "level": "second",
+  "x": 5.4192,
+  "y": 3.4496,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-indoor-party-area-lounge",
+  "room": "Indoor Party Area /Lounge",
+  "level": "second",
+  "x": 5.574900150299072,
+  "y": 6.050099849700928,
+  "z": 8.019999790191651
+ },
+ {
+  "id": "second-outdoor-party-arealounge",
+  "room": "Outdoor Party Area/Lounge",
+  "level": "second",
+  "x": 4.982500076293945,
+  "y": 3.569499969482422,
+  "z": 8.019999790191651
+ }
+]

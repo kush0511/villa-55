@@ -1,0 +1,983 @@
+{
+  "method": "Approximate room rectangle midpoints from source renders, not surveyed geometric centroids. 8 compass sectors, bearing clockwise from worksheet North; source top bears119.37225deg. Central-core effects and broad room footprints require separate review.",
+  "png_size": [
+    1273,
+    1800
+  ],
+  "pdf_page_pt": [
+    841.89,
+    1190.55
+  ],
+  "source_to_compass_clockwise_deg": 119.37225,
+  "pages": [
+    {
+      "source_page": 1,
+      "plot_bbox_px": [
+        124,
+        86,
+        1167,
+        1426
+      ],
+      "plot_center_px": [
+        645.5,
+        756.0
+      ],
+      "plot_central_third_rectangle_px": [
+        471.67,
+        532.67,
+        819.33,
+        979.33
+      ],
+      "rooms": [
+        {
+          "name": "Living",
+          "bbox_px": [
+            228,
+            158,
+            752,
+            599
+          ],
+          "reference_point_px": [
+            490.0,
+            378.5
+          ],
+          "reference_point_pdf_pt": [
+            324.06,
+            250.35
+          ],
+          "bearing_deg": 96.98,
+          "sector_8": "E"
+        },
+        {
+          "name": "Pooja unit",
+          "bbox_px": [
+            706,
+            160,
+            752,
+            420
+          ],
+          "reference_point_px": [
+            729.0,
+            290.0
+          ],
+          "reference_point_pdf_pt": [
+            482.12,
+            191.81
+          ],
+          "bearing_deg": 129.53,
+          "sector_8": "SE"
+        },
+        {
+          "name": "Utility",
+          "bbox_px": [
+            772,
+            159,
+            1079,
+            304
+          ],
+          "reference_point_px": [
+            925.5,
+            231.5
+          ],
+          "reference_point_pdf_pt": [
+            612.07,
+            153.12
+          ],
+          "bearing_deg": 147.47,
+          "sector_8": "SE"
+        },
+        {
+          "name": "Kitchen",
+          "bbox_px": [
+            772,
+            319,
+            1079,
+            598
+          ],
+          "reference_point_px": [
+            925.5,
+            458.5
+          ],
+          "reference_point_pdf_pt": [
+            612.07,
+            303.26
+          ],
+          "bearing_deg": 162.64,
+          "sector_8": "S"
+        },
+        {
+          "name": "Dining",
+          "bbox_px": [
+            610,
+            599,
+            1079,
+            927
+          ],
+          "reference_point_px": [
+            844.5,
+            763.0
+          ],
+          "reference_point_pdf_pt": [
+            558.5,
+            504.66
+          ],
+          "bearing_deg": 211.39,
+          "sector_8": "SW"
+        },
+        {
+          "name": "Entry porch",
+          "bbox_px": [
+            133,
+            560,
+            287,
+            724
+          ],
+          "reference_point_px": [
+            210.0,
+            642.0
+          ],
+          "reference_point_pdf_pt": [
+            138.88,
+            424.63
+          ],
+          "bearing_deg": 44.04,
+          "sector_8": "NE"
+        },
+        {
+          "name": "Foyer",
+          "bbox_px": [
+            288,
+            607,
+            434,
+            707
+          ],
+          "reference_point_px": [
+            361.0,
+            657.0
+          ],
+          "reference_point_pdf_pt": [
+            238.74,
+            434.55
+          ],
+          "bearing_deg": 48.56,
+          "sector_8": "NE"
+        },
+        {
+          "name": "Lift shaft",
+          "bbox_px": [
+            434,
+            548,
+            610,
+            708
+          ],
+          "reference_point_px": [
+            522.0,
+            628.0
+          ],
+          "reference_point_pdf_pt": [
+            345.22,
+            415.37
+          ],
+          "bearing_deg": 75.4,
+          "sector_8": "E"
+        },
+        {
+          "name": "Powder room",
+          "bbox_px": [
+            416,
+            724,
+            609,
+            825
+          ],
+          "reference_point_px": [
+            512.5,
+            774.5
+          ],
+          "reference_point_pdf_pt": [
+            338.94,
+            512.27
+          ],
+          "bearing_deg": 21.45,
+          "sector_8": "N"
+        },
+        {
+          "name": "Internal staircase",
+          "bbox_px": [
+            288,
+            724,
+            596,
+            944
+          ],
+          "reference_point_px": [
+            442.0,
+            834.0
+          ],
+          "reference_point_pdf_pt": [
+            292.31,
+            551.62
+          ],
+          "bearing_deg": 8.4,
+          "sector_8": "N"
+        },
+        {
+          "name": "Parking",
+          "bbox_px": [
+            133,
+            943,
+            595,
+            1425
+          ],
+          "reference_point_px": [
+            364.0,
+            1184.0
+          ],
+          "reference_point_pdf_pt": [
+            240.73,
+            783.12
+          ],
+          "bearing_deg": 332.71,
+          "sector_8": "NW"
+        },
+        {
+          "name": "Guest bedroom main rectangle",
+          "bbox_px": [
+            771,
+            943,
+            1079,
+            1296
+          ],
+          "reference_point_px": [
+            925.0,
+            1119.5
+          ],
+          "reference_point_pdf_pt": [
+            611.74,
+            740.46
+          ],
+          "bearing_deg": 261.82,
+          "sector_8": "W"
+        },
+        {
+          "name": "Guest wardrobe extension",
+          "bbox_px": [
+            610,
+            1195,
+            771,
+            1296
+          ],
+          "reference_point_px": [
+            690.5,
+            1245.5
+          ],
+          "reference_point_pdf_pt": [
+            456.66,
+            823.79
+          ],
+          "bearing_deg": 294.12,
+          "sector_8": "NW"
+        },
+        {
+          "name": "Guest toilet",
+          "bbox_px": [
+            609,
+            943,
+            755,
+            1193
+          ],
+          "reference_point_px": [
+            682.0,
+            1068.0
+          ],
+          "reference_point_pdf_pt": [
+            451.04,
+            706.39
+          ],
+          "bearing_deg": 292.7,
+          "sector_8": "NW"
+        }
+      ]
+    },
+    {
+      "source_page": 2,
+      "plot_bbox_px": [
+        130,
+        95,
+        1159,
+        1417
+      ],
+      "plot_center_px": [
+        644.5,
+        756.0
+      ],
+      "plot_central_third_rectangle_px": [
+        473.0,
+        535.67,
+        816.0,
+        976.33
+      ],
+      "rooms": [
+        {
+          "name": "Suite 01 bedroom",
+          "bbox_px": [
+            231,
+            169,
+            725,
+            553
+          ],
+          "reference_point_px": [
+            478.0,
+            361.0
+          ],
+          "reference_point_pdf_pt": [
+            316.12,
+            238.77
+          ],
+          "bearing_deg": 96.52,
+          "sector_8": "E"
+        },
+        {
+          "name": "Suite 01 walk in closet",
+          "bbox_px": [
+            729,
+            169,
+            854,
+            399
+          ],
+          "reference_point_px": [
+            791.5,
+            284.0
+          ],
+          "reference_point_pdf_pt": [
+            523.45,
+            187.84
+          ],
+          "bearing_deg": 136.67,
+          "sector_8": "SE"
+        },
+        {
+          "name": "Suite 01 toilet",
+          "bbox_px": [
+            869,
+            168,
+            1074,
+            400
+          ],
+          "reference_point_px": [
+            971.5,
+            284.0
+          ],
+          "reference_point_pdf_pt": [
+            642.5,
+            187.84
+          ],
+          "bearing_deg": 154.09,
+          "sector_8": "SE"
+        },
+        {
+          "name": "Study",
+          "bbox_px": [
+            231,
+            567,
+            435,
+            713
+          ],
+          "reference_point_px": [
+            333.0,
+            640.0
+          ],
+          "reference_point_pdf_pt": [
+            220.23,
+            423.31
+          ],
+          "bearing_deg": 49.8,
+          "sector_8": "NE"
+        },
+        {
+          "name": "Lift shaft",
+          "bbox_px": [
+            448,
+            567,
+            610,
+            713
+          ],
+          "reference_point_px": [
+            529.0,
+            640.0
+          ],
+          "reference_point_pdf_pt": [
+            349.85,
+            423.31
+          ],
+          "bearing_deg": 74.5,
+          "sector_8": "E"
+        },
+        {
+          "name": "Internal staircase",
+          "bbox_px": [
+            288,
+            724,
+            596,
+            930
+          ],
+          "reference_point_px": [
+            442.0,
+            827.0
+          ],
+          "reference_point_pdf_pt": [
+            292.31,
+            546.99
+          ],
+          "bearing_deg": 10.05,
+          "sector_8": "N"
+        },
+        {
+          "name": "Corridor",
+          "bbox_px": [
+            612,
+            555,
+            727,
+            938
+          ],
+          "reference_point_px": [
+            669.5,
+            746.5
+          ],
+          "reference_point_pdf_pt": [
+            442.77,
+            493.75
+          ],
+          "bearing_deg": 188.57,
+          "sector_8": "S"
+        },
+        {
+          "name": "Bedroom 02 main rectangle",
+          "bbox_px": [
+            744,
+            782,
+            1073,
+            1201
+          ],
+          "reference_point_px": [
+            908.5,
+            991.5
+          ],
+          "reference_point_pdf_pt": [
+            600.83,
+            655.79
+          ],
+          "bearing_deg": 251.11,
+          "sector_8": "W"
+        },
+        {
+          "name": "Bedroom 02 walk in closet",
+          "bbox_px": [
+            737,
+            602,
+            970,
+            772
+          ],
+          "reference_point_px": [
+            853.5,
+            687.0
+          ],
+          "reference_point_pdf_pt": [
+            564.46,
+            454.39
+          ],
+          "bearing_deg": 191.1,
+          "sector_8": "S"
+        },
+        {
+          "name": "Bedroom 02 toilet",
+          "bbox_px": [
+            738,
+            415,
+            970,
+            589
+          ],
+          "reference_point_px": [
+            854.0,
+            502.0
+          ],
+          "reference_point_pdf_pt": [
+            564.79,
+            332.03
+          ],
+          "bearing_deg": 158.89,
+          "sector_8": "S"
+        },
+        {
+          "name": "Indoor party lounge",
+          "bbox_px": [
+            231,
+            944,
+            727,
+            1295
+          ],
+          "reference_point_px": [
+            479.0,
+            1119.5
+          ],
+          "reference_point_pdf_pt": [
+            316.78,
+            740.46
+          ],
+          "bearing_deg": 323.85,
+          "sector_8": "NW"
+        },
+        {
+          "name": "Balcony",
+          "bbox_px": [
+            746,
+            1214,
+            982,
+            1355
+          ],
+          "reference_point_px": [
+            864.0,
+            1284.5
+          ],
+          "reference_point_pdf_pt": [
+            571.4,
+            849.59
+          ],
+          "bearing_deg": 276.82,
+          "sector_8": "W"
+        },
+        {
+          "name": "Skylight void",
+          "bbox_px": [
+            983,
+            416,
+            1073,
+            762
+          ],
+          "reference_point_px": [
+            1028.0,
+            589.0
+          ],
+          "reference_point_pdf_pt": [
+            679.86,
+            389.57
+          ],
+          "bearing_deg": 185.84,
+          "sector_8": "S"
+        }
+      ]
+    },
+    {
+      "source_page": 3,
+      "plot_bbox_px": [
+        116,
+        91,
+        1159,
+        1431
+      ],
+      "plot_center_px": [
+        637.5,
+        761.0
+      ],
+      "plot_central_third_rectangle_px": [
+        463.67,
+        537.67,
+        811.33,
+        984.33
+      ],
+      "rooms": [
+        {
+          "name": "Suite 2 bedroom",
+          "bbox_px": [
+            219,
+            166,
+            718,
+            553
+          ],
+          "reference_point_px": [
+            468.5,
+            359.5
+          ],
+          "reference_point_pdf_pt": [
+            309.84,
+            237.78
+          ],
+          "bearing_deg": 96.54,
+          "sector_8": "E"
+        },
+        {
+          "name": "Suite 2 walk in closet",
+          "bbox_px": [
+            720,
+            165,
+            879,
+            400
+          ],
+          "reference_point_px": [
+            799.5,
+            282.5
+          ],
+          "reference_point_pdf_pt": [
+            528.74,
+            186.85
+          ],
+          "bearing_deg": 138.08,
+          "sector_8": "SE"
+        },
+        {
+          "name": "Suite 2 toilet",
+          "bbox_px": [
+            894,
+            165,
+            1071,
+            400
+          ],
+          "reference_point_px": [
+            982.5,
+            282.5
+          ],
+          "reference_point_pdf_pt": [
+            649.77,
+            186.85
+          ],
+          "bearing_deg": 155.16,
+          "sector_8": "SE"
+        },
+        {
+          "name": "Study",
+          "bbox_px": [
+            219,
+            570,
+            426,
+            714
+          ],
+          "reference_point_px": [
+            322.5,
+            642.0
+          ],
+          "reference_point_pdf_pt": [
+            213.28,
+            424.63
+          ],
+          "bearing_deg": 50.07,
+          "sector_8": "NE"
+        },
+        {
+          "name": "Lift shaft",
+          "bbox_px": [
+            440,
+            569,
+            602,
+            713
+          ],
+          "reference_point_px": [
+            521.0,
+            641.0
+          ],
+          "reference_point_pdf_pt": [
+            344.56,
+            423.97
+          ],
+          "bearing_deg": 75.22,
+          "sector_8": "E"
+        },
+        {
+          "name": "Internal staircase",
+          "bbox_px": [
+            280,
+            728,
+            590,
+            946
+          ],
+          "reference_point_px": [
+            435.0,
+            837.0
+          ],
+          "reference_point_pdf_pt": [
+            287.68,
+            553.61
+          ],
+          "bearing_deg": 8.8,
+          "sector_8": "N"
+        },
+        {
+          "name": "Study home office",
+          "bbox_px": [
+            734,
+            415,
+            970,
+            568
+          ],
+          "reference_point_px": [
+            852.0,
+            491.5
+          ],
+          "reference_point_pdf_pt": [
+            563.46,
+            325.09
+          ],
+          "bearing_deg": 157.89,
+          "sector_8": "S"
+        },
+        {
+          "name": "Indoor party lounge",
+          "bbox_px": [
+            603,
+            569,
+            970,
+            933
+          ],
+          "reference_point_px": [
+            786.5,
+            751.0
+          ],
+          "reference_point_pdf_pt": [
+            520.15,
+            496.72
+          ],
+          "bearing_deg": 205.53,
+          "sector_8": "SW"
+        },
+        {
+          "name": "Passageway",
+          "bbox_px": [
+            984,
+            416,
+            1072,
+            949
+          ],
+          "reference_point_px": [
+            1028.0,
+            682.5
+          ],
+          "reference_point_pdf_pt": [
+            679.86,
+            451.42
+          ],
+          "bearing_deg": 198.01,
+          "sector_8": "S"
+        },
+        {
+          "name": "Skylight",
+          "bbox_px": [
+            1013,
+            462,
+            1068,
+            768
+          ],
+          "reference_point_px": [
+            1040.5,
+            615.0
+          ],
+          "reference_point_pdf_pt": [
+            688.13,
+            406.77
+          ],
+          "bearing_deg": 189.46,
+          "sector_8": "S"
+        },
+        {
+          "name": "Outdoor terrace main rectangle",
+          "bbox_px": [
+            270,
+            963,
+            1075,
+            1163
+          ],
+          "reference_point_px": [
+            672.5,
+            1063.0
+          ],
+          "reference_point_pdf_pt": [
+            444.75,
+            703.09
+          ],
+          "bearing_deg": 292.76,
+          "sector_8": "NW"
+        }
+      ]
+    }
+  ],
+  "feature_positions": [
+    {
+      "name": "Main house doorway",
+      "bbox_px": null,
+      "reference_point_px": [
+        288,
+        657
+      ],
+      "reference_point_pdf_pt": [
+        190.47,
+        434.55
+      ],
+      "bearing_deg": 44.85,
+      "sector_8": "NE",
+      "source_page": 1
+    },
+    {
+      "name": "Parking porch access steps",
+      "bbox_px": null,
+      "reference_point_px": [
+        209,
+        943
+      ],
+      "reference_point_pdf_pt": [
+        138.22,
+        623.72
+      ],
+      "bearing_deg": 6.18,
+      "sector_8": "N",
+      "source_page": 1
+    },
+    {
+      "name": "Stove center",
+      "bbox_px": null,
+      "reference_point_px": [
+        1049,
+        459
+      ],
+      "reference_point_pdf_pt": [
+        693.75,
+        303.59
+      ],
+      "bearing_deg": 173.02,
+      "sector_8": "S",
+      "source_page": 1
+    },
+    {
+      "name": "Kitchen main sink center",
+      "bbox_px": null,
+      "reference_point_px": [
+        995,
+        346
+      ],
+      "reference_point_pdf_pt": [
+        658.04,
+        228.85
+      ],
+      "bearing_deg": 159.82,
+      "sector_8": "S",
+      "source_page": 1
+    },
+    {
+      "name": "Guest bed pillow end",
+      "bbox_px": null,
+      "reference_point_px": [
+        1045,
+        1151
+      ],
+      "reference_point_pdf_pt": [
+        691.1,
+        761.29
+      ],
+      "bearing_deg": 254.05,
+      "sector_8": "W",
+      "source_page": 1
+    },
+    {
+      "name": "Suite01 bed pillow end",
+      "bbox_px": null,
+      "reference_point_px": [
+        486,
+        520
+      ],
+      "reference_point_pdf_pt": [
+        321.41,
+        343.94
+      ],
+      "bearing_deg": 85.49,
+      "sector_8": "E",
+      "source_page": 2
+    },
+    {
+      "name": "Bedroom02 bed pillow end",
+      "bbox_px": null,
+      "reference_point_px": [
+        1040,
+        1054
+      ],
+      "reference_point_pdf_pt": [
+        687.8,
+        697.13
+      ],
+      "bearing_deg": 246.37,
+      "sector_8": "SW",
+      "source_page": 2
+    },
+    {
+      "name": "Suite01 WC pan",
+      "bbox_px": null,
+      "reference_point_px": [
+        1038,
+        300
+      ],
+      "reference_point_pdf_pt": [
+        686.47,
+        198.43
+      ],
+      "bearing_deg": 160.16,
+      "sector_8": "S",
+      "source_page": 2
+    },
+    {
+      "name": "Bedroom02 WC pan",
+      "bbox_px": null,
+      "reference_point_px": [
+        936,
+        526
+      ],
+      "reference_point_pdf_pt": [
+        619.02,
+        347.91
+      ],
+      "bearing_deg": 171.1,
+      "sector_8": "S",
+      "source_page": 2
+    },
+    {
+      "name": "Suite2 bed pillow end",
+      "bbox_px": null,
+      "reference_point_px": [
+        476,
+        522
+      ],
+      "reference_point_pdf_pt": [
+        314.8,
+        345.26
+      ],
+      "bearing_deg": 85.32,
+      "sector_8": "E",
+      "source_page": 3
+    },
+    {
+      "name": "Suite2 WC pan",
+      "bbox_px": null,
+      "reference_point_px": [
+        1038,
+        291
+      ],
+      "reference_point_pdf_pt": [
+        686.47,
+        192.47
+      ],
+      "bearing_deg": 159.81,
+      "sector_8": "S",
+      "source_page": 3
+    }
+  ],
+  "direction_axes": {
+    "house_door_outward_deg": 29.37225,
+    "house_door_inward_deg": 209.37225,
+    "parking_frontage_outward_deg": 299.37225,
+    "cook_faces_stove_approx_deg": 209.37225,
+    "guest_and_bedroom02_head_axis_deg": 209.37225,
+    "suite01_and_suite2_head_axis_deg": 299.37225,
+    "study_side_desks_user_faces_approx_deg": 209.37225,
+    "second_floor_office_desk_user_faces_approx_deg": 119.37225,
+    "pooja_worshipper_faces_if_unit_opens_into_living_deg": 209.37225
+  },
+  "direction_cautions": [
+    "No deity symbol or worshipper shown; puja facing is conditional on interpreting wall unit front.",
+    "Bedroom pillow positions are drawn clearly, but furniture can be changed.",
+    "Room midpoint labels should not be equated with an entire footprint in one sector.",
+    "Workbook rotation is authoritative for this exercise, not an independent survey of North."
+  ]
+}

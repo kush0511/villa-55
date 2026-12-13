@@ -1,0 +1,66 @@
+{
+ "about": "Facade and finishes for the West Villa model. Edit freely and rebuild. Coordinates in metres on the plan (x east along the 35' side, y north, y = 0 is the street edge of the plot). Look and materials follow the Antelopes brochure renders (street view p.29, terrace p.34, section p.30) and the specification sheet (p.41).",
+
+ "materials_note": "Material names refer to the catalogue in tools/blender/materials.py.",
+
+ "exterior_default": "render_white",
+ "interior_default": "paint_warm_white",
+ "ceiling_default": "ceiling_white",
+
+ "wall_finish_rules": [
+  {"name": "Terracotta cladding around the car porch (brochure: fluted terracotta panels by the parking and entry)",
+   "level": "ground", "side": "exterior", "region": [4.6, -1.0, 11.0, 5.3], "facing": ["S", "W"], "material": "terracotta_fluted"},
+  {"name": "Terracotta cladding on the back wall of the car porch",
+   "level": "ground", "side": "exterior", "region": [0.0, 4.5, 4.9, 5.4], "facing": ["S"], "material": "terracotta_fluted"},
+  {"name": "Fluted terracotta panel beside the first-floor glass box (brochure street view)",
+   "level": "first", "side": "exterior", "region": [3.8, -1.0, 6.6, 3.2], "facing": ["S"], "material": "terracotta_fluted"},
+  {"name": "Charcoal stone on the balcony side walls",
+   "level": "first", "side": "exterior", "region": [6.2, 0.3, 10.3, 2.4], "facing": ["E", "W", "S"], "material": "stone_charcoal"},
+  {"name": "Bathroom wall tiles (full height)", "level": "any", "side": "interior", "rooms": ["Toilet", "Powder Room"], "material": "tile_bath_wall"}
+ ],
+
+ "floor_finishes": [
+  {"rooms": ["Toilet", "Powder Room", "Shower"], "material": "tile_bath_floor"},
+  {"rooms": ["Suite", "Bedroom", "Walk In Closet", "Wardrobe"], "material": "wood_laminate"},
+  {"rooms": ["Balcony", "Outdoor", "Passageway", "Planter"], "material": "deck_wood"},
+  {"rooms": ["Parking", "Entry"], "material": "paver_stone"},
+  {"rooms": ["Lift Shaft"], "material": "concrete"},
+  {"rooms": ["*"], "material": "marble_floor"}
+ ],
+ "outdoor_rooms": ["Balcony", "Planter", "Parking", "Entry", "Passageway", "Outdoor"],
+
+ "box_frames": [
+  {"name": "Terracotta box frame around the first-floor glass corner (lounge)",
+   "level": "first", "path": [[0.809, 2.862], [0.809, 1.297], [3.807, 1.297]],
+   "outward": 0.55, "thickness": 0.22, "material": "terracotta_smooth"}
+ ],
+
+ "planters": [
+  {"name": "Hedge trough along the first-floor slab edge over the car porch",
+   "level": "first", "rect": [0.22, 0.5, 6.45, 0.92], "height": 0.45, "plant": "hedge", "trailing": true},
+  {"name": "Balcony planter", "level": "first", "rect": [8.62, 0.55, 10.08, 2.2], "height": 0.6, "plant": "shrub"},
+  {"name": "Roof edge hedge", "level": "roof", "rect": [0.75, 4.8, 8.85, 5.2], "height": 0.45, "plant": "hedge"},
+  {"name": "Street hedge in front of the guest bedroom", "level": "site", "rect": [4.95, 0.1, 10.55, 0.75], "height": 0.9, "plant": "hedge"}
+ ],
+
+ "terrace": {"parapet_material": "render_white", "planter_plant": "hedge"},
+
+ "glass_balustrades": [
+  {"name": "Balcony glass balustrade", "level": "first", "path": [[6.47, 0.55], [8.62, 0.55]], "height": 1.05}
+ ],
+
+ "pergolas": [
+  {"name": "Terrace pergola (brochure p.34)", "level": "second", "rect": [1.6, 2.8, 5.6, 4.75],
+   "height": 2.75, "slat_spacing": 0.16, "material": "steel_white"}
+ ],
+
+ "site": {
+  "road_depth": 9.0, "plot_ground": "lawn", "neighbours": false,
+  "trees": [[11.6, -1.6, 7.0], [-1.4, -1.8, 6.0], [12.2, 9.0, 8.0]],
+  "shrubs": [[5.4, 0.45, 0.55], [7.6, 0.45, 0.6], [9.9, 0.45, 0.5]]
+ },
+
+ "sun": {"location": "Devanahalli, Bengaluru", "latitude": 13.24, "longitude": 77.71,
+         "north_angle_deg": 0, "date": "2026-03-21", "time": "16:30",
+         "note": "north_angle_deg: rotation of true north from the plan's +y (the top of the sheet), clockwise. Set it once the plot orientation is confirmed."}
+}

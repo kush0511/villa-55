@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Villa 55 - 360 walkthrough</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="lib/pannellum.css">
+<script src="lib/pannellum.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #eee; }
+  #pano { position: absolute; inset: 0; }
+  #menu { position: absolute; top: 12px; left: 12px; z-index: 5; background: rgba(20,20,20,.82); border-radius: 8px;
+          padding: 10px 12px; max-height: calc(100% - 48px); overflow: auto; min-width: 210px; }
+  #menu h1 { font-size: 15px; margin: 0 0 6px; }
+  #menu h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #c9a27e; margin: 10px 0 3px; }
+  #menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #ddd;
+                 padding: 3px 6px; border-radius: 4px; cursor: pointer; font: inherit; }
+  #menu button:hover { background: #333; }
+  #menu button.on { background: #c9a27e; color: #111; }
+  #menu .hint { color: #999; font-size: 12px; margin-top: 10px; }
+  #toggle { display: none; }
+  .hs-walk, .hs-stair { width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+                        border: 3px solid #fff; box-shadow: 0 0 8px rgba(0,0,0,.6); }
+  .hs-walk { background: rgba(255,255,255,.35); }
+  .hs-stair { background: rgba(201,162,126,.85); }
+  .hs-walk:hover, .hs-stair:hover { background: #c9a27e; }
+  @media (max-width: 700px) { #menu { display: none; } #menu.show { display: block; }
+    #toggle { display: block; position: absolute; top: 12px; left: 12px; z-index: 6; } }
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<button id="toggle" onclick="document.getElementById('menu').classList.toggle('show')">Rooms</button>
+<div id="menu"><h1>Villa 55 - walkthrough</h1><div id="rooms"></div>
+  <div class="hint">Drag to look around, scroll to zoom.<br>White circles walk to the next spot;
+  gold circles take the stairs.</div></div>
+<script>
+const SCENES = /*SCENES*/, FIRST = /*FIRST*/, MENU = /*MENU*/, NAMES = /*NAMES*/;
+const viewer = pannellum.viewer("pano", { default: { firstScene: FIRST, sceneFadeDuration: 600, autoLoad: true,
+  compass: false, showZoomCtrl: true, hfov: 100, minHfov: 40, maxHfov: 120 }, scenes: SCENES });
+const rooms = document.getElementById("rooms");
+for (const lv of Object.keys(MENU)) {
+  if (!MENU[lv].length) continue;
+  const h = document.createElement("h2"); h.textContent = NAMES[lv]; rooms.appendChild(h);
+  for (const [id, name] of MENU[lv]) {
+    const b = document.createElement("button"); b.textContent = name; b.dataset.id = id;
+    b.onclick = () => viewer.loadScene(id); rooms.appendChild(b);
+  }
+}
+function mark() { const s = viewer.getScene();
+  document.querySelectorAll("#rooms button").forEach(b => b.classList.toggle("on", b.dataset.id === s)); }
+viewer.on("scenechange", mark); viewer.on("load", mark);
+</script>
+</body>
+</html>

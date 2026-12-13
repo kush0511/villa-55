@@ -1,0 +1,33 @@
+{
+ "source": "Poly Haven (polyhaven.com), all assets CC0 / public domain",
+ "resolution": "2k",
+ "hdri_resolution": "4k",
+ "textures": {
+  "render_white": "white_plaster_rough_02",
+  "paint_warm_white": "painted_plaster_wall",
+  "ceiling_white": "painted_plaster_wall",
+  "marble_floor": "marble_01",
+  "wood_laminate": "laminate_floor_02",
+  "deck_wood": "wood_floor_deck",
+  "paver_stone": "concrete_pavers",
+  "asphalt": "asphalt_02",
+  "lawn": "leafy_grass",
+  "tile_bath_floor": "large_grey_tiles",
+  "tile_bath_wall": "long_white_tiles",
+  "stone_charcoal": "slate_floor",
+  "door_veneer": "oak_veneer_01",
+  "teak": "red_oak_veneer",
+  "concrete": "concrete_floor_02",
+  "soil": "brown_mud_leaves_01",
+  "terracotta_grain": "clay_plaster"
+ },
+ "models": {
+  "plants": ["shrub_01", "shrub_02", "shrub_03", "shrub_04", "island_tree_01", "island_tree_02", "tree_small_02",
+             "potted_plant_01", "potted_plant_02", "potted_plant_04", "pachira_aquatica_01", "calathea_orbifolia_01",
+             "fern_02", "grass_medium_01"],
+  "furniture": ["sofa_02", "sofa_03", "modern_arm_chair_01", "mid_century_lounge_chair", "modern_coffee_table_01",
+                "coffee_table_round_01", "dining_table", "dining_chair_02", "side_table_01", "modern_ceiling_lamp_01",
+                "planter_box_01", "outdoor_table_chair_set_01", "ceramic_vase_01", "brass_vase_01"]
+ },
+ "hdris": ["kloofendal_38d_partly_cloudy_puresky", "qwantani_late_afternoon_puresky"]
+}

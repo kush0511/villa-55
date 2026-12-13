@@ -1,0 +1,6 @@
+# Poly Haven assets (CC0, about 1 GB): re-download with  python CAD/3D/tools/fetch_assets.py
+CAD/3D/assets/
+*.blend1
+__pycache__/
+*.pyc
+.claude/
