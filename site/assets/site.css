@@ -48,7 +48,9 @@ section { scroll-margin-top: 64px; }
 .nav-cta { margin-left: auto; padding: 9px 16px; border-radius: 999px; font: 600 13px/1 var(--sans); text-decoration: none;
   background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .nav.solid .nav-cta { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-@media (min-width: 820px) { .nav-links { display: flex; } .nav-cta { margin-left: 8px; } }
+.nav-alt { margin-left: auto; font: 600 13px/1 var(--sans); text-decoration: none; opacity: .9; }
+.nav-alt + .nav-cta { margin-left: 16px; }
+@media (min-width: 820px) { .nav-links { display: flex; } .nav-cta { margin-left: 8px; } .nav-alt { display: none; } .nav-alt + .nav-cta { margin-left: 8px; } }
 
 /* hero */
 .hero { position: relative; min-height: 100svh; min-height: 100vh; display: flex; align-items: flex-end; color: #fff; overflow: hidden; background: #2a241e; }
