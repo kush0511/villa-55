@@ -10,8 +10,11 @@ import bpy
 import bmesh
 import json
 import math
+import os
 import pathlib
+import random
 import sys
+from mathutils import Vector, Quaternion
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT3D = HERE.parent.parent
@@ -522,7 +525,8 @@ def build_roof(coll):
     mb = MB()
     mb.prism(outer.difference(inner), z, z + H["terrace_parapet"], DESIGN["terrace"]["parapet_material"])
     mb.finish("Second floor - terrace parapet", coll)
-    planter(inner.difference(free), z, H["planter"], DESIGN["terrace"]["planter_plant"], coll, "Terrace planters")
+    planter(inner.difference(free), z, H["planter"], DESIGN["terrace"]["planter_plant"], coll, "Terrace planters",
+            opts=DESIGN["terrace"].get("planting"))
     # walk-on glass over the double-height cut-out
     mb = MB()
     for v in HOUSE["voids"]:
@@ -530,23 +534,372 @@ def build_roof(coll):
     mb.finish("Second floor - walk-on glass skylight", coll)
 
 
-def planter(poly, z, h, plant, coll, name, trailing=False):
-    mb = MB()
-    shell = poly.difference(poly.buffer(-0.08, join_style=2))
-    mb.prism(shell, z, z + h, DESIGN["exterior_default"])
-    mb.prism(poly.buffer(-0.08, join_style=2), z, z + h - 0.06, "soil", bottom="none")
-    mb.finish(name, coll)
-    if plant in ("hedge", "shrub"):
-        top = poly.buffer(-0.1, join_style=2)
-        if top.is_empty:
-            return
+# =============================================================== landscape: real plants, instanced
+# Poly Haven CC0 plant models (assets/models/plants, downloaded by tools/fetch_assets.py) are LINKED, never
+# copied, and placed with one geometry-nodes instancer per planting: a cloud of points carrying the position,
+# rotation, scale and which piece of the model to use. Clipped hedges and topiary are thousands of small leaf
+# sprays laid over a dark core; creepers are strands of leaves hanging over planter lips. If the models have not
+# been downloaded, the old noise-displaced blobs are used instead, so the build never fails.
+LAND = DESIGN.get("landscape", {})
+CLIP = {"spacing": 0.04, "size": [0.32, 0.5], **LAND.get("clipped_leaves", {})}  # leaf-spray spacing (m), scale
+
+
+def _mat_hedge_core(b):
+    """the shaded inside of a clipped hedge, seen through the gaps between leaf sprays"""
+    return MAT.principled(b, (0.008, 0.022, 0.006), 0.9)
+
+
+def _mat_glass_neighbour(b):
+    """neighbours' windows: reflective glass in front of drawn sheers (their rooms are empty shells)"""
+    return MAT.principled(b, (0.42, 0.41, 0.38), 0.55, coat=1.0)
+
+
+def _mat_road_paint(b):
+    co = MAT.uv(b)
+    col = MAT.ramp(b, MAT.noise(b, co, 8.0, 4), [(0.3, (0.48, 0.48, 0.46)), (0.7, (0.62, 0.62, 0.6))])
+    return MAT.principled(b, col, 0.75)
+
+
+def _mat_bollard_glow(b):
+    e = b.n("ShaderNodeEmission", Strength=3.0)
+    b.set(e, "Color", (1.0, 0.78, 0.5, 1))
+    return e.outputs[0]
+
+
+def _mat_villa_numerals(b):
+    return MAT.principled(b, (0.75, 0.74, 0.72), 0.3, metal=0.9)
+
+
+for _n, _f in (("hedge_core", _mat_hedge_core), ("glass_neighbour", _mat_glass_neighbour),
+               ("road_paint", _mat_road_paint), ("bollard_glow", _mat_bollard_glow),
+               ("villa_numerals", _mat_villa_numerals)):
+    MAT.register(_n, _f)
+
+
+_LINKED = {}
+
+
+def link_coll(asset, cname):
+    """a collection from a Poly Haven model .blend in assets/models/*/<asset>/, linked; None if missing"""
+    key = asset + "/" + cname
+    if key in _LINKED:
+        return _LINKED[key]
+    hits = sorted((ROOT3D / "assets" / "models").glob(f"*/{asset}/*.blend"))
+    c = None
+    if hits:
+        if not bpy.data.filepath:  # save once first, so library paths are stored relative to architecture.blend
+            bpy.ops.wm.save_as_mainfile(filepath=str(OUT))
+        with bpy.data.libraries.load(str(hits[0]), link=True, relative=True) as (src, dst):
+            dst.collections = [n for n in src.collections if n == cname]
+        c = dst.collections[0] if dst.collections else None
+    if c is None:
+        print(f"  ! model {key} not found: run  python tools/fetch_assets.py models")
+    _LINKED[key] = c
+    return c
+
+
+def plant_coll(role):
+    """(collection, scale) for a planting role in design.json landscape.assets"""
+    spec = LAND.get("assets", {}).get(role)
+    if not spec:
+        return None, 1.0
+    return link_coll(spec[0], spec[1]), (spec[2] if len(spec) > 2 else 1.0)
+
+
+def scatter_group(src):
+    """geometry nodes: put one piece of collection `src` on every point (point attributes pick, rot, scl)"""
+    gname = "Plant scatter - " + src.name
+    ng = bpy.data.node_groups.get(gname)
+    if ng:
+        return ng
+    ng = bpy.data.node_groups.new(gname, "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N, Lk = ng.nodes, ng.links
+    gi, go = N.new("NodeGroupInput"), N.new("NodeGroupOutput")
+    ci = N.new("GeometryNodeCollectionInfo")
+    ci.transform_space = "ORIGINAL"
+    ci.inputs["Separate Children"].default_value = True
+    ci.inputs["Reset Children"].default_value = True
+    io = N.new("GeometryNodeInstanceOnPoints")
+    io.inputs["Pick Instance"].default_value = True
+
+    def attr(name, kind):
+        a = N.new("GeometryNodeInputNamedAttribute")
+        a.data_type = kind
+        a.inputs["Name"].default_value = name
+        return a.outputs["Attribute"]
+    e2r = N.new("FunctionNodeEulerToRotation")
+    Lk.new(gi.outputs[0], io.inputs["Points"])
+    ci.inputs["Collection"].default_value = src
+    Lk.new(ci.outputs[0], io.inputs["Instance"])
+    Lk.new(attr("pick", "INT"), io.inputs["Instance Index"])
+    Lk.new(attr("rot", "FLOAT_VECTOR"), e2r.inputs[0])
+    Lk.new(e2r.outputs[0], io.inputs["Rotation"])
+    Lk.new(attr("scl", "FLOAT_VECTOR"), io.inputs["Scale"])
+    Lk.new(io.outputs[0], go.inputs[0])
+    return ng
+
+
+def neighbour_coll():
+    """the collection the neighbouring villas are instances of (filled by build_neighbours)"""
+    return bpy.data.collections.get("Neighbour villa (instanced)") or \
+        bpy.data.collections.new("Neighbour villa (instanced)")
+
+
+def scatter(name, coll, role, pts, lod=True):
+    """pts: (x, y, z, rx, ry, rz, sx, sy, sz, pick) -> one instancer object (or None).
+    Also makes a light twin (a fifth of the points, bigger pieces) that the neighbouring villas use."""
+    if not pts:
+        return None
+    src, k = plant_coll(role)
+    if src is None:
+        return None
+    pts = [p[:6] + (p[6] * k, p[7] * k, p[8] * k, p[9]) for p in pts]
+    ob = _instancer(name, coll, src, pts)
+    n, f = LAND.get("neighbour_thinning", [5, 2.0])
+    if lod and len(pts) > 50 and n > 1:
+        far = [p[:6] + (p[6] * f, p[7] * f, p[8] * f, p[9]) for p in pts[::n]]
+        ob["far_twin"] = _instancer(name + " (neighbours)", neighbour_coll(), src, far).name
+    return ob
+
+
+def _instancer(name, coll, src, pts):
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(pts))
+    me.vertices.foreach_set("co", [v for p in pts for v in p[0:3]])
+    for an, sl in (("rot", slice(3, 6)), ("scl", slice(6, 9))):
+        a = me.attributes.new(an, "FLOAT_VECTOR", "POINT")
+        a.data.foreach_set("vector", [v for p in pts for v in p[sl]])
+    a = me.attributes.new("pick", "INT", "POINT")
+    a.data.foreach_set("value", [int(p[9]) for p in pts])
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    md = ob.modifiers.new("plants", "NODES")
+    md.node_group = scatter_group(src)
+    ob["instances"] = len(pts)
+    return ob
+
+
+def leaf(p, n, rnd, s, tilt=0.35, squash=1.0):
+    """a leaf spray at p whose up-axis follows the surface normal n, spun randomly about it"""
+    q = Vector(n).normalized().to_track_quat("Z", "Y")
+    q = q @ Quaternion((0, 0, 1), rnd.uniform(0, math.tau)) @ Quaternion((1, 0, 0), rnd.uniform(-tilt, tilt))
+    e = q.to_euler()
+    return (p[0], p[1], p[2], e.x, e.y, e.z, s, s, s * squash, rnd.randrange(64))
+
+
+def upright(x, y, z, rnd, s, lean=0.08, squash=1.0):
+    """a whole plant standing on the ground, random heading and a slight lean"""
+    return (x, y, z, rnd.uniform(-lean, lean), rnd.uniform(-lean, lean), rnd.uniform(0, math.tau),
+            s, s, s * squash, rnd.randrange(64))
+
+
+def polys_of(g):
+    return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and not p.is_empty and p.area > 1e-4]
+
+
+def points_in(poly, n, rnd):
+    """n random points inside a shapely polygon"""
+    from shapely.prepared import prep
+    if poly.is_empty or n <= 0:
+        return []
+    pp = prep(poly)
+    x0, y0, x1, y1 = poly.bounds
+    out, tries = [], 0
+    while len(out) < n and tries < n * 20:
+        tries += 1
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        if pp.contains(Point(x, y)):
+            out.append((x, y))
+    return out
+
+
+def clipped_hedge(poly, z0, z1, rnd, spacing=None, size=None):
+    """leaf sprays covering the top and sides of a clipped hedge (a prism z0..z1), slightly rounded edges"""
+    spacing, size = spacing or CLIP["spacing"], size or CLIP["size"]
+    pts = []
+    for g in polys_of(poly):
+        g = orient(g, 1.0)
+        r = min(0.07, (z1 - z0) * 0.3)
+        for x, y in points_in(g, int(g.area / spacing ** 2), rnd):
+            d = g.exterior.distance(Point(x, y))
+            n, z = (0, 0, 1), z1 + rnd.uniform(-0.012, 0.012)
+            if d < r:  # round over the top edge
+                q = g.exterior.interpolate(g.exterior.project(Point(x, y)))
+                ox, oy = x - q.x, y - q.y
+                ln = math.hypot(ox, oy) or 1
+                a = (1 - d / r) * 0.9
+                n = (-ox / ln * math.sin(a), -oy / ln * math.sin(a), math.cos(a))
+                z -= r * (1 - math.cos(a)) * 0.8
+            pts.append(leaf((x, y, z), n, rnd, rnd.uniform(*size), 0.45))
+        cs = list(g.exterior.coords)
+        for (ax, ay), (bx, by) in zip(cs, cs[1:]):
+            ln = math.hypot(bx - ax, by - ay)
+            if ln < 0.02:
+                continue
+            nx, ny = (by - ay) / ln, -(bx - ax) / ln
+            for _ in range(int(ln * (z1 - z0 - r * 0.5) / spacing ** 2) + 1):
+                t = rnd.random()
+                z = rnd.uniform(z0, z1 - r * 0.6)
+                bulge = rnd.uniform(-0.01, 0.02)
+                pts.append(leaf((ax + (bx - ax) * t + nx * bulge, ay + (by - ay) * t + ny * bulge, z),
+                                (nx, ny, rnd.uniform(-0.15, 0.3)), rnd, rnd.uniform(*size), 0.5))
+    return pts
+
+
+def topiary_ball(c, r, rnd, spacing=None, size=None, zmin=None, squash=0.92):
+    """leaf sprays over a sphere (golden-angle spiral, so evenly spaced)"""
+    spacing, size = spacing or CLIP["spacing"], size or CLIP["size"]
+    pts = []
+    n = int(4 * math.pi * r * r / spacing ** 2)
+    ga = math.pi * (3 - math.sqrt(5))
+    for i in range(n):
+        u = 1 - 2 * (i + 0.5) / n
+        rr = math.sqrt(1 - u * u)
+        th = ga * i
+        nx, ny, nz = math.cos(th) * rr, math.sin(th) * rr, u
+        rj = r * rnd.uniform(0.97, 1.04)
+        p = (c[0] + nx * rj, c[1] + ny * rj, c[2] + nz * rj * squash)
+        if zmin is not None and p[2] < zmin:
+            continue
+        pts.append(leaf(p, (nx, ny, nz), rnd, rnd.uniform(*size), 0.5))
+    return pts
+
+
+def strands_over(a, b, z, out, rnd, length, per_m=22.0, step=0.032, size=(0.5, 1.0), min_len=0.1):
+    """creeper strands hanging over a lip from a to b (plan points) at height z, `out` = outward normal.
+    Many short strands and a few long tendrils, like the cascading creepers in the brochure."""
+    pts = []
+    ax, ay = a
+    bx, by = b
+    L = math.hypot(bx - ax, by - ay)
+    if L < 0.05:
+        return pts
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    for _ in range(int(L * per_m)):
+        t = rnd.random()
+        x, y = ax + ux * t * L, ay + uy * t * L
+        hang = min_len + (length - min_len) * rnd.random() ** 2.2
+        ph, amp, drift = rnd.uniform(0, math.tau), rnd.uniform(0.01, 0.04), rnd.uniform(-0.15, 0.15)
+        d = -0.05  # start just behind the lip, on top of the planting
+        while d < hang:
+            dd = max(d, 0.0)
+            off = 0.025 + 0.06 * min(1.0, dd / 0.25) + 0.03 * math.sin(dd * 2.5 + ph) * min(1.0, dd)
+            sw = amp * math.sin(dd * 5 + ph) + drift * dd
+            zz = z - dd + (0.03 if d < 0 else 0)
+            p = (x + out[0] * (off if d >= 0 else d) + ux * sw, y + out[1] * (off if d >= 0 else d) + uy * sw, zz)
+            k = dd / max(hang, 1e-3)
+            s = size[1] - (size[1] - size[0]) * k
+            pts.append(leaf(p, (out[0], out[1], rnd.uniform(-0.2, 0.8)), rnd, s * rnd.uniform(0.8, 1.15), 0.7))
+            d += step * rnd.uniform(0.7, 1.3)
+    return pts
+
+
+def edges_facing(poly, sides):
+    """exterior edges of a rectangle-ish polygon whose outward normal faces one of N/S/E/W"""
+    out = []
+    for g in polys_of(poly):
+        g = orient(g, 1.0)
+        cs = list(g.exterior.coords)
+        for (ax, ay), (bx, by) in zip(cs, cs[1:]):
+            ln = math.hypot(bx - ax, by - ay)
+            if ln < 0.05:
+                continue
+            n = ((by - ay) / ln, -(bx - ax) / ln)
+            if facing(n) in sides:
+                out.append(((ax, ay), (bx, by), n))
+    return out
+
+
+def core_prism(mb, poly, z0, z1):
+    for g in polys_of(poly):
+        mb.prism(g, z0, z1, "hedge_core")
+
+
+def core_ball(mb, c, r, squash=0.92):
+    from mathutils import Matrix
+    m = Matrix.Translation(c) @ Matrix.Diagonal((r, r, r * squash, 1))
+    res = bmesh.ops.create_uvsphere(mb.bm, u_segments=14, v_segments=8, radius=1.0, matrix=m)
+    idx = mb.mat_index("hedge_core")
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.material_index = idx
+
+
+def plant_bed(poly, z, plant, coll, name, opts, seed):
+    """the planting in a bed whose soil is at z"""
+    rnd = random.Random(seed)
+    o = dict(LAND.get("plants", {}).get(plant, {}))
+    o.update(opts or {})
+    core = MB()
+    leaves, trees = [], []
+    bed = poly
+    if plant in ("hedge", "mixed"):
+        hh = o.get("hedge_height", 0.35)
+        hedge_poly = bed.buffer(o.get("overhang", 0.02), join_style=2)
+        leaves += clipped_hedge(hedge_poly, z, z + hh, rnd)
+        core_prism(core, bed.buffer(-0.05, join_style=2), z - 0.02, z + hh - 0.04)
+    if plant in ("mixed", "topiary"):
+        # topiary balls rising out of the hedge, and an accent tree or two (brochure terrace)
+        step = o.get("ball_every", 2.4)
+        rb = o.get("ball_radius", 0.36)
+        base = z + (o.get("hedge_height", 0.35) if plant == "mixed" else 0.0)
+        balls = [tuple(b) for b in o.get("balls", [])]
+        if not balls:  # spread them out: greedy pick from random spots in the bed, at least `step` apart
+            inner = bed.buffer(-0.12, join_style=2)
+            for x, y in points_in(inner if not inner.is_empty else bed, int(bed.area * 40) + 10, rnd):
+                if all(math.hypot(x - bx, y - by) > step for bx, by, _ in balls):
+                    balls.append((x, y, rb * rnd.uniform(0.8, 1.15)))
+        for ball in balls:  # [x, y, radius(, centre height above the soil)]
+            bx, by, r = ball[:3]
+            c = (bx, by, z + ball[3] if len(ball) > 3 else base + r * 0.55)
+            leaves += topiary_ball(c, r, rnd, zmin=base - 0.02)
+            core_ball(core, c, r - 0.05)
+        for tx, ty, th in o.get("trees", []):
+            trees.append((tx, ty, th))
+    if plant == "shrub":
+        # a loose, unclipped mound overflowing the bed (balcony planter): overlapping irregular leafy domes
+        mh = o.get("mound_height", 0.45)
+        inner = bed.buffer(-0.1, join_style=2)
+        for x, y in points_in(bed if inner.is_empty else inner, max(4, int(bed.area * 6)), rnd):
+            r = rnd.uniform(0.25, 0.4)
+            c = (x, y, z + mh - r * 0.9)
+            leaves += topiary_ball(c, r, rnd, spacing=CLIP["spacing"] * 1.3, size=[k * 1.5 for k in CLIP["size"]],
+                                   zmin=z, squash=rnd.uniform(0.8, 1.1))
+            core_ball(core, c, r - 0.1)
+    obs = [scatter(f"{name} - foliage", coll, "clipped", leaves)]
+    if any(obs) or not leaves:
+        core.finish(f"{name} - hedge core", coll)
+    else:  # no models downloaded: old-style displaced block
+        core.bm.free()
         mbp = MB()
-        mbp.prism(top, z + h - 0.06, z + h + (0.35 if plant == "hedge" else 0.5), "hedge")
+        mbp.prism(bed, z, z + o.get("hedge_height", 0.35), "hedge")
         ob = mbp.finish(name + " - plants", coll)
         if ob:
             leafy(ob, 0.06)
-        if trailing:
-            hang = poly.exterior.difference(poly.buffer(-0.001).exterior.buffer(0))
+    for i, (tx, ty, th) in enumerate(trees):
+        tree(tx, ty, th, coll, f"{name} - tree {i + 1}", z=z, role=o.get("tree_role", "accent_tree"))
+
+
+def planter(poly, z, h, plant, coll, name, trailing=False, opts=None):
+    opts = opts or {}
+    mb = MB()
+    shell = poly.difference(poly.buffer(-0.08, join_style=2))
+    mb.prism(shell, z, z + h, opts.get("material", DESIGN["exterior_default"]))
+    mb.prism(poly.buffer(-0.08, join_style=2), z, z + h - 0.06, "soil", bottom="none")
+    mb.finish(name, coll)
+    seed = int(abs(poly.centroid.x * 1000 + poly.centroid.y * 37 + z * 11))
+    if plant and plant != "none":
+        plant_bed(poly.buffer(-0.08, join_style=2), z + h - 0.06, plant, coll, name, opts, seed)
+    if trailing:
+        rnd = random.Random(seed + 1)
+        top = z + h + opts.get("hedge_height", LAND.get("plants", {}).get(plant, {}).get("hedge_height", 0.3)) * 0.6
+        hang = opts.get("trail_length", 1.2)
+        pts = []
+        for a, b, n in edges_facing(poly, opts.get("trail_sides", ["S"])):
+            pts += strands_over(a, b, top, n, rnd, hang + h, per_m=opts.get("trail_density", 26),
+                                min_len=opts.get("trail_min", 0.3))
+        if not scatter(f"{name} - trailing creepers", coll, "creeper", pts):
             mbt = MB()
             x0, y0, x1, y1 = poly.bounds
             mbt.box(x0, y0 - 0.05, z - 0.45, x1, y0 - 0.01, z + h - 0.05, "hedge")
@@ -601,7 +954,7 @@ def build_facade(coll):
         mb.finish(f["name"], coll)
     for p in DESIGN.get("planters", []):
         z = 0.0 if p["level"] == "site" else (ROOF_Z if p["level"] == "roof" else FLOOR_Z[p["level"]])
-        planter(sbox(*p["rect"]), z, p["height"], p["plant"], coll, p["name"], p.get("trailing", False))
+        planter(sbox(*p["rect"]), z, p["height"], p["plant"], coll, p["name"], p.get("trailing", False), p)
     for g in DESIGN.get("glass_balustrades", []):
         glass_rail(LineString(g["path"]), FLOOR_Z[g["level"]], g["height"], coll, g["name"])
     for pg in DESIGN.get("pergolas", []):
@@ -621,52 +974,265 @@ def build_facade(coll):
             mb.box(x, y0 + 0.1, z + h + 0.05, x + 0.04, y1 - 0.1, z + h + 0.18, mat)
             x += pg["slat_spacing"]
         mb.finish(pg["name"], coll)
+        if pg.get("vines"):
+            pergola_vines(pg, z, coll)
+
+
+def pergola_vines(pg, z, coll):
+    """climbers on the terrace pergola (brochure p.34): runners over the slats, drapes off the beams,
+    tendrils between the slats and stems twining up a couple of posts"""
+    v = pg["vines"] if isinstance(pg["vines"], dict) else {}
+    x0, y0, x1, y1 = pg["rect"]
+    top = z + pg["height"] + 0.19
+    rnd = random.Random(int(x0 * 100 + y0 * 10 + z))
+    pts = []
+    for _ in range(v.get("runners", 16)):
+        # a runner starts on a beam and wanders inwards
+        side = rnd.randrange(4)
+        x = rnd.uniform(x0, x1) if side < 2 else (x0 + 0.05 if side == 2 else x1 - 0.05)
+        y = (y0 + 0.05 if side == 0 else y1 - 0.05) if side < 2 else rnd.uniform(y0, y1)
+        hd = math.atan2((y0 + y1) / 2 - y, (x0 + x1) / 2 - x) + rnd.uniform(-0.8, 0.8)
+        for _k in range(int(v.get("runner_length", 2.4) / 0.04 * rnd.uniform(0.4, 1.0))):
+            hd += rnd.uniform(-0.35, 0.35)
+            x, y = x + math.cos(hd) * 0.04, y + math.sin(hd) * 0.04
+            if not (x0 < x < x1 and y0 < y < y1):
+                hd += math.pi
+                x, y = min(max(x, x0 + 0.02), x1 - 0.02), min(max(y, y0 + 0.02), y1 - 0.02)
+            pts.append(leaf((x, y, top + rnd.uniform(-0.03, 0.04)), (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), 1),
+                            rnd, rnd.uniform(0.6, 1.0), 0.8))
+            if rnd.random() < v.get("tendrils", 0.035):  # a tendril dropping between the slats
+                hang = rnd.uniform(0.15, 0.7)
+                d = 0.0
+                while d < hang:
+                    pts.append(leaf((x + rnd.uniform(-0.02, 0.02), y + rnd.uniform(-0.02, 0.02), top - 0.12 - d),
+                                    (rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0.2), rnd, rnd.uniform(0.5, 0.85), 0.8))
+                    d += 0.035
+    for a, b, n, ln in (((x0, y0), (x1, y0), (0, -1), 0.8), ((x0, y1), (x0, y0), (-1, 0), 0.6),
+                        ((x1, y0), (x1, y1), (1, 0), 0.6)):
+        pts += strands_over(a, b, top - 0.02, n, rnd, ln, per_m=v.get("drape_per_m", 9), min_len=0.05, size=(0.5, 0.95))
+    for i in v.get("climb_posts", [0, 1]):
+        px, py = ((x0, y0), (x1 - 0.1, y0), (x0, y1 - 0.1), (x1 - 0.1, y1 - 0.1))[i]
+        px, py = px + 0.05, py + 0.05
+        zz, ph = z + 0.1, rnd.uniform(0, math.tau)
+        while zz < top:
+            a_ = ph + (zz - z) / 0.6 * math.tau
+            for _ in range(2):
+                pts.append(leaf((px + math.cos(a_) * 0.08, py + math.sin(a_) * 0.08, zz + rnd.uniform(-0.02, 0.02)),
+                                (math.cos(a_), math.sin(a_), 0.4), rnd, rnd.uniform(0.5, 0.9), 0.8))
+            zz += 0.03
+    scatter(pg["name"] + " - climbers", coll, "vine", pts)
+
+
+def street_section():
+    """the street in front of the plot, from the plot edge (y = 0) outwards: the plot's planted frontage (hedge,
+    topiary, a tree; paved across the driveway), footpath, kerb, carriageway, and the same mirrored on the far side
+    (whose frontage comes with the villas across the street). Returns [(kind, y_lo, y_hi)], total width"""
+    st = DESIGN["site"]["street"]
+    fr, fp, kb, cw = st["frontage"], st["footpath"], st["kerb"], st["carriageway"]
+    parts, y = [], 0.0
+    for kind, w in (("frontage", fr), ("footpath", fp), ("kerb", kb), ("road", cw), ("kerb", kb), ("footpath", fp),
+                    ("frontage", fr)):
+        parts.append((kind, y - w, y))
+        y -= w
+    return parts, -y
+
+
+def instance(coll, name, src, loc, rot_z=0.0, scale=1.0):
+    e = bpy.data.objects.new(name, None)
+    e.instance_type = "COLLECTION"
+    e.instance_collection = src
+    e.location = loc
+    e.rotation_euler = (0, 0, rot_z)
+    e.scale = (scale, scale, scale)
+    coll.objects.link(e)
+    return e
 
 
 def build_site(coll):
     s = DESIGN["site"]
     W, D = HOUSE["plot"]["width"], HOUSE["plot"]["depth"]
     gl = LevelData("ground")
-    mb = MB()
+    parts, RD = street_section()
+    R = s.get("ground_extent", 150.0)
+    xl, xh = -R, W + R
+    nb = s.get("neighbours") or {}
+    gap = nb.get("rear_gap", 14.0)
+    plot_objs = []  # things every villa plot has: copied (instanced) onto the neighbours
     plot = sbox(0, 0, W, D)
-    mb.flat(plot.difference(gl.plate), 0.0, s["plot_ground"])
-    mb.flat(sbox(-30, -s["road_depth"] - 30, W + 30, D + 30).difference(sbox(-30, -s["road_depth"], W + 30, 0))
-            .difference(plot), -0.01, "lawn")
-    mb.finish("Site - ground", coll)
+    # ---------------- ground
     mb = MB()
-    mb.box(-30, -s["road_depth"], -0.1, W + 30, -2.0, -0.02, "asphalt")
-    mb.box(-30, -2.0, -0.1, W + 30, 0.0, 0.05, "paver_stone")
-    mb.finish("Site - road and footpath", coll)
-    # entry steps
+    paved = unary_union([sbox(*z["rect"]) for z in HOUSE["site_level_zones"]])  # parking and entry walk
+    plot_lawn = plot.difference(gl.plate).difference(paved)
+    for pl in DESIGN.get("planters", []):
+        if pl["level"] == "site":
+            plot_lawn = plot_lawn.difference(sbox(*pl["rect"]))
+    mb.flat(plot_lawn, 0.0, s["plot_ground"])
+    mb.flat(paved.difference(gl.plate), 0.004, "paver_stone")
+    plot_objs.append(mb.finish("Site - plot ground and driveway", coll))
+    mb = MB()
+    mb.flat(sbox(xl, -RD - R, xh, D + R).difference(sbox(xl, -RD, xh, 0)).difference(plot), -0.01, "lawn")
+    mb.finish("Site - surrounding ground", coll)
+    # ---------------- street: footpaths (and the paving under the frontage strips), kerbs, asphalt, centre line
+    mb = MB()
+    road = None
+    for kind, ya, yb in parts:
+        if kind in ("footpath", "frontage"):
+            mb.box(xl, ya, -0.15, xh, yb, 0.04, "paver_stone")
+        elif kind == "kerb":
+            mb.box(xl, ya, -0.15, xh, yb, 0.08, "concrete")
+        else:
+            road = (ya, yb)
+            mb.box(xl, ya, -0.25, xh, yb, -0.1, "asphalt")
+    mb.finish("Site - street, kerbs and footpaths", coll)
+    mb = MB()
+    yc = (road[0] + road[1]) / 2
+    x = xl
+    while x < xh:
+        mb.box(x, yc - 0.05, -0.1, x + 3.0, yc + 0.05, -0.098, "road_paint")
+        x += 7.5
+    mb.finish("Site - road marking", coll)
+    # ---------------- entry steps, boundary walls
     mb = MB()
     for st in HOUSE["porch_steps"]:
         mb.box(*st["rect"][:2], 0.0, *st["rect"][2:], st["top_z"], "paver_stone")
-    mb.finish("Site - entry steps", coll)
-    for i, (x, y, h) in enumerate(s.get("trees", [])):
-        tree(x, y, h, coll, f"Site - tree {i + 1}")
-    for i, (x, y, r) in enumerate(s.get("shrubs", [])):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=r, location=(x, y, r * 0.9))
-        ob = bpy.context.active_object
-        ob.name = f"Site - shrub {i + 1}"
-        for c in ob.users_collection:
-            c.objects.unlink(ob)
+    plot_objs.append(mb.finish("Site - entry steps", coll))
+    mb = MB()
+    for r in s.get("boundary_walls", []):
+        mb.box(r[0], r[1], 0.0, r[2], r[3], r[4] if len(r) > 4 else H["compound_wall"], "render_white")
+    plot_objs.append(mb.finish("Site - boundary walls", coll))
+    # ---------------- planting on the plot and its street frontage (brochure: low clipped hedge, topiary balls,
+    # a tree with a light canopy, a concrete bench and bollards)
+    rnd = random.Random(55)
+    lawn = []
+    for x, y in points_in(plot_lawn, int(plot_lawn.area * LAND.get("lawn_density", 60)), rnd):
+        lawn.append(upright(x, y, 0.0, rnd, rnd.uniform(0.6, 1.0), 0.15))
+    plot_objs.append(scatter("Site - plot lawn grass", coll, "lawn", lawn))
+    sub = new_coll("Plot frontage (also on the neighbours)", coll)
+    for fb in s.get("frontage_beds", []):
+        planter(sbox(*fb["rect"]), 0.04, fb.get("height", 0.12), fb.get("plant", "mixed"), sub, fb["name"], opts=fb)
+    plot_objs.append(sub)
+    for i, t in enumerate(s.get("trees", [])):
+        plot_objs.append(tree(t[0], t[1], t[2], coll, f"Site - tree {i + 1}",
+                              role=t[3] if len(t) > 3 else "garden_tree"))
+    mb = MB()
+    for bx0, by0, bx1, by1 in s.get("benches", []):
+        mb.box(bx0, by0, 0.04, bx0 + 0.22, by1, 0.40, "concrete")
+        mb.box(bx1 - 0.22, by0, 0.04, bx1, by1, 0.40, "concrete")
+        mb.box(bx0 - 0.05, by0 - 0.02, 0.40, bx1 + 0.05, by1 + 0.02, 0.46, "concrete")
+    for bx, by in s.get("bollards", []):
+        mb.box(bx - 0.07, by - 0.07, 0.04, bx + 0.07, by + 0.07, 0.62, "aluminium_dark")
+        mb.box(bx - 0.065, by - 0.075, 0.5, bx + 0.065, by - 0.07, 0.58, "bollard_glow")
+    plot_objs.append(mb.finish("Site - bench and bollards", coll))
+    sign = s.get("villa_sign")
+    if sign:
+        x0, y0, z0, x1, z1 = sign["plate"]
+        mb = MB()
+        mb.box(x0, y0 - 0.025, z0, x1, y0, z1, sign.get("plate_material", "terracotta_smooth"))
+        mb.box(x0 + 0.05, y0 - 0.03, z0 + 0.06, x1 - 0.05, y0 - 0.025, z0 + 0.09, "aluminium_dark")  # letter slot
+        plot_objs.append(mb.finish("Site - villa name plate", coll))
+        cu = bpy.data.curves.new("Villa number", "FONT")
+        cu.body = sign["text"]
+        cu.size, cu.extrude, cu.align_x = sign.get("size", 0.2), 0.004, "CENTER"
+        ob = bpy.data.objects.new("Site - villa number", cu)
+        ob.location = ((x0 + x1) / 2, y0 - 0.03, (z0 + z1) / 2 - sign.get("size", 0.2) * 0.25)
+        ob.rotation_euler = (math.pi / 2, 0, 0)
+        cu.materials.append(MAT.get("villa_numerals"))
         coll.objects.link(ob)
-        ob.data.materials.append(MAT.get("hedge"))
-        leafy(ob, 0.05)
+    # ---------------- lamp posts on the footpaths, grass on the shared green behind the plots
+    paths = [(ya, yb) for kind, ya, yb in parts if kind == "footpath"]
+    sl = s.get("street_lights", {})
+    mb = MB()
+    for side, (ya, yb) in enumerate(paths):
+        for x in sl.get("x", [[], []])[side]:
+            y = ya + 0.3 if side == 0 else yb - 0.3  # at the kerb
+            sgn = 1 if side == 0 else -1  # arm reaches over the road
+            hgt = sl.get("height", 5.5)
+            mb.box(x - 0.06, y - 0.06, 0.0, x + 0.06, y + 0.06, hgt, "aluminium_dark")
+            mb.box(x - 0.03, y - sgn * 0.9 - 0.03, hgt - 0.08, x + 0.03, y, hgt - 0.02, "aluminium_dark")
+            ya2, yb2 = sorted((y - sgn * 0.9, y - sgn * 1.45))
+            mb.box(x - 0.11, ya2, hgt - 0.13, x + 0.11, yb2, hgt - 0.03, "aluminium_dark")
+            mb.box(x - 0.09, ya2 + 0.02, hgt - 0.135, x + 0.09, yb2 - 0.02, hgt - 0.13, "bollard_glow")
+    mb.finish("Site - street lights", coll)
+    grass = []
+    gx0, gx1 = LAND.get("grass_x", [-2 * W, 3 * W])
+    green = sbox(gx0, D + 0.1, gx1, D + gap - 0.1)
+    for x, y in points_in(green, int(green.area * LAND.get("lawn_density", 60) * 0.5), rnd):
+        grass.append(upright(x, y, -0.01, rnd, rnd.uniform(0.6, 1.1), 0.15))
+    scatter("Site - green grass", coll, "lawn", grass)
+    # ---------------- the neighbourhood
+    if nb:
+        build_neighbours(coll, [o for o in plot_objs if o is not None], RD, nb)
+    ctx = s.get("context_trees", {})
+    rnd = random.Random(11)
+    k = 0
+    for x in range(int(-3 * W), int(4 * W), int(ctx.get("green_spacing", 7))):  # trees on the green behind
+        k += 1
+        tree(x + rnd.uniform(-1.5, 1.5), D + gap / 2 + rnd.uniform(-3, 3), rnd.uniform(6, 9.5), coll,
+             f"Green tree {k}", role="street_tree")
+    k = 0
+    for x in range(int(-2 * W), int(3 * W), int(ctx.get("rear_spacing", 5))):  # smaller trees along the back walls
+        k += 1
+        tree(x + rnd.uniform(-1, 1), D + rnd.uniform(1.6, 2.6), rnd.uniform(4.0, 6.0), coll, f"Rear tree {k}",
+             role="garden_tree")
+    for i in range(ctx.get("far", 90)):  # a ring of trees further out, so the horizon is not empty
+        a = rnd.uniform(0, math.tau)
+        d = rnd.uniform(ctx.get("far_from", 48), ctx.get("far_to", 120))
+        x, y = W / 2 + math.cos(a) * d, D / 2 + math.sin(a) * d
+        tree(x, y, rnd.uniform(7, 12), coll, f"Far tree {i}", role="street_tree")
 
 
-def tree(x, y, h, coll, name):
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.12, depth=h * 0.6, location=(x, y, h * 0.3))
+def build_neighbours(coll, plot_objs, RD, nb):
+    """the row villas around this one: instances of this villa's own outside (no interiors), so they always
+    match the design. Same row either side, the row across the street, and the row backing onto this one."""
+    W, D = HOUSE["plot"]["width"], HOUSE["plot"]["depth"]
+    src = neighbour_coll()
+    glass = MAT.get("glass_neighbour")
+    for cn in [LV[k]["name"] for k in LEVEL_KEYS] + ["Roof and terrace", "Facade"]:
+        for ob in bpy.data.collections[cn].all_objects:
+            if ob.name.endswith(" - glass"):  # no interiors next door: glass with drawn sheers behind it
+                g = bpy.data.objects.new(ob.name + " (neighbour)", ob.data)
+                src.objects.link(g)
+                for slot in g.material_slots:
+                    slot.link = "OBJECT"
+                    slot.material = glass
+            elif "far_twin" not in ob:  # plantings: the twin with fewer, bigger leaf sprays is already in src
+                src.objects.link(ob)
+    for ob in plot_objs:
+        if isinstance(ob, bpy.types.Collection):
+            for o in ob.all_objects:
+                if "far_twin" not in o:
+                    src.objects.link(o)
+        elif "far_twin" not in ob:
+            src.objects.link(ob)
+    gap = nb.get("rear_gap", 14.0)
+    for k in nb.get("same_row", []):
+        instance(coll, f"Neighbour - same row {k:+d}", src, (k * W, 0, 0))
+    for k in nb.get("opposite_row", []):
+        instance(coll, f"Neighbour - across the street {k:+d}", src, ((k + 1) * W, -RD, 0), math.pi)
+    for k in nb.get("rear_row", []):
+        instance(coll, f"Neighbour - rear row {k:+d}", src, ((k + 1) * W, 2 * D + gap, 0), math.pi)
+
+
+def tree(x, y, h, coll, name, z=0.0, role="street_tree"):
+    """a Poly Haven tree (linked, instanced) about h metres tall; falls back to a blob tree if not downloaded"""
+    models = LAND.get("tree_models", {}).get(role) or LAND.get("tree_models", {}).get("street_tree", [])
+    rnd = random.Random(int(x * 1000 + y * 7 + h * 13))
+    if models:
+        asset, cname, native = models[rnd.randrange(len(models))]
+        c = link_coll(asset, cname)
+        if c is not None:
+            e = instance(coll, name, c, (x, y, z), rnd.uniform(0, math.tau), h / native)
+            e["plant"] = asset
+            return e
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.12, depth=h * 0.6, location=(x, y, z + h * 0.3))
     trunk = bpy.context.active_object
     trunk.data.materials.append(MAT.get("bark"))
     parts = [trunk]
-    import random
-    rnd = random.Random(int(x * 100 + y))
     for _ in range(7):
         r = h * rnd.uniform(0.16, 0.24)
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=r,
                                               location=(x + rnd.uniform(-1, 1) * h * 0.18, y + rnd.uniform(-1, 1) * h * 0.18,
-                                                        h * rnd.uniform(0.6, 0.9)))
+                                                        z + h * rnd.uniform(0.6, 0.9)))
         ob = bpy.context.active_object
         ob.data.materials.append(MAT.get("leaves"))
         parts.append(ob)
@@ -679,6 +1245,7 @@ def tree(x, y, h, coll, name):
     leafy(trunk, 0.25)
     trunk.modifiers["subdiv"].levels = 1
     trunk.modifiers["subdiv"].render_levels = 2
+    return trunk
 
 
 def plan_underlays(coll):
