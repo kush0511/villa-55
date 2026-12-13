@@ -209,6 +209,97 @@ def m_glass(b):
     return mx.outputs["Shader"]
 
 
+# ------------------------------------------------------------------ furniture and soft furnishing
+# (used by furnish.py; procedural, so nothing to download)
+def fabric(color, rough=0.9, sheen=0.25, weave=900.0, strength=0.12):
+    """woven upholstery: fine weave bump, soft sheen, slight colour mottling (object coords, metres)"""
+    def f(b):
+        co = b.n("ShaderNodeTexCoord").outputs["Object"]
+        mott = noise(b, co, 6.0, 3)
+        col = ramp(b, mott, [(0.3, tuple(c * 0.9 for c in color)), (0.7, color)])
+        p = principled(b, col, rough, normal=bump(b, noise(b, co, weave, 2), strength, 0.002))
+        node = p.node
+        b.set(node, "Sheen Weight", sheen)
+        b.set(node, "Sheen Roughness", 0.5)
+        return p
+    return f
+
+
+m_fabric_linen = fabric((0.62, 0.58, 0.52))           # bedding, warm white linen
+m_fabric_oat = fabric((0.30, 0.25, 0.19))             # living sectional (brochure: oatmeal/taupe)
+m_fabric_taupe = fabric((0.16, 0.12, 0.09))           # headboards, bed base
+m_fabric_cocoa = fabric((0.07, 0.034, 0.018), sheen=0.3)  # first-floor curved sofa (brochure: cocoa brown)
+m_fabric_sage = fabric((0.15, 0.17, 0.12))            # accent cushions
+m_fabric_grey = fabric((0.20, 0.20, 0.19))            # second-floor sofa
+m_fabric_outdoor = fabric((0.82, 0.80, 0.76), rough=0.95, sheen=0.3)
+
+
+def m_rug_wool(b):
+    co = b.n("ShaderNodeTexCoord").outputs["Object"]
+    big = noise(b, mapping(b, co, scale=(1, 1, 1)), 1.2, 6)
+    col = ramp(b, big, [(0.35, (0.36, 0.32, 0.27)), (0.5, (0.45, 0.41, 0.35)), (0.65, (0.32, 0.29, 0.25))])
+    p = principled(b, col, 1.0, normal=bump(b, noise(b, co, 400, 4), 0.5, 0.004))
+    b.set(p.node, "Sheen Weight", 1.0)
+    return p
+
+
+def m_rug_charcoal(b):
+    co = b.n("ShaderNodeTexCoord").outputs["Object"]
+    col = ramp(b, noise(b, co, 2.0, 6), [(0.4, (0.09, 0.09, 0.09)), (0.6, (0.16, 0.15, 0.14))])
+    p = principled(b, col, 1.0, normal=bump(b, noise(b, co, 400, 4), 0.5, 0.004))
+    b.set(p.node, "Sheen Weight", 1.0)
+    return p
+
+
+def m_curtain_sheer(b):
+    """white voile: light passes (and casts soft shadows), slightly translucent"""
+    tr = b.n("ShaderNodeBsdfTranslucent")
+    b.set(tr, "Color", (0.95, 0.94, 0.91, 1))
+    df = b.n("ShaderNodeBsdfDiffuse")
+    b.set(df, "Color", (0.9, 0.89, 0.86, 1))
+    t = b.n("ShaderNodeBsdfTransparent")
+    m1 = b.n("ShaderNodeMixShader")
+    m1.inputs[0].default_value = 0.45
+    b.link(df.outputs[0], m1.inputs[1]); b.link(tr.outputs[0], m1.inputs[2])
+    m2 = b.n("ShaderNodeMixShader")
+    m2.inputs[0].default_value = 0.55
+    b.link(m1.outputs[0], m2.inputs[1]); b.link(t.outputs[0], m2.inputs[2])
+    return m2.outputs[0]
+
+
+m_walnut = planks(2.4, 0.16, (0.065, 0.032, 0.016), (0.085, 0.043, 0.022), 0.38, grain=(0.55, 0.5, 0.45))
+m_oak_light = planks(2.4, 0.18, (0.55, 0.40, 0.26), (0.60, 0.44, 0.29), 0.42)
+m_lacquer_white = plain((0.80, 0.79, 0.76), 0.3, coat=0.2)
+m_lacquer_greige = plain((0.36, 0.32, 0.27), 0.35, coat=0.15)
+m_matte_black = plain((0.02, 0.02, 0.02), 0.5)
+m_black_glass = plain((0.005, 0.005, 0.006), 0.05, coat=1.0)
+m_ceramic_white = plain((0.85, 0.85, 0.84), 0.08, coat=0.8)
+m_brushed_brass = plain((0.62, 0.45, 0.2), 0.3, metal=1.0)
+m_chrome = plain((0.8, 0.8, 0.8), 0.08, metal=1.0)
+m_mirror = plain((0.92, 0.92, 0.92), 0.0, metal=1.0)
+
+
+def m_quartz_white(b):
+    co = uv(b)
+    col = ramp(b, noise(b, co, 90, 2), [(0.4, (0.80, 0.79, 0.76)), (0.6, (0.86, 0.85, 0.82))])
+    return principled(b, col, 0.12, coat=0.4)
+
+
+def m_travertine(b):
+    co = uv(b)
+    w = b.n("ShaderNodeTexWave", Scale=3.0, Distortion=3.0, Detail=4.0)
+    w.bands_direction = "X"
+    b.link(co, w.inputs["Vector"])
+    col = ramp(b, w.outputs["Fac"], [(0.2, (0.62, 0.55, 0.45)), (0.8, (0.72, 0.66, 0.56))])
+    return principled(b, col, 0.45, normal=bump(b, noise(b, co, 120, 3), 0.2, 0.002))
+
+
+def m_lamp_glow(b):
+    e = b.n("ShaderNodeEmission", Strength=6.0)
+    b.set(e, "Color", (1.0, 0.82, 0.6, 1))
+    return e.outputs[0]
+
+
 # ------------------------------------------------------------------ public API
 def get(name):
     """material by catalogue name (created on first use)"""

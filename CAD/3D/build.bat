@@ -1,6 +1,6 @@
 @echo off
 rem  Villa 55 - rebuild the 3D model and renders.
-rem    build.bat                 rebuild architecture.blend only (fast, ~5 s)
+rem    build.bat                 rebuild architecture.blend + furnishing (fast, ~5 s)
 rem    build.bat exterior        + exterior stills       (draft quality)
 rem    build.bat interiors       + interior stills
 rem    build.bat tour            + 360 panoramas and the walkthrough page
@@ -19,6 +19,8 @@ if not exist interior.blend (
   echo == Creating interior.blend
   %BLENDER% -b -P tools\blender\setup_interior.py || goto :fail
 )
+echo == Furnishing interior.blend from source\furniture.json
+%BLENDER% -b interior.blend -P tools\blender\furnish.py || goto :fail
 if "%WHAT%"=="" goto :done
 echo == Rendering %WHAT% (%QUALITY%)
 %BLENDER% -b interior.blend -P tools\blender\render.py -- %WHAT% %QUALITY% || goto :fail

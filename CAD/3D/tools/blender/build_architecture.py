@@ -15,7 +15,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT3D = HERE.parent.parent
-sys.path.append(str(HERE / "_pylib"))
+sys.path.insert(0, str(HERE / ("_pylib" if sys.platform == "win32" else "_pylib_" + sys.platform)))
 sys.path.insert(0, str(HERE))
 import materials as MAT  # noqa: E402
 from shapely.geometry import Point, Polygon, LineString, box as sbox  # noqa: E402
@@ -743,6 +743,8 @@ def main():
     build_roof(new_coll("Roof and terrace", arch))
     build_facade(new_coll("Facade", arch))
     build_site(new_coll("Site", arch))
+    import arch_details  # interior architectural details (coves, skirting, downlights, shower glass, ...)
+    arch_details.build(new_coll("Interior details", arch), globals())
     pu = new_coll("Plan underlays", arch)
     plan_underlays(pu)
     rm = new_coll("Room markers", arch)

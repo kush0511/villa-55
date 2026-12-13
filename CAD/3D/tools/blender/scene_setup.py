@@ -11,7 +11,7 @@ from datetime import datetime
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT3D = HERE.parent.parent
-sys.path.append(str(HERE / "_pylib"))
+sys.path.insert(0, str(HERE / ("_pylib" if sys.platform == "win32" else "_pylib_" + sys.platform)))
 ARCH = ROOT3D / "architecture.blend"
 DESIGN = lambda: json.loads((ROOT3D / "source" / "design.json").read_text())  # noqa: E731
 
@@ -102,16 +102,23 @@ def daylight(scene, time_override=None):
 def render_settings(scene, quality="final"):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    try:
-        prefs.compute_device_type = "ONEAPI"
-        prefs.get_devices()
-        for d in prefs.devices:
-            d.use = True
-        scene.cycles.device = "GPU"
-    except Exception:
-        scene.cycles.device = "CPU"
+    scene.cycles.device = "CPU"
+    # first GPU backend this machine has: Metal (Mac), OptiX/CUDA (NVIDIA), HIP (AMD), oneAPI (Intel Arc)
+    for backend in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = backend
+            prefs.get_devices()
+        except Exception:
+            continue
+        gpus = [d for d in prefs.devices if d.type == backend]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type == backend
+            scene.cycles.device = "GPU"
+            print("Cycles device:", backend, ", ".join(d.name for d in gpus))
+            break
     c = scene.cycles
-    c.samples = {"draft": 48, "final": 256, "pano": 192}[quality]
+    c.samples = {"preview": 24, "draft": 48, "final": 256, "pano": 192}[quality]
     c.use_adaptive_sampling = True
     c.adaptive_threshold = 0.02
     c.use_denoising = True

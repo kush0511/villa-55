@@ -22,12 +22,61 @@
   "terracotta_grain": "clay_plaster"
  },
  "models": {
-  "plants": ["shrub_01", "shrub_02", "shrub_03", "shrub_04", "island_tree_01", "island_tree_02", "tree_small_02",
-             "potted_plant_01", "potted_plant_02", "potted_plant_04", "pachira_aquatica_01", "calathea_orbifolia_01",
-             "fern_02", "grass_medium_01"],
-  "furniture": ["sofa_02", "sofa_03", "modern_arm_chair_01", "mid_century_lounge_chair", "modern_coffee_table_01",
-                "coffee_table_round_01", "dining_table", "dining_chair_02", "side_table_01", "modern_ceiling_lamp_01",
-                "planter_box_01", "outdoor_table_chair_set_01", "ceramic_vase_01", "brass_vase_01"]
+  "plants": [
+   "shrub_01",
+   "shrub_02",
+   "shrub_03",
+   "shrub_04",
+   "island_tree_01",
+   "island_tree_02",
+   "tree_small_02",
+   "potted_plant_01",
+   "potted_plant_02",
+   "potted_plant_04",
+   "pachira_aquatica_01",
+   "calathea_orbifolia_01",
+   "fern_02",
+   "grass_medium_01"
+  ],
+  "furniture": [
+   "sofa_02",
+   "sofa_03",
+   "Sofa_01",
+   "modern_arm_chair_01",
+   "mid_century_lounge_chair",
+   "ArmChair_01",
+   "Ottoman_01",
+   "modern_coffee_table_01",
+   "modern_coffee_table_02",
+   "coffee_table_round_01",
+   "side_table_01",
+   "side_table_tall_01",
+   "dining_table",
+   "dining_chair_02",
+   "bar_chair_round_01",
+   "modern_ceiling_lamp_01",
+   "outdoor_table_chair_set_01",
+   "modern_wooden_cabinet",
+   "drawer_cabinet",
+   "throw_pillows_01",
+   "round_wooden_table_01"
+  ],
+  "decor": [
+   "ceramic_vase_01",
+   "ceramic_vase_02",
+   "ceramic_vase_03",
+   "brass_vase_01",
+   "decorative_book_set_01",
+   "hanging_picture_frame_01",
+   "hanging_picture_frame_02",
+   "standing_picture_frame_01",
+   "wooden_bowl_01",
+   "planter_box_01",
+   "planter_box_02"
+  ]
  },
- "hdris": ["kloofendal_38d_partly_cloudy_puresky", "qwantani_late_afternoon_puresky"]
+ "hdris": [
+  "kloofendal_38d_partly_cloudy_puresky",
+  "qwantani_late_afternoon_puresky"
+ ]
 }

@@ -12,7 +12,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.append(str(ROOT / "tools" / "blender" / "_pylib"))
+sys.path.insert(0, str(ROOT / "tools" / "blender" / ("_pylib" if sys.platform == "win32" else "_pylib_" + sys.platform)))
 try:
     from shapely.geometry import LineString, box
     from shapely.ops import unary_union

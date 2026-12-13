@@ -4,6 +4,7 @@ Render views from interior.blend (architecture linked + your interior design).
     blender -b interior.blend -P tools/blender/render.py -- <what> [draft|final] [HH:MM]
 
 <what>: exterior | interiors | tour | all | "<camera name>"
+quality: draft | final | preview (640x360, few samples: for quick checks)
 Output: renders/exterior/, renders/interiors/, tour/panos/ (+ tour/tour.json).
 Nothing is saved back to interior.blend.
 """
@@ -22,8 +23,10 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 WHAT = argv[0] if argv else "exterior"
 QUALITY = argv[1] if len(argv) > 1 else "draft"
 TIME = argv[2] if len(argv) > 2 else None
-OUT = S.ROOT3D / "renders"
-TOUR = S.ROOT3D / "tour"
+import os  # noqa: E402
+# VILLA_RENDER_OUT=/some/dir sends stills and tour panos there instead of renders/ and tour/ (for test renders)
+OUT = pathlib.Path(os.environ["VILLA_RENDER_OUT"]) if os.environ.get("VILLA_RENDER_OUT") else S.ROOT3D / "renders"
+TOUR = OUT / "tour" if os.environ.get("VILLA_RENDER_OUT") else S.ROOT3D / "tour"
 scene = bpy.context.scene
 SKIP_STILL = ("Lift", "Planter", "Bay Window", "Wardrobe", "Pooja", "Entry Porch", "Walk In Closet", "Toilet",
               "Powder", "Parking", "Entry")
@@ -71,7 +74,7 @@ def auto_lights(ms):
 def interior_camera(m):
     """stand near the far side of the room (seen from its label) and look back across it"""
     name = f"Interior - {m['level']} - {m['room']}"
-    user = bpy.data.objects.get("Camera - " + m["room"])
+    user = bpy.data.objects.get(f"Camera - {m['level']} - {m['room']}") or bpy.data.objects.get("Camera - " + m["room"])
     if user:
         return user
     from shapely.geometry import LineString
@@ -104,6 +107,8 @@ def interior_camera(m):
 
 
 def render(cam, path, res):
+    if QUALITY == "preview":  # quick look: a third of the pixels, few samples
+        res = (res[0] // 2, res[1] // 2) if res[0] > 1000 else (640, 360)
     scene.camera = cam
     scene.render.resolution_x, scene.render.resolution_y = res
     scene.render.filepath = str(path)
@@ -128,7 +133,7 @@ def main():
                 render(cam, OUT / "exterior" / f"{cam.name}.jpg", (2560, 1440) if big else (1280, 720))
     if WHAT in ("interiors", "all"):
         S.render_settings(scene, QUALITY)
-        scene.view_settings.exposure = -0.6
+        scene.view_settings.exposure = -1.0
         auto_lights(ms)
         done = set()
         for m in ms:
@@ -141,7 +146,7 @@ def main():
                        (1920, 1080) if big else (960, 540))
     if WHAT in ("tour", "all"):
         S.render_settings(scene, "pano" if big else "draft")
-        scene.view_settings.exposure = -0.6
+        scene.view_settings.exposure = -1.0
         auto_lights(ms)
         points, used = [], {}
         for m in ms:
@@ -163,7 +168,10 @@ def main():
     cam = bpy.data.objects.get(WHAT)
     if cam and cam.type == "CAMERA":
         S.render_settings(scene, QUALITY)
-        render(cam, OUT / "views" / f"{cam.name}.jpg", (1920, 1080) if big else (1280, 720))
+        if cam.name.startswith(("Camera - ", "Interior - ")):  # an interior: same lighting as "interiors"
+            scene.view_settings.exposure = -1.0
+            auto_lights(ms)
+        render(cam, OUT / "views" / f"{cam.name.replace('/', '-')}.jpg", (1920, 1080) if big else (1280, 720))
 
 
 main()

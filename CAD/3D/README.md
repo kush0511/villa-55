@@ -12,26 +12,30 @@ the whole model, renders and tour are regenerated.
 |---|---|---|
 | `source/house.json` | The architecture: walls, doors/windows, rooms, levels, stair, terrace. Metres, origin at the plot's south-west corner (street side, bottom-left of the drawing); x runs along the 35' side, y along the 45' side. | **Yes**, for layout changes |
 | `source/design.json` | The look: facade finishes, which walls are terracotta, floor finish per room, planters, pergola, glass railings, trees, sun date/time. | **Yes**, for facade/finish changes |
+| `source/furniture.json` | Furniture, rugs, curtains and the interior cameras, room by room (see "Furniture" below). | **Yes**, to move or swap furniture |
 | `source/plans/*.png` | The drawings, used as an underlay inside Blender. | No |
 | `architecture.blend` | Generated model. **Rebuilt from scratch each time: never edit it.** | No |
 | `interior.blend` | **Your interior-design file.** It links the architecture in, so rebuilds show up here and your furniture, lights and cameras stay. | **Yes** – this is where ID happens |
 | `renders/` | Stills: `exterior/`, `interiors/`, `views/` | – |
 | `tour/index.html` | 360° walkthrough (open with `open_tour.bat`) | – |
 | `tools/` | The scripts (see "How it works") | Only to change behaviour |
+| `assets/` | Poly Haven CC0 models (furniture, plants, decor), downloaded by `tools/fetch_assets.py`; not in git (~1.3 GB) | – |
 
 ## Everyday use
 
-Double-click, or run from a terminal in this folder:
+Double-click, or run from a terminal in this folder. On a Mac use `./build.sh` with the same arguments
+(it also installs shapely for Blender's Python and downloads the Poly Haven models the first time):
 
 | Command | Does |
 |---|---|
-| `build.bat` | Rebuild the model from the JSON (about 5 s). |
+| `build.bat` | Rebuild the model and the furnishing from the JSON (about 5 s). |
 | `build.bat exterior` | + exterior stills (draft, ~1 min) |
 | `build.bat interiors` | + one still per room (draft, ~3 min) |
 | `build.bat tour` | + 360° panoramas and the walkthrough page (draft, ~20 min) |
 | `build.bat all final` | Everything at final quality. Slow (an hour or more): start it and leave it. |
 | `open_tour.bat` | Opens the walkthrough in your browser. Close the black window when done. |
 | `open_interior.bat` | Opens `interior.blend` in Blender. |
+| `open_tour.command`, `open_interior.command` | The same on a Mac (double-click in Finder). |
 
 Draft renders are for checking; use `final` for the pictures you keep.
 
@@ -68,7 +72,9 @@ Collections you will see:
   Every floor and ceiling is its own object, named `Floor - First floor - Suite-01` etc.
   The plan drawings sit on each floor as `Plan underlay - …` (visible while you work, hidden in renders).
   `Room markers` are empties at each room label with the room's area and outline.
-- **Interior design → Furniture / Lighting / Decor / Curtains and soft furnishing** – put your work here.
+- **Interior design → Furnishing (furniture.json)** – generated from `source/furniture.json` on every build. Do not
+  edit it in Blender (it is rebuilt); change the JSON instead, or copy a piece out into Furniture.
+- **Interior design → Furniture / Lighting / Decor / Curtains and soft furnishing** – put your own hand-placed work here.
 - **Cameras** – the exterior views. Add your own; a camera named `Camera - <room name>`
   (e.g. `Camera - Living Area`) replaces the automatic one for that room in `build.bat interiors`.
 
@@ -80,6 +86,32 @@ Tips:
 - Furniture: *File → Append* from any .blend, or *File → Import* (glTF/FBX/OBJ) from a model library.
 - If you add any lights to *Lighting*, the automatic per-room ceiling lights used for renders are switched off.
 - Dimensions: *N* panel → Item shows sizes; units are metres.
+
+## Furniture (`source/furniture.json`)
+
+Layout follows the furniture drawn on the developer plans; style follows the brochure interiors (pp.32–34):
+marble floors and warm white walls, a low oatmeal sectional with a fluted walnut feature wall in the living room,
+a cocoa curved sofa with a marble table and a mid-century lounge chair in the first-floor lounge, upholstered
+beds in taupe and linen, walnut and greige lacquer joinery, quartz counters, floor-to-ceiling sheer curtains,
+and a white outdoor sofa with a teak table under the terrace pergola.
+
+Each item is one line:
+
+- `{"asset": "mid_century_lounge_chair", "at": [x, y], "face": [x, y]}` – a free **Poly Haven** model (CC0).
+  Linked from `assets/models/`, not copied, so interior.blend stays small. Add a model by putting its Poly Haven
+  id in `tools/assets_manifest.json` and running `python tools/fetch_assets.py models`.
+- `{"make": "bed", "rect": [x0, y0, x1, y1], "front": "N"}` – a piece built by `tools/blender/furnish.py`
+  for things Poly Haven has no modern version of: `sofa`, `curved_sofa`, `bed`, `nightstand`, `wardrobe`,
+  `counter` (sink, hob, wall units, tall unit), `desk`, `table`, `round_table`, `box`, `tv`, `rug`, `vanity`, `wc`,
+  `shelf`, `panel` (fluted wall), `table_lamp`, `floor_lamp`.
+- `front` (N/S/E/W) is the side a piece faces; `rot` (degrees) or `face` (a point) turn it freely; `z` lifts it
+  (a vase on a table); `hang: true` hangs it from the ceiling; `light` (watts) adds a warm bulb.
+- `curtains`: sheers are added automatically to every exterior window or glass wall at least 1 m wide in a
+  living room or bedroom; `skip` lists openings to leave bare.
+- `cameras`: one per room for `build.bat interiors` (named `Camera - <level> - <room>`).
+
+Materials for the furniture (fabrics, rugs, sheer, walnut, lacquer, quartz, travertine, brass…) are in
+`tools/blender/materials.py` like the rest; colours are linear values, so keep them darker than they look on screen.
 
 ## The walkthrough (`tour/`)
 
@@ -98,14 +130,17 @@ Because furniture lives in `interior.blend`, re-running `build.bat tour` shows t
 PDF plans --tools/extract_house.py--> source/house.json --+
                                        source/design.json -+--tools/blender/build_architecture.py--> architecture.blend
                                                                                                         | (linked)
-                                                       interior.blend (your furniture, lights, cameras) <-+
+   source/furniture.json --tools/blender/furnish.py--> interior.blend (furniture, lights, cameras) <-+
                                                               |
                                           tools/blender/render.py --> renders/*.jpg, tour/panos/*.jpg
                                                                    tools/make_tour.py --> tour/index.html
 ```
 
-- Blender 5.3 (installed at `C:\Program Files\Blender Foundation\Blender 5.3`), Cycles on the Intel Arc GPU.
-- `tools/blender/_pylib` holds `shapely` (2D geometry) for Blender's Python.
+- Blender 5.3. Cycles uses the first GPU it finds: Metal (Mac), OptiX/CUDA (NVIDIA), HIP (AMD) or oneAPI (Intel Arc).
+  On Windows Blender is expected at `C:\Program Files\Blender Foundation\Blender 5.3`; on a Mac, `blender` on the PATH
+  or `/Applications/Blender.app`.
+- `tools/blender/_pylib` holds `shapely` (2D geometry) for Blender's Python on Windows; `build.sh` installs the
+  macOS/Linux build into `tools/blender/_pylib_<platform>` (not in git).
 - `tools/plan_reader.py` reads the plan PDF; `extract_house.py` uses it.
 
 ## Accuracy and assumptions
@@ -121,4 +156,6 @@ PDF plans --tools/extract_house.py--> source/house.json --+
   The brochure shows a typical villa, so details may differ on site.
 - Orientation (north) and neighbouring villas are not known yet: north is assumed to be the top of
   the drawing and neighbours are left out (`site.neighbours` in design.json).
-- Materials are procedural (no image textures yet). Furniture is empty.
+- Materials are procedural (no image textures yet), except the Poly Haven models, which bring their own.
+- Furniture positions are read off the plan drawings to about ±5 cm; sizes are standard (king bed 1.8 × 2.2 m,
+  wardrobes 2.4 m high, counters 0.9 m). Bathrooms have simple fixtures only; the shower glass is not modelled.
