@@ -4,3 +4,5 @@ CAD/3D/assets/
 __pycache__/
 *.pyc
 .claude/
+# shapely for Blender's Python on macOS/Linux: build.sh installs it
+CAD/3D/tools/blender/_pylib_*/
