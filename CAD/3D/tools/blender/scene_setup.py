@@ -285,6 +285,7 @@ def render_settings(scene, quality="final"):
         c.use_light_tree = True        # many small lamps (furniture, downlights, coves) sample well
     except Exception:
         pass
+    c.use_auto_tile, c.tile_size = True, 1024  # less GPU memory for big frames and panoramas
     scene.render.use_persistent_data = True   # keep the BVH between the meter pass and the render
     scene.render.film_transparent = False
     scene.render.filter_size = 1.2 if quality in ("final", "pano") else 1.5

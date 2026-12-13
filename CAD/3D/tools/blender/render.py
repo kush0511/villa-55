@@ -314,7 +314,14 @@ def render(cam, path, res, category=None):
     bloom(True)
     scene.render.filepath = str(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.render.render(write_still=True)
+    try:
+        bpy.ops.render.render(write_still=True)
+    except RuntimeError as e:  # e.g. the GPU ran out of memory: finish the picture on the CPU
+        if scene.cycles.device != "GPU":
+            raise
+        print("GPU render failed, retrying on the CPU:", str(e).splitlines()[0])
+        scene.cycles.device = "CPU"
+        bpy.ops.render.render(write_still=True)
     print("RENDERED", path)
 
 
