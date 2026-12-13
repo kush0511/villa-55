@@ -1,0 +1,32 @@
+{
+ "note": "Poly Haven CC0 textures used by tools/blender/materials.py (keys: catalogue name or grain role -> Poly Haven id). Overrides the same keys in assets_manifest.json.",
+ "textures": {
+  "render_white": "white_plaster_02",
+  "paint_warm_white": "painted_plaster_wall",
+  "ceiling_white": "painted_plaster_wall",
+  "marble_floor": "painted_plaster_wall",
+  "wood_laminate": "oak_veneer_01",
+  "oak_light": "oak_veneer_01",
+  "deck_wood": "teak_veneer",
+  "teak": "teak_veneer",
+  "walnut": "black_walnut_veneer_02",
+  "door_veneer": "sapele_veneer",
+  "paver_stone": "concrete_floor_02",
+  "concrete": "concrete_floor_02",
+  "stone_charcoal": "concrete_floor_02",
+  "tile_bath_floor": "concrete_floor_02",
+  "tile_bath_wall": "concrete_floor_02",
+  "terracotta_grain": "concrete_floor_02",
+  "asphalt": "asphalt_02",
+  "lawn": "leafy_grass",
+  "soil": "brown_mud_leaves_01",
+  "bark": "bark_brown_02",
+  "fabric_weave": "rough_linen",
+  "fabric_velvet_rust": "velour_velvet",
+  "fabric_boucle": "curly_teddy_natural",
+  "leather": "leather_white",
+  "towel_white": "terry_cloth"
+ },
+ "models": {},
+ "hdris": []
+}
