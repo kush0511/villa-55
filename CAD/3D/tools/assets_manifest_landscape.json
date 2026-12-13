@@ -1,0 +1,8 @@
+{
+ "about": "Poly Haven CC0 models used by the landscape (design.json landscape.assets / tree_models). Merged into assets_manifest.json by tools/fetch_assets.py; ids already listed there are skipped.",
+ "models": {
+  "plants": ["island_tree_01", "tree_small_02", "grass_medium_01"]
+ },
+ "textures": {},
+ "hdris": []
+}
