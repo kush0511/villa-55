@@ -415,7 +415,8 @@ def main(argv=None):
     plans = build_plans(b, tour)
 
     ext = [g for g in gallery if g["gkey"] == "exterior"]
-    hero = next((g for g in ext if "street" in g["title"].lower()), None) or (ext or gallery or [None])[0]
+    hero = (next((g for g in ext if g["title"].lower().endswith("street view")), None)
+            or next((g for g in ext if "street" in g["title"].lower()), None) or (ext or gallery or [None])[0])
     if hero in gallery:  # lead the gallery with the hero picture
         gallery.remove(hero)
         gallery.insert(0, hero)
