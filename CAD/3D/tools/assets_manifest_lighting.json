@@ -1,0 +1,11 @@
+{
+ "about": "Lighting pass: Poly Haven CC0 'pure sky' HDRIs (no ground objects, so no foreign buildings show). Day: kloofendal_48d_partly_cloudy_puresky (blue sky + cumulus, brochure look); alternatives syferfontein_18d_clear_puresky / rustig_koppie_puresky. Dusk: qwantani_dusk_2_puresky. scene_setup.py rotates the sky so its sun matches design.json, removes the HDRI sun and adds a sun lamp.",
+ "hdris": [
+  "kloofendal_48d_partly_cloudy_puresky",
+  "syferfontein_18d_clear_puresky",
+  "rustig_koppie_puresky",
+  "qwantani_dusk_2_puresky"
+ ],
+ "textures": {},
+ "models": {}
+}
