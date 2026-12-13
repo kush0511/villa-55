@@ -116,13 +116,38 @@ Materials for the furniture (fabrics, rugs, sheer, walnut, lacquer, quartz, trav
 ## The walkthrough (`tour/`)
 
 `build.bat tour` puts a 360° camera at eye height (1.55 m) in each room, renders an equirectangular
-panorama, and `tools/make_tour.py` writes `tour/index.html` with:
+panorama, and `tools/make_tour.py` writes `tour/index.html` (no Blender needed; plain Python 3) with:
 
 - white circles: walk to another spot you can see from here (walls block, doors/glass don't),
 - gold circles: the stairs to the floor above/below,
-- a room list on the left.
+- a minimap with your position and view direction, a floor switcher and a room list.
 
 Because furniture lives in `interior.blend`, re-running `build.bat tour` shows the current ID scheme.
+
+## Website
+
+A static website for the owner (hero, 360° walkthrough with minimap, gallery, floor plans,
+specifications) is generated from the same files: `tour/tour.json` + `tour/panos/`, `renders/`,
+`source/house.json` and `source/plans/`. Page sources are in `site/` at the repository root; the
+viewer (`tour/lib/villa-tour.js`, `villa-tour.css`, Pannellum, MIT) is shared with the local tour.
+
+```
+python3 CAD/3D/tools/build_site.py                      # -> site/dist (git-ignored)
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site/dist   # http://127.0.0.1:8000
+python3 CAD/3D/tools/build_site.py --out ../villa55-site  # self-contained folder for any static host
+```
+
+- Standard-library Python; images are resized with Pillow, macOS `sips` or ImageMagick if present
+  (otherwise copied). Unchanged images are not re-encoded on the next build.
+- Panoramas: `panos/<id>.jpg` as rendered (capped at 4096 px), plus a 1024 px preview shown at
+  once, a 2048 px copy for slow connections and a card thumbnail.
+- Re-rendered images keep their file names; links carry a content hash, so browsers refresh them.
+- Walking hotspots, stairs and the minimap are computed by `tools/make_tour.py` (also stdlib):
+  links follow walking routes through doorways, and a viewpoint's optional `"heading"` (degrees
+  clockwise from north = +y, the pano's centre) sets its initial view direction.
+- Deep links: `#tour/<viewpoint id>`. The site is marked `noindex` (personal, unlisted).
+- `.github/workflows/pages.yml` builds and publishes it with GitHub Pages on pushes to `main` and
+  `realism-pass` (enable *Settings → Pages → Source: GitHub Actions* first).
 
 ## How it works
 
