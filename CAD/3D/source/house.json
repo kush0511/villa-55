@@ -10,6 +10,18 @@
    "floor_z": 0.38,
    "walls": [
     [
+     1.6704,
+     4.9376,
+     1.8209,
+     7.2008
+    ],
+    [
+     1.8209,
+     4.9376,
+     2.7202,
+     5.0994
+    ],
+    [
      0.7209,
      8.8508,
      0.9197,
@@ -2931,7 +2943,9 @@
    ]
   },
   "roofed_until_y": 4.7819,
-  "roofed_until_x": 8.8698
+  "roofed_until_x": 8.8698,
+  "open_side_until_y": 10.06,
+  "open_side_note": "the strip east of roofed_until_x is open only over the dining cut-out and walk-on glass; the toilet north of it is roofed (plan)"
  },
  "porch_steps": [
   {

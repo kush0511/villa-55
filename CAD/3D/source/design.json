@@ -100,6 +100,6 @@
  },
 
  "sun": {"location": "Devanahalli, Bengaluru", "latitude": 13.24, "longitude": 77.71,
-         "north_angle_deg": 0, "date": "2026-03-21", "time": "16:30",
+         "north_angle_deg": 0, "date": "2026-12-15", "time": "11:00",
          "note": "north_angle_deg: rotation of true north from the plan's +y (the top of the sheet), clockwise. Set it once the plot orientation is confirmed."}
 }

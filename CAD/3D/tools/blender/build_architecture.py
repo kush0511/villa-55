@@ -243,7 +243,7 @@ class LevelData:
             # the open terrace shares one floor area with the lounge: split it off at the roof line
             s2 = HOUSE["second_floor"]
             ter = unary_union([sbox(*s2["terrace"]["outer"]),  # open terrace and the unroofed side passage
-                               sbox(s2["roofed_until_x"], s2["roofed_until_y"], 99, 99)])
+                               sbox(s2["roofed_until_x"], s2["roofed_until_y"], 99, s2.get("open_side_until_y", 99))])
             split = []
             for r in self.regions:
                 for part, outdoor in ((r["poly"].intersection(ter), True), (r["poly"].difference(ter), False)):
@@ -510,7 +510,8 @@ def glass_rail(lines, z, h, coll, name):
 def build_roof(coll):
     sf = LevelData("second")
     s2 = HOUSE["second_floor"]
-    cover = sbox(-1, s2["roofed_until_y"], s2["roofed_until_x"], 99)
+    cover = unary_union([sbox(-1, s2["roofed_until_y"], s2["roofed_until_x"], 99),
+                         sbox(s2["roofed_until_x"] - 0.2, s2.get("open_side_until_y", 99), 99, 99)])
     roof = unary_union([sf.plate.intersection(cover), sf.walls.intersection(sbox(-1, s2["roofed_until_y"] - 0.3, 99, 99))])
     roof = unary_union([Polygon(g.exterior) for g in getattr(roof, "geoms", [roof]) if g.area > 1])
     mb = MB()

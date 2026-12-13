@@ -634,7 +634,7 @@ def painted(color, rough, key, nstrength, contrast, mottle=0.03):
     return f
 
 
-m_paint_warm_white = painted((0.74, 0.72, 0.66), 0.88, "paint_warm_white", 0.12, 0.08)
+m_paint_warm_white = painted((0.74, 0.73, 0.70), 0.88, "paint_warm_white", 0.12, 0.08)
 m_ceiling_white = painted((0.80, 0.80, 0.77), 0.93, "ceiling_white", 0.06, 0.05)
 m_render_white = painted((0.70, 0.69, 0.66), 0.88, "render_white", 0.4, 0.15, mottle=0.03)
 
@@ -1096,7 +1096,7 @@ def m_black_metal(b):
 def m_led_warm(b):
     """warm-white LED strip / cove light, about 3000 K"""
     bb = b.n("ShaderNodeBlackbody", Temperature=3000.0)
-    e = b.n("ShaderNodeEmission", Strength=14.0)  # tuned with the 9-15 mm cove strips in arch_details.py
+    e = b.n("ShaderNodeEmission", Strength=5.0)  # tuned with the 9-15 mm cove strips in arch_details.py
     b.link(bb.outputs[0], e.inputs["Color"])
     return e.outputs[0]
 

@@ -34,8 +34,9 @@ DUSK_SKIES = ("qwantani_dusk_2_puresky",)
 # light in a room (warm accents) and daylight dominates, as in the brochure renders. render.py
 # meters each interior shot; exteriors use the fixed exposure in LOOKS (it follows this value).
 SUN_IRRADIANCE = 120.0  # sun lamp strength (W/m2, direct normal) in full daylight
-SUN_TO_SKY = 5.0       # sun (direct normal) : sky (on a horizontal plane). Clear day ~5-8, hazy ~3
+SUN_TO_SKY = 4.0       # sun (direct normal) : sky (on a horizontal plane). Clear day ~5-8, hazy ~3
 SUN_ANGLE_DEG = 1.2    # apparent sun size: 0.53 is the real sun; a little larger softens shadow edges
+SKY_HAZE = 0.6           # 0 = the sky photo as is; 1 = much paler, hazier sky as seen by the camera (not the light)
 DUSK_SKY_IRRADIANCE = 0.03  # horizontal sky irradiance in the blue hour (W/m2 on the same scale)
 
 
@@ -221,7 +222,22 @@ def daylight(scene, time_override=None, sky=None):
     nt.links.new(mr.outputs["Result"], mix.inputs["Factor"])
     nt.links.new(cut.outputs["Vector"], mix.inputs["A"])
     nt.links.new(gcol.outputs[0], mix.inputs["B"])
-    nt.links.new(mix.outputs["Result"], bg.inputs["Color"])
+    sky_col = mix.outputs["Result"]
+    if mode == "day" and SKY_HAZE > 0:
+        # what the camera sees directly (not the light): a clear sky photo looks deep navy away from the sun;
+        # Bengaluru's sky (and the brochure's) is paler. Desaturate/brighten camera rays only.
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        hsv.inputs["Saturation"].default_value = 1.0 - 0.6 * SKY_HAZE
+        hsv.inputs["Value"].default_value = 1.0 + 0.9 * SKY_HAZE
+        nt.links.new(sky_col, hsv.inputs["Color"])
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        cm = nt.nodes.new("ShaderNodeMix")
+        cm.data_type = "RGBA"
+        nt.links.new(lp.outputs["Is Camera Ray"], cm.inputs["Factor"])
+        nt.links.new(sky_col, cm.inputs["A"])
+        nt.links.new(hsv.outputs["Color"], cm.inputs["B"])
+        sky_col = cm.outputs["Result"]
+    nt.links.new(sky_col, bg.inputs["Color"])
     world["sky"] = f.stem
     print(f"sky: {f.name} (HDRI sun at {info['el']:.0f} deg, rotated to azimuth {az:.0f}), "
           f"sun lamp {ld.energy:.2f} W/m2 at {el:.1f} deg")
