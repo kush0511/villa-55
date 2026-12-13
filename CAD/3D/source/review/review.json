@@ -4,7 +4,7 @@
   "door_side": "-x",
   "door_bearing_deg": 28,
   "source": "V55 Unofficial Custom Directions.pdf: 'Main door faces 28 degrees to the North East'. The main door (G-MAIN) is in the wall at x = 1.67 and faces -x (the side road). The owner's 23 Oct 2026 Andhra Vastu report and 15 Nov 2026 chat use the same reading (door ~28-29 deg, parking frontage ~298-299 deg).",
-  "note": "CAD/3D/source/design.json (north_angle_deg 152) assumes the street side (-y) faces 28 deg; that is 90 deg off this reading. Change door_bearing_deg/door_side here and rebuild to redraw every compass and zone."
+  "note": "CAD/3D/source/design.json uses the same reading (north_angle_deg 242: true north 242 deg clockwise from +y). Change door_bearing_deg/door_side here and rebuild to redraw every compass and zone."
  },
  "vastu_centre": "envelope",
  "vastu_centre_note": "Zones are measured from the centre of the house's main rectangle (envelope), 0.3 m from the plot centre. Set vastu_centre to \"plot\" to measure from the plot centre instead.",
