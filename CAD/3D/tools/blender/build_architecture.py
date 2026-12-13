@@ -1038,6 +1038,155 @@ def street_section():
     return parts, -y
 
 
+JUNCTIONS = []  # carriageway crossings (no centre-line dashes there), filled by road_network
+
+
+def road_network(W, D, RD, parts, R):
+    """paved area and carriageway (shapely) of: the street in front of the plot (parts), the side road along a
+    corner plot (site.corner, on the x < 0 side) and the street on the far side of the back-to-back row
+    (site.rear_street). Returns (paved, carriageway, centre lines [((x0, y0), (x1, y1))])"""
+    s = DESIGN["site"]
+    st = s["street"]
+    xl, xh = -R, W + R
+    ya, yb = next((a, b) for k, a, b in parts if k == "road")
+    paved, carr, marks = [], [], []
+    JUNCTIONS.clear()
+    cn = s.get("corner")
+    x_lo, x_cl = xl, xl
+    if cn:  # the side road: footpath, kerb, carriageway, kerb, footpath from the plot's x = 0 edge outwards
+        SS = 2 * cn["footpath"] + 2 * cn["kerb"] + cn["carriageway"]
+        x_lo, x_cl = -SS, -SS + cn["footpath"] + cn["kerb"]
+        x_cr = -cn["footpath"] - cn["kerb"]
+        paved.append(sbox(-SS, cn["y_from"], 0, cn["y_to"]))
+        carr.append(sbox(x_cl, cn["y_from"], x_cr, cn["y_to"]))
+        marks.append((((x_cl + x_cr) / 2, cn["y_from"]), ((x_cl + x_cr) / 2, cn["y_to"])))
+        JUNCTIONS.append(sbox(x_cl, ya, x_cr, yb))
+    paved.append(sbox(x_lo, -RD, xh, 0))
+    carr.append(sbox(x_cl, ya, xh, yb))
+    marks.append(((x_cl, (ya + yb) / 2), (xh, (ya + yb) / 2)))
+    if s.get("rear_street"):  # same section as the front street, beyond the back-to-back row
+        y0 = 2 * D + DESIGN["site"]["neighbours"].get("rear_gap", 0.0)
+        paved.append(sbox(xl, y0, xh, y0 + RD))  # runs on past the side road (the row across it fronts onto it)
+        carr.append(sbox(xl, y0 + RD - yb, xh, y0 + RD - ya))
+        marks.append(((xl, y0 + RD / 2), (xh, y0 + RD / 2)))
+        if cn:
+            JUNCTIONS.append(sbox(x_cl, y0 + RD - yb, -cn["footpath"] - cn["kerb"], y0 + RD - ya))
+    return unary_union(paved), unary_union(carr), marks
+
+
+def _mat_pool_water(b):
+    """a pool seen from afar: clear water over pale blue tiles"""
+    return MAT.principled(b, (0.10, 0.36, 0.44), 0.03, coat=1.0)
+
+
+def build_context(coll, W, D, RD, paved):
+    """what lies around the plot beyond the neighbouring villas (design.json site.context, from the brochure's
+    master plan): the planted verge of the side road, the service yard, the open STRR land, the park and the
+    clubhouse. Returns a shapely area to keep the far ring of trees out of"""
+    cx = DESIGN["site"].get("context") or {}
+    sub = new_coll("Neighbourhood context (master plan)", coll)
+    keep = [paved]
+    rnd = random.Random(77)
+    # trees along the side road's planted verge
+    for vt in cx.get("verge_trees", []):
+        y = vt["y_from"]
+        k = 0
+        while y <= vt["y_to"]:
+            k += 1
+            tree(vt["x"] + rnd.uniform(-0.4, 0.4), y + rnd.uniform(-1, 1), rnd.uniform(*vt.get("h", [6.5, 9.0])), sub,
+                 f"Verge tree {vt.get('name', '')} {k}", role="street_tree")
+            y += vt.get("step", 8.0)
+    # the service yard: low utility blocks in a walled enclosure, screened by a tall clipped hedge
+    sy = cx.get("service_yard")
+    if sy:
+        mb = MB()
+        for b in sy["blocks"]:
+            x0, y0, x1, y1, h = b
+            g = sbox(x0, y0, x1, y1)
+            mb.prism(g, 0.0, h, "concrete", side="render_white")
+            ring = g.difference(g.buffer(-0.2, join_style=2))
+            mb.prism(ring, h, h + 0.6, "render_white")
+            for yy in range(int(y0) + 1, int(y1) - 1, 4):  # louvred doors on the long side facing the road
+                mb.box(x1, yy, 0.0, x1 + 0.03, yy + 2.0, 2.4, "aluminium_dark")
+        e = sbox(*sy["enclosure"])
+        wall = e.difference(e.buffer(-0.2, join_style=2))
+        for gx0, gy0, gx1, gy1 in sy.get("gates", []):
+            wall = wall.difference(sbox(gx0, gy0, gx1, gy1))
+        mb.prism(wall, 0.0, sy.get("wall_height", 2.1), "render_white")
+        mb.finish("Service yard - buildings and wall", sub)
+        hx0, hy0, hx1, hy1 = sy["hedge"]
+        hp = sbox(hx0, hy0, hx1, hy1)
+        hh = sy.get("hedge_height", 2.0)
+        leaves = clipped_hedge(hp, 0.0, hh, rnd, spacing=CLIP["spacing"] * 2.2, size=[k * 2.0 for k in CLIP["size"]])
+        core = MB()
+        core_prism(core, hp.buffer(-0.05, join_style=2), 0.0, hh - 0.04)
+        core.finish("Service yard - hedge core", sub)
+        if not scatter("Service yard - screening hedge", sub, "hedge", leaves, lod=False):
+            mb = MB()
+            mb.prism(hp, 0.0, hh, "hedge")
+            leafy(mb.finish("Service yard - screening hedge", sub), 0.1)
+        for t in sy.get("trees", []):
+            tree(t[0], t[1], t[2], sub, f"Service yard tree {t[0]:.0f},{t[1]:.0f}", role="street_tree")
+        keep.append(e)
+    # the open land (STRR reserve): rough grass, a few trees
+    ol = cx.get("open_land")
+    if ol:
+        g = sbox(*ol["rect"]).difference(paved)
+        pts = []
+        for x, y in points_in(g, int(g.area * ol.get("grass_density", 14)), rnd):
+            pts.append(upright(x, y, -0.01, rnd, rnd.uniform(0.9, 1.6), 0.2))
+        scatter("Open land - rough grass", sub, "lawn", pts, lod=False)
+        for i, (x, y) in enumerate(points_in(g.buffer(-3), ol.get("trees", 8), rnd)):
+            tree(x, y, rnd.uniform(5, 9), sub, f"Open land tree {i + 1}", role="street_tree")
+    # the park around the clubhouse: lawn (the ground already is) and trees
+    pk = cx.get("park")
+    if pk:
+        g = sbox(*pk["rect"]).difference(paved)
+        for i, (x, y) in enumerate(points_in(g.buffer(-2), pk.get("trees", 20), rnd)):
+            tree(x, y, rnd.uniform(6, 11), sub, f"Park tree {i + 1}", role="street_tree")
+    # the clubhouse (brochure p.15: a glazed ground floor, a dark cantilevered body with vertical fins, a tall
+    # maroon tower) and its pool
+    cl = cx.get("clubhouse")
+    if cl:
+        x0, y0, x1, y1 = cl["rect"]
+        fl = cl.get("floor_height", 4.0)
+        n = cl.get("floors", 4)
+        mb = MB()
+        gl_ = MB()
+        core = sbox(x0 + 1.0, y0 + 1.0, x1 - 1.0, y1 - 1.0)
+        mb.prism(core, 0.0, 0.2, "concrete")
+        gl_.prism(core, 0.2, fl - 0.3, "glass_neighbour")
+        cant = cl.get("cantilever", 2.5)  # the upper body reaches out towards the villas (+x)
+        body = sbox(x0, y0, x1 + cant, y1)
+        for f in range(1, n):
+            z0 = f * fl
+            mb.prism(body, z0 - 0.3, z0 + 0.25, "stone_charcoal")
+            gl_.prism(body.buffer(-0.3, join_style=2), z0 + 0.25, z0 + fl - 0.3, "glass_neighbour")
+            xx = x0
+            while xx < x1 + cant:  # vertical fins
+                mb.box(xx, y0 - 0.25, z0 + 0.25, xx + 0.08, y0, z0 + fl - 0.3, "stone_charcoal")
+                mb.box(xx, y1, z0 + 0.25, xx + 0.08, y1 + 0.25, z0 + fl - 0.3, "stone_charcoal")
+                xx += 0.9
+        mb.prism(body, n * fl - 0.3, n * fl + 0.6, "stone_charcoal")
+        tx0, ty0, tx1, ty1, th = cl["tower"]
+        mb.prism(sbox(tx0, ty0, tx1, ty1), 0.0, th, "terracotta_smooth")
+        mb.finish("Clubhouse - structure", sub)
+        gl_.finish("Clubhouse - glazing", sub)
+        pool = cl.get("pool")
+        if pool:
+            if not hasattr(MAT, "m_pool_water"):
+                MAT.register("pool_water", _mat_pool_water)
+            mb = MB()
+            pg = sbox(*pool)
+            mb.prism(pg.buffer(1.2, join_style=2).difference(pg), 0.0, 0.05, "paver_stone")
+            mb.flat(pg, -0.08, "pool_water")
+            mb.finish("Clubhouse - pool", sub)
+        keep.append(sbox(x0 - 2, y0 - 2, x1 + cant + 2, y1 + 2))
+    for r in cx.get("keep_clear", []):  # villa rows etc.: no stray far trees on them
+        keep.append(sbox(*r))
+    return unary_union(keep)
+
+
 def instance(coll, name, src, loc, rot_z=0.0, scale=1.0):
     e = bpy.data.objects.new(name, None)
     e.instance_type = "COLLECTION"
@@ -1070,27 +1219,29 @@ def build_site(coll):
     mb.flat(plot_lawn, 0.0, s["plot_ground"])
     mb.flat(paved.difference(gl.plate), 0.004, "paver_stone")
     plot_objs.append(mb.finish("Site - plot ground and driveway", coll))
+    paved, carr, marks = road_network(W, D, RD, parts, R)
     mb = MB()
-    mb.flat(sbox(xl, -RD - R, xh, D + R).difference(sbox(xl, -RD, xh, 0)).difference(plot), -0.01, "lawn")
+    mb.flat(sbox(xl, -RD - R, xh, 2 * D + R).difference(paved).difference(plot), -0.01, "lawn")
     mb.finish("Site - surrounding ground", coll)
-    # ---------------- street: footpaths (and the paving under the frontage strips), kerbs, asphalt, centre line
+    # ---------------- streets: footpaths (and the paving under the frontage strips), kerbs, asphalt, centre lines
+    kb = s["street"]["kerb"]
+    kerbs = carr.buffer(kb, join_style=2).intersection(paved).difference(carr)
     mb = MB()
-    road = None
-    for kind, ya, yb in parts:
-        if kind in ("footpath", "frontage"):
-            mb.box(xl, ya, -0.15, xh, yb, 0.04, "paver_stone")
-        elif kind == "kerb":
-            mb.box(xl, ya, -0.15, xh, yb, 0.08, "concrete")
-        else:
-            road = (ya, yb)
-            mb.box(xl, ya, -0.25, xh, yb, -0.1, "asphalt")
+    mb.prism(paved.difference(carr).difference(kerbs), -0.15, 0.04, "paver_stone")
+    mb.prism(kerbs, -0.15, 0.08, "concrete")
+    mb.prism(carr, -0.25, -0.1, "asphalt")
     mb.finish("Site - street, kerbs and footpaths", coll)
     mb = MB()
-    yc = (road[0] + road[1]) / 2
-    x = xl
-    while x < xh:
-        mb.box(x, yc - 0.05, -0.1, x + 3.0, yc + 0.05, -0.098, "road_paint")
-        x += 7.5
+    for (ax, ay), (bx, by) in marks:  # dashed centre lines, 3 m dash every 7.5 m, skipping the junctions
+        L_ = math.hypot(bx - ax, by - ay)
+        t = 0.0
+        while t + 3.0 < L_:
+            x0_, y0_ = ax + (bx - ax) * t / L_, ay + (by - ay) * t / L_
+            x1_, y1_ = ax + (bx - ax) * (t + 3) / L_, ay + (by - ay) * (t + 3) / L_
+            dash = LineString([(x0_, y0_), (x1_, y1_)]).buffer(0.05, cap_style=2)
+            if not any(dash.intersects(j) for j in JUNCTIONS):
+                mb.prism(dash, -0.1, -0.098, "road_paint")
+            t += 7.5
     mb.finish("Site - road marking", coll)
     # ---------------- entry steps, boundary walls
     mb = MB()
@@ -1101,6 +1252,11 @@ def build_site(coll):
     for r in s.get("boundary_walls", []):
         mb.box(r[0], r[1], 0.0, r[2], r[3], r[4] if len(r) > 4 else H["compound_wall"], "render_white")
     plot_objs.append(mb.finish("Site - boundary walls", coll))
+    if s.get("corner_walls"):
+        mb = MB()
+        for r in s["corner_walls"]:
+            mb.box(r[0], r[1], 0.0, r[2], r[3], r[4] if len(r) > 4 else H["compound_wall"], "render_white")
+        mb.finish("Site - corner boundary wall", coll)
     # ---------------- planting on the plot and its street frontage (brochure: low clipped hedge, topiary balls,
     # a tree with a light canopy, a concrete bench and bollards)
     rnd = random.Random(55)
@@ -1144,7 +1300,7 @@ def build_site(coll):
     sl = s.get("street_lights", {})
     mb = MB()
     for side, (ya, yb) in enumerate(paths):
-        for x in sl.get("x", [[], []])[side]:
+        for x in [v for v in sl.get("x", [[], []])[side] if paved.contains(Point(v, (ya + yb) / 2))]:
             y = ya + 0.3 if side == 0 else yb - 0.3  # at the kerb
             sgn = 1 if side == 0 else -1  # arm reaches over the road
             hgt = sl.get("height", 5.5)
@@ -1153,32 +1309,44 @@ def build_site(coll):
             ya2, yb2 = sorted((y - sgn * 0.9, y - sgn * 1.45))
             mb.box(x - 0.11, ya2, hgt - 0.13, x + 0.11, yb2, hgt - 0.03, "aluminium_dark")
             mb.box(x - 0.09, ya2 + 0.02, hgt - 0.135, x + 0.09, yb2 - 0.02, hgt - 0.13, "bollard_glow")
+    for x, y in sl.get("side_road", []):  # lamp posts on the corner side road (arm over the road, towards +x)
+        hgt = sl.get("height", 5.5)
+        mb.box(x - 0.06, y - 0.06, 0.0, x + 0.06, y + 0.06, hgt, "aluminium_dark")
+        mb.box(x, y - 0.03, hgt - 0.08, x + 0.9, y + 0.03, hgt - 0.02, "aluminium_dark")
+        mb.box(x + 0.9, y - 0.11, hgt - 0.13, x + 1.45, y + 0.11, hgt - 0.03, "aluminium_dark")
+        mb.box(x + 0.92, y - 0.09, hgt - 0.135, x + 1.43, y + 0.09, hgt - 0.13, "bollard_glow")
     mb.finish("Site - street lights", coll)
     grass = []
     gx0, gx1 = LAND.get("grass_x", [-2 * W, 3 * W])
-    green = sbox(gx0, D + 0.1, gx1, D + gap - 0.1)
-    for x, y in points_in(green, int(green.area * LAND.get("lawn_density", 60) * 0.5), rnd):
-        grass.append(upright(x, y, -0.01, rnd, rnd.uniform(0.6, 1.1), 0.15))
-    scatter("Site - green grass", coll, "lawn", grass)
+    if gap > 1.0:  # a shared green between the backs of two rows (not when the rows are back to back)
+        green = sbox(gx0, D + 0.1, gx1, D + gap - 0.1)
+        for x, y in points_in(green, int(green.area * LAND.get("lawn_density", 60) * 0.5), rnd):
+            grass.append(upright(x, y, -0.01, rnd, rnd.uniform(0.6, 1.1), 0.15))
+        scatter("Site - green grass", coll, "lawn", grass)
     # ---------------- the neighbourhood
     if nb:
         build_neighbours(coll, [o for o in plot_objs if o is not None], RD, nb)
     ctx = s.get("context_trees", {})
     rnd = random.Random(11)
     k = 0
-    for x in range(int(-3 * W), int(4 * W), int(ctx.get("green_spacing", 7))):  # trees on the green behind
-        k += 1
-        tree(x + rnd.uniform(-1.5, 1.5), D + gap / 2 + rnd.uniform(-3, 3), rnd.uniform(6, 9.5), coll,
-             f"Green tree {k}", role="street_tree")
+    x_from = 0 if s.get("corner") else int(-3 * W)  # nothing but the side road east of a corner plot
+    if gap > 4.0:
+        for x in range(x_from, int(4 * W), int(ctx.get("green_spacing", 7))):  # trees on the green behind
+            k += 1
+            tree(x + rnd.uniform(-1.5, 1.5), D + gap / 2 + rnd.uniform(-3, 3), rnd.uniform(6, 9.5), coll,
+                 f"Green tree {k}", role="street_tree")
     k = 0
-    for x in range(int(-2 * W), int(3 * W), int(ctx.get("rear_spacing", 5))):  # smaller trees along the back walls
+    for x in range(max(x_from, int(-2 * W)) + 2, int(3 * W), int(ctx.get("rear_spacing", 5))):  # back gardens
         k += 1
         tree(x + rnd.uniform(-1, 1), D + rnd.uniform(1.6, 2.6), rnd.uniform(4.0, 6.0), coll, f"Rear tree {k}",
              role="garden_tree")
+    keepout = build_context(coll, W, D, RD, paved)
     for i in range(ctx.get("far", 90)):  # a ring of trees further out, so the horizon is not empty
         a = rnd.uniform(0, math.tau)
         d = rnd.uniform(ctx.get("far_from", 48), ctx.get("far_to", 120))
         x, y = W / 2 + math.cos(a) * d, D / 2 + math.sin(a) * d
+        if keepout.buffer(3).contains(Point(x, y)):
+            continue
         tree(x, y, rnd.uniform(7, 12), coll, f"Far tree {i}", role="street_tree")
 
 
@@ -1212,6 +1380,12 @@ def build_neighbours(coll, plot_objs, RD, nb):
         instance(coll, f"Neighbour - across the street {k:+d}", src, ((k + 1) * W, -RD, 0), math.pi)
     for k in nb.get("rear_row", []):
         instance(coll, f"Neighbour - rear row {k:+d}", src, ((k + 1) * W, 2 * D + gap, 0), math.pi)
+    for k in nb.get("behind_opposite_row", []):  # backing onto the row across the street, facing the next street
+        instance(coll, f"Neighbour - behind the row across the street {k:+d}", src, (k * W, -RD - 2 * D, 0))
+    for row in nb.get("rows", []):  # any other row: x of its first plot's street-side corner, a step per plot
+        for j in range(row["count"]):
+            x0 = row["x"] + j * row.get("step", W)
+            instance(coll, f"Neighbour - {row['name']} {j + 1}", src, (x0, row["y"], 0), math.radians(row.get("rot", 0)))
 
 
 def tree(x, y, h, coll, name, z=0.0, role="street_tree"):

@@ -135,8 +135,9 @@ def daylight(scene, time_override=None, sky=None):
     t = (time_override or s["time"]).replace(" ", "T")
     when = datetime.fromisoformat(t if "T" in t else f"{s['date']}T{t}")  # "HH:MM" or "YYYY-MM-DDTHH:MM"
     az, el = solar_position(s["latitude"], s["longitude"], when)
-    # plan +y is the top of the sheet; north_angle rotates true north clockwise from it
-    az_plan = math.radians(az - s.get("north_angle_deg", 0))
+    # plan +y is the top of the sheet; true north lies north_angle clockwise from it, so a direction at
+    # azimuth az lies (az + north_angle) clockwise from +y
+    az_plan = math.radians(az + s.get("north_angle_deg", 0))
     mode = sky or ("day" if el > 4 else "dusk")
     world = bpy.data.worlds.get("Daylight") or bpy.data.worlds.new("Daylight")
     scene.world = world

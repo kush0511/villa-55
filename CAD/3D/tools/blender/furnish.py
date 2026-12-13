@@ -2419,6 +2419,22 @@ def cameras(parent):
             cam.data.shift_y = c["shift_y"]
 
 
+def exterior_cameras(parent):
+    """the exterior views come from design.json ("exterior_cameras"), so they follow the site; any other
+    "Exterior - ..." camera in the file is left alone unless design.json marks the list as complete"""
+    design = json.loads((S.ROOT3D / "source" / "design.json").read_text())
+    cams = design.get("exterior_cameras") or []
+    if not cams:
+        return
+    keep = {c["name"] for c in cams}
+    for ob in list(bpy.data.objects):
+        if ob.type == "CAMERA" and ob.name.startswith("Exterior - ") and ob.name not in keep and ob.library is None:
+            bpy.data.objects.remove(ob, do_unlink=True)
+    for c in cams:
+        cam = S.camera(bpy.context.scene, c["name"], tuple(c["at"]), tuple(c["look_at"]), c.get("lens", 24), parent)
+        cam["from_design_json"] = True
+
+
 def main():
     scene = bpy.context.scene
     S.link_architecture(scene)
@@ -2473,6 +2489,7 @@ def main():
     cameras(camc)
     for k in set(bpy.data.objects.keys()) - before:
         bpy.data.objects[k]["from_furniture_json"] = True
+    exterior_cameras(camc)
     for lib in list(bpy.data.libraries):  # drop asset libraries no longer instanced
         if lib.filepath.endswith("architecture.blend"):
             continue
