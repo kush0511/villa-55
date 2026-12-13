@@ -58,7 +58,8 @@ overwrite `house.json` unless you pass `--force`, because hand edits would be lo
   A rule picks faces by floor, a plan region `[x0, y0, x1, y1]` and the direction the face looks
   (`N/S/E/W`; S is the street). Inside rules pick walls by room (e.g. bathroom tiles).
 - `floor_finishes`: floor material by room name (first match wins; `*` = everything else).
-- `planters`, `box_frames`, `glass_balustrades`, `pergolas`, `site.trees`/`shrubs`: positions and sizes.
+- `planters`, `box_frames`, `glass_balustrades`, `pergolas`, `site.frontage_beds`: positions and sizes. The
+  `landscape` section chooses the Poly Haven plant models used for hedges, creepers, vines and the lawn.
 - `sun`: date and time of day for the lighting. `north_angle_deg` is **0 until we know which way the
   villa faces** – set it to the angle of true north measured clockwise from the top of the drawing.
 - Materials are defined in `tools/blender/materials.py`: 24 of them (render_white, terracotta_fluted,
@@ -89,29 +90,63 @@ Tips:
 
 ## Furniture (`source/furniture.json`)
 
-Layout follows the furniture drawn on the developer plans; style follows the brochure interiors (pp.32–34):
-marble floors and warm white walls, a low oatmeal sectional with a fluted walnut feature wall in the living room,
-a cocoa curved sofa with a marble table and a mid-century lounge chair in the first-floor lounge, upholstered
-beds in taupe and linen, walnut and greige lacquer joinery, quartz counters, floor-to-ceiling sheer curtains,
-and a white outdoor sofa with a teak table under the terrace pergola.
+The layout follows the furniture drawn on the developer plans. The styling follows the brochure interiors
+(pp.29–35): rich and layered, lived-in but tidy. The main rooms are:
+
+- **Living room**: low taupe sectional with mixed cushions and a knit throw on a marbled rug; charcoal stone and
+  brass coffee table under a petal pendant; terracotta and black abstract art with a brass picture light; walnut
+  slatted TV wall with a floating lit console; bonsai on a glass-and-marble plinth; a palm in a fluted walnut
+  planter.
+- **Dining and kitchen**: six upholstered chairs round a walnut table with a disc pendant cluster, flowers and
+  candles. The kitchen is styled with stools, a fruit bowl, canisters, herbs, a kettle and a board.
+- **First-floor lounge**: cocoa curved sofa, travertine table, pebble ottoman, mid-century lounge chair with a
+  footstool, gold flower wall sculpture and a ficus standard.
+- **Second-floor lounge**: grey sofa with a chaise, and a walnut bar with LED shelves of bottles and glasses
+  against a terracotta back.
+- **Bedrooms**: layered beds with a draped duvet, throw, shams and cushions; art above the bed; lamps, books and
+  plants; a reading chair; sheer curtains plus linen blackout panels.
+- **Bathrooms**: walnut vanities with vessel basins and backlit mirrors, towels, soap and plants.
+- **Terrace**: white outdoor sofa, teak table, lanterns and warm string lights under the pergola.
 
 Each item is one line:
 
-- `{"asset": "mid_century_lounge_chair", "at": [x, y], "face": [x, y]}` – a free **Poly Haven** model (CC0).
-  Linked from `assets/models/`, not copied, so interior.blend stays small. Add a model by putting its Poly Haven
-  id in `tools/assets_manifest.json` and running `python tools/fetch_assets.py models`.
-- `{"make": "bed", "rect": [x0, y0, x1, y1], "front": "N"}` – a piece built by `tools/blender/furnish.py`
-  for things Poly Haven has no modern version of: `sofa`, `curved_sofa`, `bed`, `nightstand`, `wardrobe`,
-  `counter` (sink, hob, wall units, tall unit), `desk`, `table`, `round_table`, `box`, `tv`, `rug`, `vanity`, `wc`,
-  `shelf`, `panel` (fluted wall), `table_lamp`, `floor_lamp`.
-- `front` (N/S/E/W) is the side a piece faces; `rot` (degrees) or `face` (a point) turn it freely; `z` lifts it
-  (a vase on a table); `hang: true` hangs it from the ceiling; `light` (watts) adds a warm bulb.
+- `{"asset": "mid_century_lounge_chair", "at": [x, y], "face": [x, y]}` adds a free **Poly Haven** model (CC0).
+  It is linked from `assets/models/`, not copied, so interior.blend stays small. To add a model, put its Poly Haven
+  id in `tools/assets_manifest.json` and run `python tools/fetch_assets.py models`.
+- `{"make": "bed", "rect": [x0, y0, x1, y1], "front": "N", ...}` adds a piece built by `tools/blender/furnish.py`.
+  Any other keys are passed to the maker (fabric, colours, sizes). The makers (see `MAKERS` in furnish.py) are:
+  - seating: `sofa` (modules joined into sectionals with `arms_side` and `backs_side`; pillows, throw; plinth, leg
+    or outdoor frame base), `curved_sofa` (center, r, depth, from/to degrees), `armchair`, `lounge_ottoman`,
+    `pouf`, `footstool`, `dining_chair`, `task_chair`, `bar_stool`.
+  - tables and storage: `coffee_table` (rounded, pebble, brass), `side_table`, `table`, `outdoor_table`,
+    `bistro_set`, `desk`, `sideboard` (fluted), `shelf`, `floating_shelf`, `bench`, `box`, `nightstand`,
+    `wardrobe`, `counter` (sink, hob, wall units, tall unit), `bar`.
+  - beds and floors: `bed` (draped duvet, throw, pillows, shams, cushions), `rug` (rect, round, organic).
+  - walls: `tv`, `tv_wall`, `panel`, `pooja`, `art` (procedural canvases `art_warm_shapes`, `art_blush`,
+    `art_still_life`, `art_mountain`, `art_swirl`, `art_cloud`, `art_ochre`), `picture_light`, `mirror_round`,
+    `flower_wall`, `screen_box`. Wall pieces take `at` on the wall face.
+  - decor: `books` (row or stack), `vase`, `branches`, `bouquet`, `tray`, `candle`, `bottle`, `glass`,
+    `fruit_bowl`, `kettle`, `canisters`, `utensil_crock`, `chopping_board`, `lantern`, `string_lights`,
+    `notebook`, `laptop`, `monitor`.
+  - plants: `plant` with `kind` areca, ficus, olive, bonsai, snake, herb or leafy, and `pot_style` fluted_walnut,
+    fluted_concrete, fluted_black, round, bowl, cylinder_concrete, terracotta, black or glass_box (a bonsai
+    plinth). Pots get a soil top, with optional pebbles. `plant_asset` puts a Poly Haven plant in the pot instead.
+  - lights: `table_lamp`, `floor_lamp`, `arc_lamp`, `desk_lamp`, `pendant_discs`, `pendant_petals`,
+    `pendant_drum`, `projector`. Pendants hang from the ceiling.
+  - bathroom: `vanity`, `wc`, `towel_rail`, `folded_towels`, `soap`, `diffuser`, `bath_mat`.
+- `front` (N/S/E/W) is the side a piece faces. `rot` (degrees) or `face` (a point) turns it freely. `z` lifts it,
+  for example a vase on a table. `hang: true` hangs an asset from the ceiling. `light` (watts) adds a warm light
+  that suits the piece: a bulb in a lamp, a downlight under a pendant, an area light for a picture light or under a
+  console. `seed` changes a plant's or a piece's random variation.
 - `curtains`: sheers are added automatically to every exterior window or glass wall at least 1 m wide in a
-  living room or bedroom; `skip` lists openings to leave bare.
-- `cameras`: one per room for `build.bat interiors` (named `Camera - <level> - <room>`).
+  living room or bedroom. `skip` lists openings to leave bare. Rooms in `blackout_rooms` also get linen panels
+  stacked at the sides.
+- `cameras`: one per room for `build.bat interiors`, named `Camera - <level> - <room>`. `"n": 2` adds a second
+  view, `Camera - <level> - <room> (2)`.
 
-Materials for the furniture (fabrics, rugs, sheer, walnut, lacquer, quartz, travertine, brass…) are in
-`tools/blender/materials.py` like the rest; colours are linear values, so keep them darker than they look on screen.
+The materials for the furniture come from `tools/blender/materials.py`. furnish.py registers any it needs that
+are not there (fabrics, rugs, leaves, glass, brass, art) with `materials.register`. Colours are linear values, so
+keep them darker than they look on screen.
 
 ## The walkthrough (`tour/`)
 
@@ -179,8 +214,7 @@ PDF plans --tools/extract_house.py--> source/house.json --+
 - Facade treatment follows the brochure renders (terracotta fluting at the car porch and entry, the
   terracotta frame around the first-floor glass corner, hedge planters, white pergola on the terrace).
   The brochure shows a typical villa, so details may differ on site.
-- Orientation (north) and neighbouring villas are not known yet: north is assumed to be the top of
-  the drawing and neighbours are left out (`site.neighbours` in design.json).
+- Orientation (north) is not known yet: north is assumed to be the top of the drawing.
 - Materials are procedural (no image textures yet), except the Poly Haven models, which bring their own.
 - Furniture positions are read off the plan drawings to about ±5 cm; sizes are standard (king bed 1.8 × 2.2 m,
-  wardrobes 2.4 m high, counters 0.9 m). Bathrooms have simple fixtures only; the shower glass is not modelled.
+  wardrobes 2.4 m high, counters 0.9 m).
