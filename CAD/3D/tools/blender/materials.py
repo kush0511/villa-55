@@ -325,5 +325,10 @@ def get(name):
     return mat
 
 
+def register(name, fn):
+    """let other modules (furnish.py, arch_details.py, ...) add a material: fn(b) -> shader socket"""
+    globals()["m_" + name] = fn
+
+
 def catalogue():
     return sorted(k[2:] for k in globals() if k.startswith("m_"))
