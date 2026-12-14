@@ -866,6 +866,57 @@
      "exterior": false,
      "width_m": 2.7,
      "near": "stair: borrowed light from the slot"
+    },
+    {
+     "id": "G-D8",
+     "kind": "door",
+     "rect": [
+      3.85,
+      4.951,
+      4.75,
+      5.099
+     ],
+     "axis": "x",
+     "sill": 0.0,
+     "head": 2.44,
+     "exterior": true,
+     "width_m": 0.9,
+     "near": "porch service door: car porch -> hall -> landing -> kitchen, by-passing the main door and living room",
+     "new_v5": true
+    },
+    {
+     "id": "G-W08",
+     "kind": "window",
+     "rect": [
+      9.77,
+      11.15,
+      9.92,
+      11.88
+     ],
+     "axis": "y",
+     "sill": 1.05,
+     "head": 2.1,
+     "exterior": true,
+     "width_m": 0.73,
+     "near": "Kitchen: +x window over the counter, between the external piers; external louvre (SSW sun)",
+     "new_v5": true
+    },
+    {
+     "id": "G-W09",
+     "kind": "window",
+     "rect": [
+      6.05,
+      12.966,
+      7.5,
+      13.117
+     ],
+     "axis": "x",
+     "sill": 1.05,
+     "head": 2.1,
+     "exterior": true,
+     "width_m": 1.45,
+     "near": "Scullery / utility: +y window over the sink; cross-ventilation with G-W05 and G-W08",
+     "new_v5": true
     }
    ],
    "rooms": [
@@ -1988,21 +2039,33 @@
      13.115
     ],
     [
-     3.806,
-     1.33,
-     3.956,
-     4.89
-    ],
-    [
-     3.786,
+     2.38,
      4.87,
      9.79,
      5.1
     ],
     [
-     5.5,
+     3.806,
      1.33,
-     5.6,
+     3.956,
+     2.92
+    ],
+    [
+     2.38,
+     2.9,
+     4.92,
+     3.0
+    ],
+    [
+     2.4,
+     2.98,
+     2.5,
+     4.89
+    ],
+    [
+     4.8,
+     2.98,
+     4.9,
      4.89
     ],
     [
@@ -2267,10 +2330,10 @@
      "id": "F-D1",
      "kind": "sliding_door",
      "rect": [
-      5.5,
-      3.8,
-      5.6,
-      4.7
+      4.8,
+      3.0,
+      4.9,
+      3.9
      ],
      "axis": "y",
      "sill": 0.0,
@@ -2395,17 +2458,34 @@
      "id": "F-I2",
      "kind": "window",
      "rect": [
-      3.806,
-      1.6,
-      3.956,
-      4.6
+      2.6,
+      2.9,
+      3.7,
+      3.0
      ],
-     "axis": "y",
+     "axis": "x",
      "sill": 1.8,
      "head": 2.1,
      "exterior": false,
-     "width_m": 3.0,
+     "width_m": 1.1,
      "near": "Main bath: frosted clerestory borrowing light from the Park Lounge's glazed corner"
+    },
+    {
+     "id": "F-W11",
+     "kind": "window",
+     "rect": [
+      9.771,
+      3.2,
+      9.919,
+      4.4
+     ],
+     "axis": "y",
+     "sill": 1.5,
+     "head": 2.3,
+     "exterior": true,
+     "width_m": 1.2,
+     "near": "Main bedroom: high +x window for cross-ventilation; deep reveal or louvre against SSW sun",
+     "new_v5": true
     }
    ],
    "rooms": [
@@ -2421,12 +2501,12 @@
        0.86,
        1.35,
        3.806,
-       4.87
+       2.9
       ],
       [
        1.069,
-       4.87,
-       3.806,
+       2.9,
+       2.4,
        5.1
       ],
       [
@@ -2488,37 +2568,43 @@
     {
      "name": "Main bedroom",
      "at": [
-      7.5,
-      3.6
+      5.5,
+      2.1
      ],
      "use": "bedroom",
      "rects": [
       [
-       5.6,
-       2.249,
-       9.77,
+       3.956,
+       1.35,
+       6.17,
+       2.9
+      ],
+      [
+       4.9,
+       2.9,
+       6.17,
        4.87
       ],
       [
-       5.6,
-       1.35,
        6.17,
-       2.249
+       2.249,
+       9.77,
+       4.87
       ]
      ]
     },
     {
      "name": "Main bath",
      "at": [
-      4.7,
-      3.0
+      3.6,
+      3.9
      ],
      "use": "bath",
      "rects": [
       [
-       3.956,
-       1.35,
-       5.5,
+       2.5,
+       3.0,
+       4.8,
        4.87
       ]
      ]
@@ -2658,9 +2744,9 @@
     {
      "t": "bed",
      "rect": [
-      6.8,
-      2.85,
-      8.6,
+      7.25,
+      2.87,
+      9.05,
       4.85
      ],
      "head": "+y"
@@ -2668,10 +2754,19 @@
     {
      "t": "wardrobe",
      "rect": [
-      5.63,
-      1.4,
-      6.14,
-      2.2
+      4.92,
+      3.95,
+      5.5,
+      4.85
+     ]
+    },
+    {
+     "t": "wardrobe",
+     "rect": [
+      6.5,
+      4.27,
+      7.2,
+      4.85
      ]
     },
     {
@@ -2686,54 +2781,56 @@
     {
      "t": "shower",
      "rect": [
-      3.98,
-      1.4,
-      5.38,
-      2.45
+      2.52,
+      3.8,
+      3.55,
+      4.85
      ]
     },
     {
      "t": "wc",
      "at": [
-      4.3,
-      3.15
+      4.5,
+      4.55
      ],
-     "face": "+x"
+     "face": "-x"
     },
     {
      "t": "sink",
      "at": [
-      4.25,
-      4.4
-     ]
+      2.85,
+      3.25
+     ],
+     "label": "wall-hung, knee space"
     },
     {
      "t": "sofa",
      "rect": [
       1.15,
       1.45,
-      3.6,
+      3.1,
       2.0
-     ]
+     ],
+     "label": "window seat"
     },
     {
      "t": "table",
      "rect": [
-      1.7,
-      2.45,
-      2.9,
-      3.25
+      1.4,
+      2.2,
+      2.1,
+      2.8
      ]
     },
     {
-     "t": "cabinet",
+     "t": "sofa",
      "rect": [
+      1.12,
       3.2,
-      2.6,
-      3.78,
-      4.82
+      1.7,
+      4.7
      ],
-     "label": "store"
+     "label": "chaise, facing the corner glass"
     },
     {
      "t": "sofa",
@@ -5174,9 +5271,9 @@
     "level": "first",
     "over": "Main bath",
     "rect": [
-     3.956,
-     1.35,
-     5.5,
+     2.5,
+     3.0,
+     4.8,
      4.87
     ],
     "z": 2.1
@@ -5239,7 +5336,8 @@
    }
   ],
   "notes": [
-   "Couple's day on the first floor: main suite (SW), Park Lounge with the glazed corner, study, tea pantry; the lift joins it to the ground-floor kitchen, living and pooja.",
+   "Couple's day on the first floor: Park Lounge on the glazed park corner, main suite (bed in the SW, bedroom widened into the 3.5 m deep fin zone), study, tea pantry; the lift joins it to the ground-floor kitchen, living and pooja.",
+   "v5 (owner-approved facade freedoms): porch service door G-D8 into the hall; kitchen +x window G-W08; scullery +y window G-W09; main bedroom +x window F-W11. The -y and -x facades are unchanged.",
    "Ground-floor fallback: the guest bedroom, anteroom and kerb-free dual-use bath become the couple's suite if they can no longer use the lift.",
    "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: sunk, tanked slab with an accessible soffit trap."
   ]

@@ -21,6 +21,7 @@ import pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "source"
 OUT = SRC / "review" / "house_redesign.json"
+OPTION = None   # None: the team design; "S": the owner's Option S (see option_s)
 
 # ---------------------------------------------------------------- facade walls kept from house.json (by index)
 KEEP = {
@@ -47,6 +48,14 @@ def door(id_, rect, axis, w=None, kind="door", sill=0.0, head=H, near=""):
     width = w if w is not None else round(abs((x1 - x0) if axis == "x" else (y1 - y0)), 3)
     return {"id": id_, "kind": kind, "rect": [round(v, 3) for v in rect], "axis": axis, "sill": sill, "head": head,
             "exterior": False, "width_m": width, "near": near}
+
+
+def ext(id_, rect, axis, kind="window", sill=0.9, head=H, near=""):
+    """A new exterior opening (v5, owner-approved: +x/+y windows and one porch service door)."""
+    o = door(id_, rect, axis, kind=kind, sill=sill, head=head, near=near)
+    o["exterior"] = True
+    o["new_v5"] = True
+    return o
 
 
 def room(name, at, use, rects, outdoor=False):
@@ -135,6 +144,13 @@ def ground():
         door("G-L1", LIFT_DOOR, "x", kind="door", near="Lift"),
         door("G-D7", [8.95, 8.47, 9.70, 8.62], "x", kind="glass_door", near="Light slot (from the kitchen pantry)"),
         door("G-I1", [8.72, 5.70, 8.87, 8.40], "y", kind="window", sill=0.9, near="stair: borrowed light from the slot"),
+        # v5, owner-approved facade freedoms
+        ext("G-D8", [3.85, 4.951, 4.75, 5.099], "x", kind="door", sill=0.0,
+            near="porch service door: car porch -> hall -> landing -> kitchen, by-passing the main door and living room"),
+        ext("G-W08", [9.77, 11.15, 9.92, 11.88], "y", sill=1.05, head=2.10,
+            near="Kitchen: +x window over the counter, between the external piers; external louvre (SSW sun)"),
+        ext("G-W09", [6.05, 12.966, 7.50, 13.117], "x", sill=1.05, head=2.10,
+            near="Scullery / utility: +y window over the sink; cross-ventilation with G-W05 and G-W08"),
     ]
     rooms = [
         room("Foyer", [2.60, 7.90], "foyer", [[1.82, 5.10, 3.47, 8.85]]),
@@ -188,11 +204,14 @@ def ground():
 # ---------------------------------------------------------------- first floor (the couple's floor)
 def first():
     walls = [
-        # Park Lounge | main bath; acoustic 230 mm wall along the stair's -y end and the bedroom's bed-head wall
-        [3.806, 1.35, 3.956, 4.87],
-        [3.806, 4.87, 9.77, 5.10],
-        # main bath | main bedroom
-        [5.50, 1.35, 5.60, 4.87],
+        # v5 main suite: the bath moves west into the back of the lounge's front zone (no glass there), freeing the
+        # 3.5 m deep fin zone for the bedroom; the Park Lounge keeps the glazed park corner.
+        # Acoustic 230 mm wall: lounge | bath, stair | bedroom
+        [2.40, 4.87, 9.77, 5.10],
+        [3.806, 1.35, 3.956, 2.90],          # Park Lounge | bedroom (solid, acoustic)
+        [2.40, 2.90, 4.90, 3.00],            # Park Lounge | bath (frosted clerestory F-I2), bedroom | bath
+        [2.40, 3.00, 2.50, 4.87],            # Park Lounge | bath
+        [4.80, 3.00, 4.90, 4.87],            # bath | bedroom (sliding door F-D1)
         # dressing in the slot strip, slot wall; the slot void ends at y 8.60 where the study's F-W08 strip begins
         [8.72, 5.10, 8.87, 6.816], [8.87, 6.665, 9.77, 6.816],
         [8.72, 6.816, 8.87, 10.00], [8.87, 8.45, 9.77, 8.60],
@@ -206,7 +225,7 @@ def first():
         [7.66, 9.85, 8.87, 10.00],
     ] + lift_walls()
     ops = [
-        door("F-D1", [5.50, 3.80, 5.60, 4.70], "y", kind="sliding_door", near="Main bath"),
+        door("F-D1", [4.80, 3.00, 4.90, 3.90], "y", kind="sliding_door", near="Main bath"),
         door("F-D2", [5.55, 4.87, 6.45, 5.10], "x", near="Main bedroom"),
         door("F-D3", [8.87, 4.87, 9.77, 5.10], "x", kind="opening", near="Dressing"),
         door("F-D4", [4.75, 8.85, 5.65, 9.00], "x", near="Bedroom 3"),
@@ -214,17 +233,20 @@ def first():
         door("F-D6", [8.72, 8.80, 8.87, 9.70], "y", near="Study"),
         door("F-L1", LIFT_DOOR, "x", near="Lift"),
         door("F-I1", [8.95, 8.45, 9.70, 8.60], "x", kind="window", sill=0.9, near="study: borrowed light from the slot"),
-        door("F-I2", [3.806, 1.60, 3.956, 4.60], "y", kind="window", sill=1.8, head=2.1,
+        door("F-I2", [2.60, 2.90, 3.70, 3.00], "x", kind="window", sill=1.8, head=2.1,
              near="Main bath: frosted clerestory borrowing light from the Park Lounge's glazed corner"),
+        ext("F-W11", [9.771, 3.20, 9.919, 4.40], "y", sill=1.5, head=2.30,
+            near="Main bedroom: high +x window for cross-ventilation; deep reveal or louvre against SSW sun"),
     ]
     rooms = [
-        room("Park Lounge", [2.40, 6.80], "lounge", [[0.86, 1.35, 3.806, 4.87], [1.069, 4.87, 3.806, 5.10],
+        room("Park Lounge", [2.40, 6.80], "lounge", [[0.86, 1.35, 3.806, 2.90], [1.069, 2.90, 2.40, 5.10],
                                                      [1.069, 5.10, 6.47, 8.85]]),
         room("Stair and lift landing", [7.10, 9.30], "circulation", [[5.76, HEAD_Y, 8.72, 9.85]]),
         room("Stair", [8.22, 7.00], "stair", [[LANE_B[0], HL[0], LANE_A[1], FOOT_Y]]),
         room("Lift", [6.75, 10.90], "lift", [LIFT_CLR]),
-        room("Main bedroom", [7.50, 3.60], "bedroom", [[5.60, 2.249, 9.77, 4.87], [5.60, 1.35, 6.17, 2.249]]),
-        room("Main bath", [4.70, 3.00], "bath", [[3.956, 1.35, 5.50, 4.87]]),
+        room("Main bedroom", [5.50, 2.10], "bedroom", [[3.956, 1.35, 6.17, 2.90], [4.90, 2.90, 6.17, 4.87],
+                                                       [6.17, 2.249, 9.77, 4.87]]),
+        room("Main bath", [3.60, 3.90], "bath", [[2.50, 3.00, 4.80, 4.87]]),
         room("Dressing", [9.30, 5.90], "store", [[8.87, 5.10, 9.77, 6.665]]),
         room("Light slot", [9.30, 7.70], "void", [[8.87, 6.816, 9.77, 8.45]]),
         room("Bedroom 3", [3.00, 11.50], "bedroom", [[1.069, 9.00, 4.36, 12.966], [4.36, 9.00, 5.61, 10.85],
@@ -236,15 +258,16 @@ def first():
         room("Planter", [9.3517, 1.7018], "balcony", [], outdoor=True),
     ]
     furn = [
-        {"t": "bed", "rect": [6.80, 2.85, 8.60, 4.85], "head": "+y"},
-        {"t": "wardrobe", "rect": [5.63, 1.40, 6.14, 2.20]},
+        {"t": "bed", "rect": [7.25, 2.87, 9.05, 4.85], "head": "+y"},
+        {"t": "wardrobe", "rect": [4.92, 3.95, 5.50, 4.85]},
+        {"t": "wardrobe", "rect": [6.50, 4.27, 7.20, 4.85]},
         {"t": "wardrobe", "rect": [9.17, 5.15, 9.75, 6.62]},
-        {"t": "shower", "rect": [3.98, 1.40, 5.38, 2.45]},
-        {"t": "wc", "at": [4.30, 3.15], "face": "+x"},
-        {"t": "sink", "at": [4.25, 4.40]},
-        {"t": "sofa", "rect": [1.15, 1.45, 3.60, 2.00]},
-        {"t": "table", "rect": [1.70, 2.45, 2.90, 3.25]},
-        {"t": "cabinet", "rect": [3.20, 2.60, 3.78, 4.82], "label": "store"},
+        {"t": "shower", "rect": [2.52, 3.80, 3.55, 4.85]},
+        {"t": "wc", "at": [4.50, 4.55], "face": "-x"},
+        {"t": "sink", "at": [2.85, 3.25], "label": "wall-hung, knee space"},
+        {"t": "sofa", "rect": [1.15, 1.45, 3.10, 2.00], "label": "window seat"},
+        {"t": "table", "rect": [1.40, 2.20, 2.10, 2.80]},
+        {"t": "sofa", "rect": [1.12, 3.20, 1.70, 4.70], "label": "chaise, facing the corner glass"},
         {"t": "sofa", "rect": [3.10, 5.70, 3.65, 7.90]},
         {"t": "table", "rect": [2.00, 6.20, 2.80, 7.40]},
         {"t": "desk", "rect": [1.12, 7.70, 1.72, 8.75], "face": "-x"},
@@ -258,6 +281,46 @@ def first():
         {"t": "cabinet", "rect": [7.70, 10.03, 8.84, 10.48], "label": "books"},
         {"t": "sofa", "rect": [9.15, 11.40, 9.73, 12.90]},
         {"t": "cabinet", "rect": [6.00, 12.36, 7.60, 12.94], "label": "linen"},
+    ]
+    if OPTION == "S":
+        return option_s(walls, ops, rooms, furn)
+    return walls, ops, rooms, furn
+
+
+# Option S (for the owner to choose, not the team design): the main suite takes the whole street front, including
+# the glazed park corner; the Park Lounge shrinks to the back of the floor (F-W03 only). Only the first floor differs.
+S_SUITE_WALLS = [[1.069, 4.87, 9.77, 5.10], [1.069, 2.90, 3.956, 3.00], [3.806, 3.00, 3.956, 4.87]]
+
+
+def option_s(walls, ops, rooms, furn):
+    m_walls = [[2.40, 4.87, 9.77, 5.10], [3.806, 1.35, 3.956, 2.90], [2.40, 2.90, 4.90, 3.00],
+               [2.40, 3.00, 2.50, 4.87], [4.80, 3.00, 4.90, 4.87]]
+    walls = [w for w in walls if w not in m_walls] + S_SUITE_WALLS
+    ops = [o for o in ops if o["id"] not in ("F-D1", "F-I2")] + [
+        door("F-D1", [3.806, 3.25, 3.956, 4.15], "y", kind="sliding_door", near="Main bath"),
+        door("F-I2", [1.25, 2.90, 3.70, 3.00], "x", kind="window", sill=1.8, head=2.1,
+             near="Main bath: frosted clerestory borrowing light from the bedroom's glazed park corner"),
+    ]
+    rooms = [r for r in rooms if r["name"] not in ("Park Lounge", "Main bedroom", "Main bath")] + [
+        room("Family lounge", [2.40, 6.80], "lounge", [[1.069, 5.10, 6.47, 8.85]]),
+        room("Main bedroom", [5.00, 2.40], "bedroom", [[0.86, 1.35, 3.806, 2.90], [3.806, 1.35, 6.17, 4.87],
+                                                       [6.17, 2.249, 9.77, 4.87]]),
+        room("Main bath", [2.40, 3.90], "bath", [[1.069, 3.00, 3.806, 4.87]]),
+    ]
+    suite_m = {"bed", "wardrobe", "shower", "wc", "sink"}
+    keep = [f for f in furn if not (f["t"] in suite_m and (f.get("rect") or [f.get("at", [9, 9])[0]] * 4)[0] < 7.3
+                                    and (f.get("rect") or [0, f.get("at", [0, 9])[1]] * 2)[1] < 5.0)]
+    keep = [f for f in keep if f.get("label") not in ("window seat", "chaise, facing the corner glass")
+            and not (f["t"] == "table" and f["rect"][1] < 3.0)]
+    furn = keep + [
+        {"t": "bed", "rect": [7.25, 2.87, 9.05, 4.85], "head": "+y"},
+        {"t": "wardrobe", "rect": [6.50, 4.27, 7.20, 4.85]},
+        {"t": "wardrobe", "rect": [3.98, 4.25, 5.45, 4.85]},
+        {"t": "sofa", "rect": [1.15, 1.45, 2.45, 2.05], "label": "armchairs"},
+        {"t": "table", "rect": [2.70, 1.55, 3.30, 2.15]},
+        {"t": "shower", "rect": [1.10, 3.05, 2.20, 4.82]},
+        {"t": "wc", "at": [3.50, 4.55], "face": "-x"},
+        {"t": "sink", "at": [2.70, 3.25]},
     ]
     return walls, ops, rooms, furn
 
@@ -391,7 +454,7 @@ def build():
         "lofts": [
             {"level": "ground", "over": "Guest bath (dual-use)", "rect": [4.97, 1.35, 6.77, 3.30], "z": 2.1},
             {"level": "ground", "over": "Guest anteroom", "rect": [4.97, 3.45, 6.77, 4.951], "z": 2.1},
-            {"level": "first", "over": "Main bath", "rect": [3.956, 1.35, 5.50, 4.87], "z": 2.1},
+            {"level": "first", "over": "Main bath", "rect": [2.50, 3.00, 4.80, 4.87], "z": 2.1},
             {"level": "first", "over": "Dressing", "rect": [8.87, 5.10, 9.77, 6.665], "z": 2.1},
             {"level": "first", "over": "Bath 3", "rect": [4.46, 11.00, 5.76, 12.966], "z": 2.1},
             {"level": "second", "over": "Bath 4", "rect": [4.46, 11.00, 5.76, 12.967], "z": 2.1},
@@ -399,8 +462,11 @@ def build():
         ],
         "walk_on_glass": [{"level": "second", "rect": [4.10, 5.80, 5.30, 8.00], "over": "Brahmasthan light-well"}],
         "notes": [
-            "Couple's day on the first floor: main suite (SW), Park Lounge with the glazed corner, study, tea pantry; "
-            "the lift joins it to the ground-floor kitchen, living and pooja.",
+            "Couple's day on the first floor: Park Lounge on the glazed park corner, main suite (bed in the SW, "
+            "bedroom widened into the 3.5 m deep fin zone), study, tea pantry; the lift joins it to the "
+            "ground-floor kitchen, living and pooja.",
+            "v5 (owner-approved facade freedoms): porch service door G-D8 into the hall; kitchen +x window G-W08; "
+            "scullery +y window G-W09; main bedroom +x window F-W11. The -y and -x facades are unchanged.",
             "Ground-floor fallback: the guest bedroom, anteroom and kerb-free dual-use bath become the couple's "
             "suite if they can no longer use the lift.",
             "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: sunk, tanked "
@@ -411,10 +477,19 @@ def build():
 
 
 def main():
+    global OPTION
+    import sys
+    dest = OUT
+    if "--option" in sys.argv:
+        OPTION = sys.argv[sys.argv.index("--option") + 1]
+        dest = OUT.with_name(f"house_redesign_option_{OPTION}.json")
     out = build()
-    OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    if OPTION:
+        out["design"]["option"] = OPTION
+        out["about"] += f" OPTION {OPTION}: an alternative for the owner, not the team design (see DESIGN.md)."
+    dest.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     n = {k: (len(v["walls"]), len(v["openings"]), len(v["rooms"])) for k, v in out["levels"].items()}
-    print(f"wrote {OUT.relative_to(HERE.parent.parent.parent)}: walls/openings/rooms per level {n}")
+    print(f"wrote {dest.relative_to(HERE.parent.parent.parent)}: walls/openings/rooms per level {n}")
 
 
 if __name__ == "__main__":

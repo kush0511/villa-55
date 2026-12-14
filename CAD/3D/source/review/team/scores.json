@@ -1,5 +1,32 @@
 {
- "about": "Team scores for the redesign (Architect B), scored on house_redesign.json against the review.json rubric and the owner's 17-point Vastu checklist. a = as drawn, r = light-touch revision, d = redesign. Evidence comes from CAD/3D/tools/check_redesign.py.",
+ "checker": "SUMMARY: 142 pass, 5 warn, 0 fail, 42 info",
+ "facts": {
+  "bed_area": 15.37,
+  "bath_area": 4.3,
+  "bath_width": 1.87,
+  "suite": 21.08,
+  "sw_share": 0.49,
+  "bed_in_sw": true,
+  "bed_sides": 2,
+  "corner_to_bed": false,
+  "porch_door": [
+   "G-D8"
+  ],
+  "kitchen_windows": [
+   "G-W05",
+   "G-W08",
+   "G-W09"
+  ],
+  "new_windows": [
+   "G-W08",
+   "G-W09",
+   "F-W11"
+  ],
+  "lounge": [
+   "Park Lounge",
+   27.74825
+  ]
+ },
  "rubric": {
   "rows": [
    {
@@ -7,69 +34,69 @@
     "a": 6.0,
     "r": 7.0,
     "d": 8.5,
-    "why_d": "Two straight 1.00 m flights per storey (19 x 160 mm risers, 280 mm treads, half-landing, no winders, clockwise; headroom 2.86 / 3.05 m) and a 1.10 x 1.40 m lift with 0.90 m doors open onto one landing per floor, each with a 1.5 m turning square that is 100% clear. Service route: door, foyer, hall, landing, kitchen (G-D3), never through the living room. The guest suite has its own anteroom off the hall (G-D4). The first floor has no corridor."
+    "why_d": "Two straight 1.00 m flights per storey (19 x 160 mm risers, 280 mm treads, half-landing, no winders, clockwise; headroom 2.86 / 3.05 m). A 1.10 x 1.40 m lift with 0.90 m doors opens onto one landing per floor, each with a 100% clear 1.5 m turning square. Service entry from the car porch (G-D8), then hall, landing and kitchen (G-D3), never through the living room or the guest suite. The guest suite has its own anteroom off the hall (G-D4). The first floor has no corridor."
    },
    {
     "k": "Privacy and zoning",
     "a": 6.0,
     "r": 7.0,
     "d": 8.0,
-    "why_d": "A jaali screen hides the living room from the main door. The guest suite locks off behind its anteroom. The couple's floor is F, and Bedrooms 3 and 4 sit at the rear (true E), away from the street and the terrace. On S, a vestibule lets party guests use Bath 4 while Bedroom 4 stays shut. Against: the main bedroom's glass (F-G01) faces the street and needs acoustic glazing, and Bedroom 4 shares a floor with the party lounge."
+    "why_d": "A jaali screen hides the living room from the main door. The guest suite locks off behind its anteroom. Bedrooms 3 and 4 are at the rear (true E), away from the street and the terrace, and an S vestibule lets party guests use Bath 4 while Bedroom 4 stays shut. Against: the main bedroom's balcony glass (F-G01) faces the street and needs acoustic glazing, and Bedroom 4 shares a floor with the party lounge."
    },
    {
     "k": "Daylight and ventilation",
     "a": 6.5,
     "r": 7.0,
-    "d": 8.0,
-    "why_d": "Every habitable room has its own facade glass: kitchen 16%, Bedroom 3 20%, study 22% (F-W08 and F-W10, plus walk-on glass over it), up to 98% in the party lounge. The Brahmasthan light-well, under a roof lantern with N/NE vertical glazing and opening vents, lights the middle of G and F and drives stack ventilation. The guest bath has G-W04, and no wet room now vents into the slot. Against: the F main bath, behind the fixed fins, has no window (mitigated by F-I2, a frosted clerestory borrowing light from the Park Lounge, and ducted exhaust). Most of the fixed glass still faces close side boundaries."
+    "d": 8.5,
+    "why_d": "Every habitable room has its own facade glass, and the Brahmasthan light-well, under a roof lantern with N/NE vertical glazing and opening vents, lights the middle of G and F and drives stack ventilation. The kitchen has 3 windows (G-W05, G-W08, G-W09) on two walls. The main bedroom has glass on 2 sides. New owner-approved +x/+y windows: G-W08, G-W09, F-W11. Against: the F main bath has no window (frosted clerestory F-I2 plus ducted exhaust), and most of the fixed glass faces close side boundaries."
    },
    {
     "k": "Space efficiency",
     "a": 7.0,
     "r": 7.0,
     "d": 8.0,
-    "why_d": "F has 0 m2 of corridor and a 31.3 m2 Park Lounge, against the drawn 5.10 x 3.60 m lounge. G has 2.0 m2 of separate circulation (the guest anteroom). Each landing, about 4 m2, doubles as the lift lobby. Against: the light-well and slot take about 2.6 m2 of the first floor."
+    "why_d": "The first floor has no corridor. Park Lounge 27.7 m2 gross. Main suite 21.1 m2 (bedroom 15.4, bath 4.3, dressing), against about 26 m2 as drawn (Bedroom-02 3.45 x 4.42 m plus toilet and closet). Each landing (about 4 m2) doubles as the lift lobby. Against: the suite is still about 5 m2 smaller than as drawn (that area went to the shared day room), and the light-well and slot take about 2.6 m2."
    },
    {
     "k": "Storage",
     "a": 5.0,
     "r": 6.0,
     "d": 8.0,
-    "why_d": "Wardrobes in all four bedrooms. Lofts at 2.1 m over all four baths, the guest anteroom, the dressing and the S vestibule. Under-stair joinery on G (about 3.3 m2: full-height shelving where the soffit is 2.1 m or more, low store under the half-landing). Linen, tea-pantry, books and lounge store cupboards on F, a foyer shoe cabinet, a kitchen pantry niche, and the 7.45 m2 laundry, bar pantry and store on S. Against: the main dressing is a 1.44 m2 strip, and there is no walk-in store room."
+    "why_d": "Wardrobes in all four bedrooms. Lofts at 2.1 m over all four baths, the guest anteroom, the dressing and the S vestibule. Under-stair joinery on G (about 3.3 m2). Linen, tea-pantry, books and store cupboards on F, a foyer shoe cabinet, a kitchen pantry niche, and the 7.45 m2 laundry, bar pantry and store on S. Against: the main dressing is a 1.44 m2 strip, and there is no walk-in store room."
    },
    {
     "k": "Flexibility and ageing in place",
     "a": 7.5,
     "r": 8.0,
     "d": 8.5,
-    "why_d": "A wheelchair lift serves all three floors (car 1.10 x 1.40, 0.90 m doors, 1.5 m turning squares). Every door on the main-suite route is at least 0.90 m. The F main bath is 1.54 m clear wide with a direct sliding door from the bedroom (the short night route). The G guest suite (10.3 m2, kerb-free 4.0 m2 bath with a 1.8 x 1.95 m turning space) is the fallback suite. The stair has 160 mm risers. Against: the three entry steps are part of the fixed facade."
+    "why_d": "A wheelchair lift serves all three floors (car 1.10 x 1.40, 0.90 m doors, 1.5 m turning squares). Every door on the main-suite route is at least 0.90 m. The main bath is 1.87 m wide with a direct door from the bedroom (the short night route). The G guest suite (10.3 m2, kerb-free 4.0 m2 bath) is the fallback suite. The stair has 160 mm risers. Against: the three entry steps are fixed, and the porch door sits 0.38 m above the porch, so it is step-free only with a ramp or platform lift, which is not shown."
    },
    {
     "k": "Bathrooms",
     "a": 6.5,
     "r": 7.5,
     "d": 8.5,
-    "why_d": "Every bedroom has an en-suite. The G guest bath doubles as the visitors' WC, and Bath 4 serves the party floor through its own vestibule. Nothing wet sits over the kitchen or the pooja, and 78% of upper-floor wet area stacks over wet, service or circulation space. Against: Bath 3 sits over the G living room (2.55 m2; sunk, tanked slab with an access trap), and the F main bath has no window."
+    "why_d": "Every bedroom has an en-suite; the main bath is a level wet room. The G guest bath doubles as the visitors' WC, and Bath 4 serves the party floor through its own vestibule. Nothing wet sits over the kitchen or the pooja. Against: Bath 3 sits over the G living room (2.55 m2; sunk, tanked slab with an access trap), and the main bath has no window."
    },
    {
     "k": "Kitchen and service",
     "a": 5.0,
     "r": 6.5,
-    "d": 7.5,
-    "why_d": "9.2 m2: a 2.1 x 3.0 m galley, a scullery run with a second sink behind the lift (sliding door G-D2 to the dining) and a pantry niche. The hob is in the SE corner with the cook facing E, and the sink sits under its own window (G-W05). The kitchen is reached off the landing, out of sight of the door, and laundry goes to S beside the drying terrace. Against: the galley is too narrow for a wheelchair turn, there is only one small window, and there is no separate service door (the facade is fixed)."
+    "d": 8.0,
+    "why_d": "9.2 m2: a 2.1 x 3.0 m galley, a scullery run with a second sink behind the lift (G-D2 to the dining room) and a pantry niche. The hob is in the SE corner with the cook facing E. Windows G-W05, G-W08, G-W09 give cross-ventilation. Deliveries and help come in from the car porch through G-D8 and the hall, away from the living room. Laundry goes to S beside the drying terrace. Against: the galley is too narrow for a wheelchair turn."
    },
    {
     "k": "Outdoor connection",
     "a": 6.0,
     "r": 6.0,
     "d": 7.0,
-    "why_d": "The Park Lounge takes the whole -x frontage plus the glazed park corner (F-W03, F-G02, F-G03). The G hall and landing look onto a planted green wall in the light slot, lit by G-W03. The lift reaches the S party lounge and terrace. Against: balcony, terrace and site are unchanged (fixed), there is no ground-floor garden, and no new door to the outside is allowed."
+    "why_d": "Views: the glazed park corner (F-G02, F-G03) and F-W03 belong to the shared day room. The G hall and landing look onto a planted green wall in the light slot, lit by G-W03, and the lift reaches the S party lounge and terrace. Against: balcony, terrace and site are unchanged (fixed), there is no ground-floor garden, and the owner's approval covers windows and a porch door only."
    }
   ],
   "overall": {
    "a": 6.17,
    "r": 6.89,
-   "d": 8.0
+   "d": 8.11
   }
  },
  "vastu": {
@@ -81,7 +108,7 @@
     "a": 1,
     "r": 1,
     "d": 1,
-    "why_d": "Main door unchanged, in the exalted half of the N side."
+    "why_d": "Main door unchanged, in the exalted half of the N side. The porch service door (G-D8) is in the N (exalted) half of the W side."
    },
    {
     "n": 2,
@@ -117,7 +144,7 @@
     "a": 0.25,
     "r": 0.75,
     "d": 1,
-    "why_d": "Hob at the kitchen's grid-SE corner, sink 1.25 m to its grid N, under G-W05; fire and water apart. On the true compass the hob is at 157 deg, the S edge of SE."
+    "why_d": "Hob at the kitchen's grid-SE corner, sink 1.25 m to its grid N (fire and water apart). On the true compass the hob is at 157 deg, the S edge of SE."
    },
    {
     "n": 6,
@@ -125,8 +152,8 @@
     "w": 10,
     "a": 0.5,
     "r": 1,
-    "d": 1,
-    "why_d": "Main bedroom in grid SW (true W 267 deg) on the first floor; the elders' fallback room is the G SW room below it."
+    "d": 0.75,
+    "why_d": "Main bedroom 49% in grid SW, bed in the SW (head to E). The room also takes in the W cell."
    },
    {
     "n": 7,
@@ -135,7 +162,7 @@
     "a": 0.5,
     "r": 0.75,
     "d": 1,
-    "why_d": "The NE now holds the pooja, the living room and the foyer. The stair has moved to the S and the lift to the E/SE (true 137 deg)."
+    "why_d": "The NE holds the pooja, the living room and the foyer; the stair is in the S, and the lift in the E/SE (true 137 deg)."
    },
    {
     "n": 8,
@@ -144,7 +171,7 @@
     "a": 0,
     "r": 1,
     "d": 1,
-    "why_d": "Pooja in the G NE corner (true ENE), idols face W, worshipper faces E; no WC above, below or beside it (Bedroom 3 is above)."
+    "why_d": "Pooja in the G NE corner (true ENE), idols face W, worshipper faces E; no WC above, below or beside it."
    },
    {
     "n": 9,
@@ -153,7 +180,7 @@
     "a": 0.25,
     "r": 0.5,
     "d": 0.75,
-    "why_d": "Centre cell is the open hall with the light-well over it. The stair's -x flight edge (x 6.62-6.92) clips the centre cell by about 1 m2."
+    "why_d": "Centre cell is the open hall under the light-well; the stair's -x flight edge (x 6.62-6.92) clips the centre cell by about 1 m2."
    },
    {
     "n": 10,
@@ -171,7 +198,7 @@
     "a": 0.5,
     "r": 0.75,
     "d": 1,
-    "why_d": "Toilets in grid W (G guest bath, F main bath) and grid E (Baths 3 and 4); none in the NE, SW or centre."
+    "why_d": "Toilets in grid W/NW (G guest bath, F main bath) and grid E (Baths 3 and 4); none in the NE, SW or centre."
    },
    {
     "n": 12,
@@ -198,7 +225,7 @@
     "a": 0.75,
     "r": 0.75,
     "d": 1,
-    "why_d": "Dining in grid E, linked to the kitchen through the utility (G-D2) and screened from the door by the jaali."
+    "why_d": "Dining in grid E, linked to the kitchen (G-D2) and screened from the door by the jaali."
    },
    {
     "n": 15,
@@ -216,7 +243,7 @@
     "a": 0.25,
     "r": 0.5,
     "d": 0.75,
-    "why_d": "Overhead tank (about 1,600 L) and solar heater on the roof over the stair (S/SW, design.roof_services), plus heavy planters on the SW terrace. Held below 1 because the fixed open terrace and pergola leave the SW top floor lighter than the NE, which carries Bedroom 4."
+    "why_d": "Overhead tank (about 1,600 L) and solar heater on the roof over the stair (S/SW), plus heavy planters on the SW terrace. Held below 1 because the fixed open terrace leaves the SW top floor lighter than the NE."
    },
    {
     "n": 17,
@@ -231,17 +258,306 @@
   "total_w": 114,
   "a": 55.5,
   "r": 87.0,
-  "d": 103.5,
+  "d": 101.0,
   "pct": {
    "a": 48.7,
    "r": 76.3,
-   "d": 90.8
+   "d": 88.6
   },
   "deviations": [
-   "Row 2: the 28 deg skew is a site condition. Remedy: none needed beyond the grid reading the door side as N.",
+   "Row 2: the 28 deg skew is a site condition; the grid reads the door side as N.",
    "Row 9: the stair's -x lane clips the centre cell by 0.30 m. Remedy: keep the hall and light-well open, with no column, pillar or heavy furniture in the centre.",
    "Row 16: the open SW terrace at the top is fixed. Remedy (in the design): tank and solar heater over the stair roof (S/SW); heavy planters on the SW terrace; nothing heavy on the NE roof.",
-   "Row 17: setbacks and terrace are fixed."
+   "Row 17: setbacks and terrace are fixed.",
+   "Row 6: the enlarged main bedroom spreads beyond the SW. Remedy: keep the bed, the safe and the heaviest furniture in the SW corner."
   ]
+ },
+ "about": "Scores for house_redesign.json (Architect B). a = as drawn, r = light-touch revision, d = redesign. Rules for the judgement calls are in the docstring of CAD/3D/tools/redesign_scores.py.",
+ "options": {
+  "S": {
+   "file": "CAD/3D/source/review/house_redesign_option_S.json",
+   "checker": "SUMMARY: 144 pass, 5 warn, 0 fail, 42 info",
+   "summary": "Main suite 28.9 m2 (base 21.1); first-floor day room Family lounge 20.3 m2 (base Park Lounge 27.7); park corner glass to the main bedroom.",
+   "facts": {
+    "bed_area": 22.32,
+    "bath_area": 5.12,
+    "bath_width": 1.87,
+    "suite": 28.85,
+    "sw_share": 0.33,
+    "bed_in_sw": true,
+    "bed_sides": 3,
+    "corner_to_bed": true,
+    "porch_door": [
+     "G-D8"
+    ],
+    "kitchen_windows": [
+     "G-W05",
+     "G-W08",
+     "G-W09"
+    ],
+    "new_windows": [
+     "G-W08",
+     "G-W09",
+     "F-W11"
+    ],
+    "lounge": [
+     "Family lounge",
+     20.25375
+    ]
+   },
+   "rubric_overall": 8.0,
+   "vastu": 101.0,
+   "vastu_pct": 88.6,
+   "rubric_rows_that_differ": [
+    {
+     "k": "Privacy and zoning",
+     "base": 8.0,
+     "S": 7.5,
+     "why": "A jaali screen hides the living room from the main door. The guest suite locks off behind its anteroom. Bedrooms 3 and 4 are at the rear (true E), away from the street and the terrace, and an S vestibule lets party guests use Bath 4 while Bedroom 4 stays shut. Against: the couple's bedroom takes the street and side-road corner glass (F-G02, F-G03, true WNW and NNE), so it needs sheers and acoustic glazing on two sides, and the family lounge loses sight of the street and the arrival."
+    },
+    {
+     "k": "Daylight and ventilation",
+     "base": 8.5,
+     "S": 8.0,
+     "why": "Every habitable room has its own facade glass, and the Brahmasthan light-well, under a roof lantern with N/NE vertical glazing and opening vents, lights the middle of G and F and drives stack ventilation. The kitchen has 3 windows (G-W05, G-W08, G-W09) on two walls. The main bedroom has glass on 3 sides. New owner-approved +x/+y windows: G-W08, G-W09, F-W11. Against: the park corner glass (F-G02, F-G03) lights the main bedroom, so the shared day room keeps only F-W03 on the side road; the F main bath has no window (frosted clerestory F-I2 plus ducted exhaust), and most of the fixed glass faces close side boundaries."
+    }
+   ],
+   "vastu_rows": [
+    {
+     "n": 6,
+     "c": "Main bedroom in the SW",
+     "base": 0.75,
+     "S": 0.75,
+     "why": "Main bedroom 33% in grid SW, bed in the SW (head to E). The room also takes in the W and NW cells."
+    },
+    {
+     "n": 7,
+     "c": "NE light and open, living room in the N, E or NE",
+     "base": 1,
+     "S": 1,
+     "why": "The NE holds the pooja, the living room and the foyer; the stair is in the S, and the lift in the E/SE (true 137 deg)."
+    }
+   ],
+   "rubric_rows": [
+    {
+     "k": "Circulation",
+     "a": 6.0,
+     "r": 7.0,
+     "d": 8.5,
+     "why_d": "Two straight 1.00 m flights per storey (19 x 160 mm risers, 280 mm treads, half-landing, no winders, clockwise; headroom 2.86 / 3.05 m). A 1.10 x 1.40 m lift with 0.90 m doors opens onto one landing per floor, each with a 100% clear 1.5 m turning square. Service entry from the car porch (G-D8), then hall, landing and kitchen (G-D3), never through the living room or the guest suite. The guest suite has its own anteroom off the hall (G-D4). The first floor has no corridor."
+    },
+    {
+     "k": "Privacy and zoning",
+     "a": 6.0,
+     "r": 7.0,
+     "d": 7.5,
+     "why_d": "A jaali screen hides the living room from the main door. The guest suite locks off behind its anteroom. Bedrooms 3 and 4 are at the rear (true E), away from the street and the terrace, and an S vestibule lets party guests use Bath 4 while Bedroom 4 stays shut. Against: the couple's bedroom takes the street and side-road corner glass (F-G02, F-G03, true WNW and NNE), so it needs sheers and acoustic glazing on two sides, and the family lounge loses sight of the street and the arrival."
+    },
+    {
+     "k": "Daylight and ventilation",
+     "a": 6.5,
+     "r": 7.0,
+     "d": 8.0,
+     "why_d": "Every habitable room has its own facade glass, and the Brahmasthan light-well, under a roof lantern with N/NE vertical glazing and opening vents, lights the middle of G and F and drives stack ventilation. The kitchen has 3 windows (G-W05, G-W08, G-W09) on two walls. The main bedroom has glass on 3 sides. New owner-approved +x/+y windows: G-W08, G-W09, F-W11. Against: the park corner glass (F-G02, F-G03) lights the main bedroom, so the shared day room keeps only F-W03 on the side road; the F main bath has no window (frosted clerestory F-I2 plus ducted exhaust), and most of the fixed glass faces close side boundaries."
+    },
+    {
+     "k": "Space efficiency",
+     "a": 7.0,
+     "r": 7.0,
+     "d": 8.0,
+     "why_d": "The first floor has no corridor. Family lounge 20.3 m2 gross. Main suite 28.8 m2 (bedroom 22.3, bath 5.1, dressing), against about 26 m2 as drawn (Bedroom-02 3.45 x 4.42 m plus toilet and closet). Each landing (about 4 m2) doubles as the lift lobby. Against: the light-well takes about 2.6 m2 of the first floor, and the shared first-floor day room has shrunk to buy the larger suite."
+    },
+    {
+     "k": "Storage",
+     "a": 5.0,
+     "r": 6.0,
+     "d": 8.0,
+     "why_d": "Wardrobes in all four bedrooms. Lofts at 2.1 m over all four baths, the guest anteroom, the dressing and the S vestibule. Under-stair joinery on G (about 3.3 m2). Linen, tea-pantry, books and store cupboards on F, a foyer shoe cabinet, a kitchen pantry niche, and the 7.45 m2 laundry, bar pantry and store on S. Against: the main dressing is a 1.44 m2 strip, and there is no walk-in store room."
+    },
+    {
+     "k": "Flexibility and ageing in place",
+     "a": 7.5,
+     "r": 8.0,
+     "d": 8.5,
+     "why_d": "A wheelchair lift serves all three floors (car 1.10 x 1.40, 0.90 m doors, 1.5 m turning squares). Every door on the main-suite route is at least 0.90 m. The main bath is 1.87 m wide with a direct door from the bedroom (the short night route). The G guest suite (10.3 m2, kerb-free 4.0 m2 bath) is the fallback suite. The stair has 160 mm risers. Against: the three entry steps are fixed, and the porch door sits 0.38 m above the porch, so it is step-free only with a ramp or platform lift, which is not shown."
+    },
+    {
+     "k": "Bathrooms",
+     "a": 6.5,
+     "r": 7.5,
+     "d": 8.5,
+     "why_d": "Every bedroom has an en-suite; the main bath is a level wet room. The G guest bath doubles as the visitors' WC, and Bath 4 serves the party floor through its own vestibule. Nothing wet sits over the kitchen or the pooja. Against: Bath 3 sits over the G living room (2.55 m2; sunk, tanked slab with an access trap), and the main bath has no window."
+    },
+    {
+     "k": "Kitchen and service",
+     "a": 5.0,
+     "r": 6.5,
+     "d": 8.0,
+     "why_d": "9.2 m2: a 2.1 x 3.0 m galley, a scullery run with a second sink behind the lift (G-D2 to the dining room) and a pantry niche. The hob is in the SE corner with the cook facing E. Windows G-W05, G-W08, G-W09 give cross-ventilation. Deliveries and help come in from the car porch through G-D8 and the hall, away from the living room. Laundry goes to S beside the drying terrace. Against: the galley is too narrow for a wheelchair turn."
+    },
+    {
+     "k": "Outdoor connection",
+     "a": 6.0,
+     "r": 6.0,
+     "d": 7.0,
+     "why_d": "Views: the park corner glass (F-G02, F-G03) lights the main bedroom, so the shared day room keeps only F-W03 on the side road. The G hall and landing look onto a planted green wall in the light slot, lit by G-W03, and the lift reaches the S party lounge and terrace. Against: balcony, terrace and site are unchanged (fixed), there is no ground-floor garden, and the owner's approval covers windows and a porch door only."
+    }
+   ],
+   "vastu_all_rows": [
+    {
+     "n": 1,
+     "c": "Main door in the exalted (uccha) half of its side",
+     "w": 10,
+     "a": 1,
+     "r": 1,
+     "d": 1,
+     "why_d": "Main door unchanged, in the exalted half of the N side. The porch service door (G-D8) is in the N (exalted) half of the W side."
+    },
+    {
+     "n": 2,
+     "c": "House aligned to the compass",
+     "w": 8,
+     "a": 0.5,
+     "r": 0.5,
+     "d": 0.5,
+     "why_d": "Plot skew of 28 deg, fixed."
+    },
+    {
+     "n": 3,
+     "c": "Kitchen in the SE",
+     "w": 10,
+     "a": 1,
+     "r": 1,
+     "d": 1,
+     "why_d": "Kitchen in grid SE (true SSE 157 deg); its scullery run reaches into grid E behind the lift."
+    },
+    {
+     "n": 4,
+     "c": "Cook faces east",
+     "w": 6,
+     "a": 0,
+     "r": 1,
+     "d": 1,
+     "why_d": "Cook faces grid E (true ESE)."
+    },
+    {
+     "n": 5,
+     "c": "Stove in the kitchen's SE, sink to the N or NE, fire and water apart",
+     "w": 4,
+     "a": 0.25,
+     "r": 0.75,
+     "d": 1,
+     "why_d": "Hob at the kitchen's grid-SE corner, sink 1.25 m to its grid N (fire and water apart). On the true compass the hob is at 157 deg, the S edge of SE."
+    },
+    {
+     "n": 6,
+     "c": "Main bedroom in the SW",
+     "w": 10,
+     "a": 0.5,
+     "r": 1,
+     "d": 0.75,
+     "why_d": "Main bedroom 33% in grid SW, bed in the SW (head to E). The room also takes in the W and NW cells."
+    },
+    {
+     "n": 7,
+     "c": "NE light and open, living room in the N, E or NE",
+     "w": 8,
+     "a": 0.5,
+     "r": 0.75,
+     "d": 1,
+     "why_d": "The NE holds the pooja, the living room and the foyer; the stair is in the S, and the lift in the E/SE (true 137 deg)."
+    },
+    {
+     "n": 8,
+     "c": "Pooja in the NE, worshipper facing east",
+     "w": 8,
+     "a": 0,
+     "r": 1,
+     "d": 1,
+     "why_d": "Pooja in the G NE corner (true ENE), idols face W, worshipper faces E; no WC above, below or beside it."
+    },
+    {
+     "n": 9,
+     "c": "Centre (Brahmasthan) free",
+     "w": 6,
+     "a": 0.25,
+     "r": 0.5,
+     "d": 0.75,
+     "why_d": "Centre cell is the open hall under the light-well; the stair's -x flight edge (x 6.62-6.92) clips the centre cell by about 1 m2."
+    },
+    {
+     "n": 10,
+     "c": "Stair in the S, SW or W",
+     "w": 6,
+     "a": 0,
+     "r": 0,
+     "d": 1,
+     "why_d": "Stair in grid S (true SSW), climbing clockwise."
+    },
+    {
+     "n": 11,
+     "c": "No toilets in the NE, SW or centre",
+     "w": 8,
+     "a": 0.5,
+     "r": 0.75,
+     "d": 1,
+     "why_d": "Toilets in grid W/NW (G guest bath, F main bath) and grid E (Baths 3 and 4); none in the NE, SW or centre."
+    },
+    {
+     "n": 12,
+     "c": "No toilet above the stove or pooja",
+     "w": 4,
+     "a": 0.5,
+     "r": 0.75,
+     "d": 1,
+     "why_d": "Checker: above the G hob is the F study (dry); above the pooja is Bedroom 3."
+    },
+    {
+     "n": 13,
+     "c": "Parking in the NW",
+     "w": 4,
+     "a": 1,
+     "r": 1,
+     "d": 1,
+     "why_d": "Parking in the NW, unchanged."
+    },
+    {
+     "n": 14,
+     "c": "Dining near the kitchen, in E/W, not seen from the door",
+     "w": 4,
+     "a": 0.75,
+     "r": 0.75,
+     "d": 1,
+     "why_d": "Dining in grid E, linked to the kitchen (G-D2) and screened from the door by the jaali."
+    },
+    {
+     "n": 15,
+     "c": "Sleeping with the head to the S or E",
+     "w": 4,
+     "a": 0.5,
+     "r": 1,
+     "d": 1,
+     "why_d": "Bed heads: G guest bed to S (true SSW); main bedroom and Bedrooms 3 and 4 to E (true ESE)."
+    },
+    {
+     "n": 16,
+     "c": "SW heavier and higher than NE",
+     "w": 8,
+     "a": 0.25,
+     "r": 0.5,
+     "d": 0.75,
+     "why_d": "Overhead tank (about 1,600 L) and solar heater on the roof over the stair (S/SW), plus heavy planters on the SW terrace. Held below 1 because the fixed open terrace leaves the SW top floor lighter than the NE."
+    },
+    {
+     "n": 17,
+     "c": "More open space to the N and E than to the S and W",
+     "w": 6,
+     "a": 0.5,
+     "r": 0.5,
+     "d": 0.5,
+     "why_d": "Setbacks and terrace fixed."
+    }
+   ]
+  }
  }
 }

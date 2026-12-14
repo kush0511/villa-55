@@ -17,6 +17,10 @@ Checks (FAIL = must fix, WARN = flag in the report, INFO = evidence):
      outside (outside the outline or onto an as-drawn outdoor room: porch, parking, balcony, passage,
      terrace) identical in kind, position, sill and head; the outer 0.12 m of every external wall still
      wall; no new opening or wall in the outside or outdoor areas.
+     Owner's approval (14.12.2026, default): openings on walls facing +x or +y may be added, moved or
+     removed (listed as INFO), and new doors may open onto the car porch (ground, x < 4.82, y < 4.95).
+     Anything else facing -x or -y (street and park corner, main door, porch windows) must stay identical.
+     --strict-facade restores the original rule (every facade opening identical).
   2. Rooms: every label point lies in a free cell; NBC 2016 / BBMP minimum areas and widths by room type;
      every room reachable through doors from the main door (ground) or the stair/lift (upper floors).
   3. Bedrooms: at least 4 qualifying bedrooms (enclosed, door, window to outside >= 1/10 floor area,
@@ -551,8 +555,37 @@ class Analysis:
 
 # ------------------------------------------------------------------------------ checks
 
-def check_facade(rep, base, des, A, D):
-    S = "1. Facade unchanged"
+PORCH_ZONE = (0.0, 0.0, 4.82, 4.95)      # car porch / parking, ground floor, outside the outline (house.json)
+FREE_SIDES = {"+x", "+y"}                # owner-approved: openings here may change
+DOOR_KINDS = {"door", "sliding_door", "glass_door", "service_door"}
+
+
+def facing(A, k, o):
+    """Which outside the opening faces, measured on the as-drawn plan: (set of sides, touches_porch)."""
+    out, gap = outdoor_masks(A, k)
+    x0, y0, x1, y1 = o["rect"]
+    i0, j0, i1, j1 = rect_cells(o["rect"])
+    sides, porch = set(), False
+    probes = {"-x": [(i, j) for i in range(i0 - 8, i0) for j in range(j0, j1)],
+              "+x": [(i, j) for i in range(i1, i1 + 8) for j in range(j0, j1)],
+              "-y": [(i, j) for j in range(j0 - 8, j0) for i in range(i0, i1)],
+              "+y": [(i, j) for j in range(j1, j1 + 8) for i in range(i0, i1)]}
+    for d, cells in probes.items():
+        for i, j in cells:
+            if 0 <= i < W and 0 <= j < H and (out[j * W + i] or gap[j * W + i]):
+                sides.add(d)
+                px, py = cx(i), cy(j)
+                if k == "ground" and PORCH_ZONE[0] <= px <= PORCH_ZONE[2] and PORCH_ZONE[1] <= py <= PORCH_ZONE[3] \
+                        and not A.lv[k].inside[j * W + i]:
+                    porch = True
+                break
+    if not sides:
+        sides.add(side_of(o))
+    return sides, porch
+
+
+def check_facade(rep, base, des, A, D, strict=False):
+    S = "1. Facade (fixed sides unchanged)"
     for key in ("plot", "porch_steps", "site_level_zones"):
         rep.add(S, "PASS" if near(base.get(key), des.get(key)) else "FAIL", f"{key} identical")
     hb, hd = base.get("heights", {}), des.get("heights", {})
@@ -595,7 +628,7 @@ def check_facade(rep, base, des, A, D):
                                f"around x {gbox[0]:.2f}-{gbox[2]:.2f}, y {gbox[1]:.2f}-{gbox[3]:.2f}: check it matches the drawing")
         fb = [o for o in Lb.d["openings"] if o.get("_facade")]
         dd = {o.get("id"): o for o in Ld.d["openings"]}
-        bad = []
+        bad, freed = [], []
         for o in fb:
             m = dd.get(o.get("id"))
             if m is None:
@@ -603,20 +636,44 @@ def check_facade(rep, base, des, A, D):
             ok = m is not None and m["kind"] == o["kind"] and near(m["rect"], o["rect"]) \
                 and near(m.get("sill"), o.get("sill")) and near(m.get("head"), o.get("head"))
             if not ok:
-                bad.append(o.get("id"))
+                sides, _ = facing(A, k, o)
+                if not strict and sides <= FREE_SIDES:
+                    freed.append(f"{o.get('id')} ({'/'.join(sorted(sides))}, " + ("changed" if m else "removed") + ")")
+                else:
+                    bad.append(f"{o.get('id')} ({'/'.join(sorted(sides))})")
+        fixed = [o for o in fb if strict or not facing(A, k, o)[0] <= FREE_SIDES]
         rep.add(S, "PASS" if not bad else "FAIL",
-                f"{k}: {len(fb)} facade openings identical ({', '.join(o['id'] for o in fb)})" if not bad
-                else f"{k}: facade openings changed or missing: {bad}")
+                f"{k}: {len(fixed)} fixed facade openings identical ({', '.join(o['id'] for o in fixed)})" if not bad
+                else f"{k}: fixed (-x/-y) facade openings changed or missing: {bad}")
+        if freed:
+            rep.add(S, "INFO", f"{k}: owner-approved +x/+y facade changes: {freed}")
         fb_ids = {o.get("id") for o in fb}
-        new, gapfill = [], []
+        new, gapfill, added_ok, porch_ok = [], [], [], []
         for o in Ld.d["openings"]:
             if not o.get("_facade") or o.get("id") in fb_ids or any(near(o["rect"], q["rect"]) for q in fb):
                 continue
             i0, j0, i1, j1 = rect_cells(o["rect"])
-            in_gap = any(near_gap[j * W + i] for j in range(j0, j1) for i in range(i0, i1))
-            (gapfill if in_gap else new).append(o.get("id"))
+            cells = [j * W + i for j in range(max(0, j0), min(H, j1)) for i in range(max(0, i0), min(W, i1))]
+            # a gap fill sits where house.json had neither wall nor opening, next to an open outline edge
+            open_before = sum(1 for kk in cells if not Lb.barrier[kk]) > 0.5 * max(1, len(cells))
+            in_gap = open_before and any(near_gap[kk] for kk in cells)
+            if in_gap:
+                gapfill.append(o.get("id"))
+                continue
+            sides, porch = facing(A, k, o)
+            if not strict and sides <= FREE_SIDES:
+                added_ok.append(f"{o.get('id')} {o['kind']} ({'/'.join(sorted(sides))})")
+            elif not strict and porch and o["kind"] in DOOR_KINDS:
+                porch_ok.append(f"{o.get('id')} {o['kind']} {o.get('width_m', 0):.2f} m")
+            else:
+                new.append(f"{o.get('id')} ({'/'.join(sorted(sides))}{', porch' if porch else ''})")
         rep.add(S, "PASS" if not new else "FAIL",
-                f"{k}: no new openings to the outside" if not new else f"{k}: new openings to the outside: {new}")
+                f"{k}: no new openings in the fixed (-x/-y) facades" if not new
+                else f"{k}: new openings in the fixed (-x/-y) facades: {new}")
+        if added_ok:
+            rep.add(S, "INFO", f"{k}: new owner-approved +x/+y openings: {added_ok}")
+        if porch_ok:
+            rep.add(S, "INFO", f"{k}: new owner-approved door(s) from the car porch: {porch_ok}")
         if gapfill:
             rep.add(S, "WARN", f"{k}: openings that close an as-drawn gap in the outline: {gapfill}")
     return
@@ -1242,6 +1299,8 @@ def main(argv=None):
     ap.add_argument("--baseline", action="store_true", help="check the as-drawn plan itself")
     ap.add_argument("--json", help="write results here")
     ap.add_argument("--quiet", action="store_true", help="print only WARN and FAIL")
+    ap.add_argument("--strict-facade", action="store_true",
+                    help="original rule: every facade opening identical (ignores the owner's +x/+y and porch-door approval)")
     a = ap.parse_args(argv)
     base = json.loads(pathlib.Path(a.base).read_text(encoding="utf-8"))
     dpath = a.base if a.baseline else a.design
@@ -1264,7 +1323,7 @@ def main(argv=None):
     except Exception as e:  # pragma: no cover
         print(f"(orientation helper unavailable: {e})", file=sys.stderr)
     rep = Report()
-    check_facade(rep, base, des, A, D)
+    check_facade(rep, base, des, A, D, strict=a.strict_facade)
     check_rooms(rep, D)
     beds = check_bedrooms(rep, D)
     check_stairs(rep, D)

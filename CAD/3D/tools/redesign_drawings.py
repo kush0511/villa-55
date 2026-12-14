@@ -369,6 +369,30 @@ def stair_for_level(h, key):
 
 # ------------------------------------------------------------------------------ drawings
 
+def facade_changes(house, red, key):
+    """Exterior openings in the redesign that are new or moved against house.json (owner-approved +x/+y windows, porch door)."""
+    base = {o["id"]: o for o in house["levels"][key].get("openings", [])}
+    out = []
+    for o in red["levels"][key].get("openings", []):
+        outdoor = any(w in (o.get("near") or "").lower() for w in ("porch", "parking", "balcony", "terrace", "passage"))
+        if not (o.get("exterior") or outdoor):
+            continue
+        b = base.get(o["id"])
+        if b is None or any(abs(u - v) > 0.01 for u, v in zip(b["rect"], o["rect"])) or b.get("kind") != o.get("kind"):
+            out.append(o)
+    return out
+
+
+def draw_facade_changes(cv, ops):
+    for o in ops:
+        x0, y0, x1, y1 = o["rect"]
+        pad = 0.12
+        cv.add(f'<rect x="{cv.X(x0 - pad):.1f}" y="{cv.Y(y1 + pad):.1f}" width="{(x1 - x0 + 2 * pad) * rd.S:.1f}" '
+               f'height="{(y1 - y0 + 2 * pad) * rd.S:.1f}" fill="none" stroke="#b0603b" stroke-width="5" stroke-dasharray="10 6"/>')
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        cv.text(cx, cy + 0.32 if y1 < 6 else cy - 0.32, f"new {o['id']}", "rd-zone")
+
+
 def compare_svg(house, red, review, notes, key):
     o = rd.make_orient(house, review)
     data = review["levels"][key]["as_drawn"]
@@ -378,6 +402,8 @@ def compare_svg(house, red, review, notes, key):
     lv = red["levels"][key]
     right = plan_canvas(house, red, key, review, base=None, furniture=lv.get("furniture"), labels="redesign")
     calls = (notes.get("levels", {}).get(key, {}) or {}).get("callouts", [])
+    fch = facade_changes(house, red, key)
+    draw_facade_changes(right, fch)
     rd.draw_callouts(right, calls, change=True)
     rd.draw_compass(right, o)
     rd.draw_scale(right)
@@ -387,13 +413,21 @@ def compare_svg(house, red, review, notes, key):
     doc = Doc(2 * pw + 60, f"{LEVEL_NAMES[key]}: as drawn and redesign", f"rd-{key}")
     doc.text(20, 56, f"{LEVEL_NAMES[key]}", "rd-title")
     sub = (notes.get("levels", {}).get(key, {}) or {}).get("caption", "")
-    doc.text(20, 96, sub or "Left: the developer's plan as drawn. Right: the redesign. Exterior walls and every facade opening are unchanged.",
-             "rd-sub")
-    doc.text(20, 150, "As drawn (developer, 11.02.2026)", "rd-noteh")
-    doc.text(pw + 80, 150, "Redesign (team A/B/C)", "rd-noteh")
-    h = doc.panel(left.parts, vb, 20, 165, pw)
-    doc.panel(right.parts, vb, pw + 40, 165, pw)
-    y = 165 + h + 40
+    if fch:
+        std = ("Left: the developer's plan as drawn. Right: the redesign. Street and corner facades unchanged; "
+               "dashed boxes mark the owner-approved new openings (" + ", ".join(o["id"] for o in fch) + ").")
+    else:
+        std = "Left: the developer's plan as drawn. Right: the redesign. Exterior walls and every facade opening are unchanged."
+    doc.text(20, 96, sub or std, "rd-sub")
+    if sub and fch:
+        doc.text(20, 132, "Dashed boxes mark the owner-approved new openings: " + ", ".join(o["id"] for o in fch) + ".", "rd-sub",
+                 ' style="font-size:20px"')
+    top = 180 if (sub and fch) else 150
+    doc.text(20, top, "As drawn (developer, 11.02.2026)", "rd-noteh")
+    doc.text(pw + 80, top, "Redesign (team A/B/C)", "rd-noteh")
+    h = doc.panel(left.parts, vb, 20, top + 15, pw)
+    doc.panel(right.parts, vb, pw + 40, top + 15, pw)
+    y = top + 15 + h + 40
     legend(doc, 30, y)
     y = notes_block(doc, calls, 30, y + 50, 2 * pw)
     doc.h = y + 30
@@ -862,6 +896,51 @@ def schedule_csv(red):
     return buf.getvalue()
 
 
+def option_svg(house, red, opt, review, notes, name):
+    """Owner option: the base redesign and an alternative side by side, on the levels the option changes."""
+    on = (notes.get("options", {}) or {}).get(name, {}) or {}
+    keys = [k for k in LEVELS if json.dumps(red["levels"][k], sort_keys=True) != json.dumps(opt["levels"][k], sort_keys=True)]
+    if not keys:
+        return None
+    o = rd.make_orient(house, review)
+    W, D, m = house["plot"]["width"], house["plot"]["depth"], 1.0
+    vb = [-m, -m, W + m, D + m]
+    pw = 1000
+    doc = Doc(2 * pw + 60, f"Option {name}", f"rd-opt-{name}")
+    doc.text(20, 56, on.get("title", f"Option {name}"), "rd-title")
+    doc.text(20, 96, on.get("caption", "Left: the team's design. Right: the option for the owner to choose."), "rd-sub")
+    y = 130
+    for key in keys:
+        doc.text(20, y + 20, f"{LEVEL_NAMES[key]}: team design", "rd-noteh")
+        doc.text(pw + 80, y + 20, f"{LEVEL_NAMES[key]}: option {name}", "rd-noteh")
+        panes = []
+        for h in (red, opt):
+            cv = plan_canvas(house, h, key, review, base=None, furniture=h["levels"][key].get("furniture"), labels="redesign")
+            draw_facade_changes(cv, facade_changes(house, h, key))
+            rd.draw_compass(cv, o)
+            rd.draw_scale(cv)
+            panes.append(cv)
+        hgt = doc.panel(panes[0].parts, vb, 20, y + 35, pw)
+        doc.panel(panes[1].parts, vb, pw + 40, y + 35, pw)
+        y = y + 35 + hgt + 30
+    rows = on.get("compare", [])
+    if rows:
+        cols = [30, 760, 1300]
+        doc.text(cols[0], y + 20, "", "rd-noteh")
+        doc.text(cols[1], y + 20, "Team design", "rd-noteh")
+        doc.text(cols[2], y + 20, f"Option {name}", "rd-noteh")
+        y += 56
+        for r in rows:
+            doc.text(cols[0], y, r[0], "rd-note")
+            doc.text(cols[1], y, r[1], "rd-note")
+            doc.text(cols[2], y, r[2], "rd-note")
+            y += 34
+        y += 10
+    y = notes_block(doc, on.get("callouts", []), 30, y + 20, 2 * pw)
+    doc.h = y + 30
+    return doc.svg()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=pathlib.Path, default=OUT)
@@ -880,6 +959,12 @@ def main(argv=None):
         if svg:
             (args.out / name).write_text(svg, encoding="utf-8")
             written.append(name)
+    for optp in sorted(REVIEW.glob("house_redesign_option_*.json")):
+        name = optp.stem.rsplit("_", 1)[-1]
+        svg = option_svg(house, red, load_json(optp), review, notes, name)
+        if svg:
+            (args.out / f"option-{name}.svg").write_text(svg, encoding="utf-8")
+            written.append(f"option-{name}.svg")
     (args.out / "rooms.csv").write_text(schedule_csv(red), encoding="utf-8")
     written.append("rooms.csv")
     print(f"wrote {len(written)} files to {args.out}: {', '.join(written)}")

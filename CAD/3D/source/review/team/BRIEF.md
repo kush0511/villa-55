@@ -54,7 +54,11 @@ These are outcomes the owner wants. How to achieve them is up to you.
   - the balcony, terrace, pergola, car porch, entry steps and porch;
   - the roof profile seen from the street.
 
-  Openings on the rear (+y) and on the +x wall count as fixed by default. Changes there may be proposed only as clearly flagged options, and the design must work without them.
+  **Owner-approved relaxation (v5):**
+  - New or changed windows on the rear (+y, Villa 44 side) and +x (Villa 56 side) walls are allowed.
+  - One service door from the car porch into the house is allowed.
+  - Everything else above stays fixed: the street front (-y) and corner/side-road (-x) facades, the main door, the fins, the balcony, terrace, pergola and porch, and the roof profile seen from the street.
+  - `check_redesign.py` lists +x/+y opening changes and porch doors as INFO. Any change to a -x/-y opening FAILs. `--strict-facade` restores the old all-fixed rule.
 - **Free:** everything inside. That covers internal walls, doors, room allocation, the stair, the lift, the double-height cut-out, skylight and walk-on glass, all wet areas and plumbing, and the structural grid (RCC frame).
 - **The stair and the lift are free to move anywhere inside.** The owner suggested moving them to the opposite side for a roomier first floor. Today they sit in the -x half: stair treads at x 3.3–4.8, y 5.1–6.05; lift shaft centred at about (4.08, 8.30). "The opposite side" means the +x half, towards Villa 56. The current double-height slot is at x 8.87–9.76, y 6.82–10.05, and it can move too.
 
