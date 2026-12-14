@@ -1,0 +1,242 @@
+{
+ "about": "Callouts and captions for CAD/3D/tools/redesign_drawings.py (owner: architect C). Plan metres in the house.json frame.",
+ "views": {
+  "caption": "From the first floor (eye about 4.9 m) the glass corner looks over the hedge to the park and clubhouse.",
+  "callouts": [
+   {
+    "n": 1,
+    "title": "The glass corner is the lounge's",
+    "text": "The first-floor glazed corner (F-G02, F-G03) looks down the -x/-y diagonal to Carnelian Park and the clubhouse tower. With the stair gone from this side, the corner and the 3.75 m side glass are one sitting room."
+   },
+   {
+    "n": 2,
+    "title": "What you actually see",
+    "text": "From the first floor you look over the hedge and the 3.6 m service-yard blocks into the canopy of the park's mature trees and to the clubhouse; the park lawn itself shows only far off. From the second-floor terrace the lawn comes into view much nearer. The ground floor sees the hedge."
+   },
+   {
+    "n": 3,
+    "title": "Side glass F-W03: open land to the NNE",
+    "text": "The full-height side glass used to light the old stair. It now lights the lounge and looks NNE over the side road and the yard to the open STRR land. NNE light is soft and glare-free all day."
+   },
+   {
+    "n": 4,
+    "title": "Sun",
+    "text": "The street front faces WNW and takes the hot afternoon sun: the fixed fins and the balcony recess shade it, and inside we use sheer blinds. The rear faces ESE: morning sun for the living-dining room and the rear bedrooms."
+   }
+  ]
+ },
+ "levels": {
+  "ground": {
+   "caption": "Ground floor: cooking, eating, prayer and hosting. Arrive into an open hall at the centre of the house; the stair and lift sit on the blind side; a guest suite at the front.",
+   "callouts": [
+    {
+     "n": 1,
+     "at": [
+      2.3,
+      5.55
+     ],
+     "title": "A real foyer",
+     "text": "The main door is unchanged. You step into a 1.65 × 3.75 m foyer with full-height shoe and coat storage, not a 1.35 m slot beside the old stair. Straight ahead is the hall; the private rooms are out of sight."
+    },
+    {
+     "n": 2,
+     "at": [
+      4.0,
+      5.5
+     ],
+     "title": "The hall is the centre of the house",
+     "text": "The Brahmasthan stays open. A 1.2 × 2.2 m light-well above it brings daylight from the roof lantern down two floors, and lets the ground and first floors see and hear each other. The dining table extends into the hall for 8–10."
+    },
+    {
+     "n": 3,
+     "at": [
+      2.6,
+      12.5
+     ],
+     "title": "Living and dining as one room",
+     "text": "One 16.4 m² room under the 4.3 m rear glass: morning sun, the rear garden and the pooja beside it. The dining room is no longer a corridor: nobody walks through it to reach the kitchen or the stair."
+    },
+    {
+     "n": 4,
+     "at": [
+      1.35,
+      9.3
+     ],
+     "title": "Pooja in the north-east",
+     "text": "The pooja keeps the NE corner with the side window. The worshipper faces east. Nothing wet is above it on any floor."
+    },
+    {
+     "n": 5,
+     "at": [
+      9.4,
+      10.4
+     ],
+     "title": "Kitchen in the south-east, with a window",
+     "text": "9.2 m² in all: the cook faces east with the hob in the SE corner, and the sink sits under the rear window G-W05, so the kitchen gets daylight and air (it had none). Behind the lift a scullery run with a second sink, and a tall pantry niche at the end of the light slot. No WC above it. Groceries come in through the foyer, hall and landing, not through the living room. The washing machine is upstairs, next to the drying terrace."
+    },
+    {
+     "n": 6,
+     "at": [
+      8.2,
+      5.4
+     ],
+     "title": "Stair and lift on the blind side",
+     "text": "A two-flight stair with 160 mm risers and 280 mm treads, handrails both sides, climbing clockwise in the true SW, as the Vastu documents ask. The wheelchair lift opens onto the same landing on every floor. The planted light slot beside it is lit from the walk-on glass two floors up. Under the stair: full-height shelving and a low store."
+    },
+    {
+     "n": 7,
+     "at": [
+      5.3,
+      1.7
+     ],
+     "title": "Guest suite, and the couple's fallback",
+     "text": "Visitors use the bath through the anteroom; an overnight guest locks the bedroom side. It is kerb-free with room to turn a wheelchair, so if the lift ever fails or stairs become too much, the couple can live on this floor."
+    }
+   ]
+  },
+  "first": {
+   "caption": "First floor: the couple's floor. Their bedroom suite and a 31 m² Park Lounge round the glass corner, with the view to the park. Bedroom 3 at the quiet rear.",
+   "callouts": [
+    {
+     "n": 1,
+     "at": [
+      1.5,
+      1.8
+     ],
+     "title": "The Park Lounge takes the glass corner",
+     "text": "The corner glass and the 3.75 m side glass used to light the stair and a study. Now they light one 31 m² sitting room that looks down the diagonal to Carnelian Park and the clubhouse. A tea pantry means the couple need not go down for a cup of tea."
+    },
+    {
+     "n": 2,
+     "at": [
+      4.5,
+      5.5
+     ],
+     "title": "The light-well",
+     "text": "A guarded opening over the hall. From the lounge you see down into the hall and hear the house: no one is shut away on a floor of their own."
+    },
+    {
+     "n": 3,
+     "at": [
+      6.0,
+      2.7
+     ],
+     "title": "Main suite in the south-west",
+     "text": "The owner's bedroom in the SW, as the Vastu documents ask. Bed head towards the east. The dressing room in the side strip is lit by the side window. A 230 mm solid wall separates the bed head from the stair."
+    },
+    {
+     "n": 4,
+     "at": [
+      4.65,
+      1.7
+     ],
+     "title": "Kerb-free main bath",
+     "text": "Level shower floor, grab rails, a 0.90 m sliding door straight from the bedroom. No window, because it sits behind the facade fins. It has a ducted exhaust and a frosted clerestory (sill 1.8 m) that borrows light from the lounge. Loft storage above."
+    },
+    {
+     "n": 5,
+     "at": [
+      1.4,
+      12.6
+     ],
+     "title": "Bedroom 3 at the quiet rear",
+     "text": "16.4 m² with its own bath, morning sun through the rear glass, away from the street and the terrace."
+    },
+    {
+     "n": 6,
+     "at": [
+      6.2,
+      9.2
+     ],
+     "title": "Lift at the couple's door",
+     "text": "The lift opens a few steps from the lounge and the bedroom. At night the route from the bed to the WC is inside the suite."
+    },
+    {
+     "n": 7,
+     "at": [
+      8.2,
+      11.4
+     ],
+     "title": "A study with real light",
+     "text": "9.3 m² over the kitchen, next to the lift. It has two windows (F-W08 on the side, F-W10 at the rear) and the walk-on glass of the second-floor passage above as a rooflight: 22% glass to floor area. Book shelves line the lift wall."
+    }
+   ]
+  },
+  "second": {
+   "caption": "Second floor: guests and parties. Bedroom 4 at the quiet rear; the party lounge opens onto the terrace through the unchanged sliding glass.",
+   "callouts": [
+    {
+     "n": 1,
+     "at": [
+      2.2,
+      5.5
+     ],
+     "title": "Party lounge onto the terrace",
+     "text": "The sliding glass to the terrace is unchanged. The lounge and the terrace work as one space for a party, and the lift brings the couple and their food up."
+    },
+    {
+     "n": 2,
+     "at": [
+      4.7,
+      7.6
+     ],
+     "title": "Walk-on glass over the light-well",
+     "text": "Fritted, anti-slip glass in the lounge floor. Above it, the roof lantern faces N/NE: soft light, no midday sun. It stays below the parapet, so the roof seen from the street is unchanged."
+    },
+    {
+     "n": 3,
+     "at": [
+      1.4,
+      12.6
+     ],
+     "title": "Bedroom 4 away from the terrace",
+     "text": "At the rear, away from the terrace, 14 m² with morning sun. Its bath opens off a small vestibule. Party guests use the bath from the vestibule while the bedroom door stays shut."
+    },
+    {
+     "n": 4,
+     "at": [
+      9.3,
+      12.5
+     ],
+     "title": "Laundry, bar pantry and store",
+     "text": "The washing machine lives here, a few steps from the drying terrace, so wet washing never goes up the stairs. The same room is the bar pantry for parties (fridge and sink) and the terrace store for chairs and cushions."
+    }
+   ]
+  }
+ },
+ "core": {
+  "caption": "One stair and one wheelchair lift, stacked on every floor on the blind (Villa 56) side; section below."
+ },
+ "light": {
+  "caption": "Yellow: rooms with their own exterior glass. Blue: walk-on glass and the roof lantern. Green: the planted light slot.",
+  "callouts": [
+   {
+    "n": 1,
+    "at": [
+     4.7,
+     7.9
+    ],
+    "title": "Centre light-well and roof lantern",
+    "text": "A 1.2 × 2.2 m opening through the first floor, walk-on glass at the second, and a lantern on the roof with glass only on its N/NE faces and an insulated top. Soft light into the middle of the house, no midday sun, and hot air vents out of the top. 300 mm upstand against monsoon leaks; it sits below the parapet, out of sight from the street."
+   },
+   {
+    "n": 2,
+    "at": [
+     9.3,
+     9.4
+    ],
+    "title": "Planted light slot",
+    "text": "The strip along the Villa 56 wall is open from the ground floor to the walk-on glass of the second-floor passage. It lights the stair and the landing, and holds a vertical garden on the boundary wall. The same walk-on glass is a rooflight for the first-floor study. Needs a drip line and a drain; the glass above is fritted and shaded by a creeper."
+   },
+   {
+    "n": 3,
+    "at": [
+     5.0,
+     12.6
+    ],
+    "title": "Every bath but one has a window",
+    "text": "The guest bath and baths 3 and 4 have windows. Only the main bath, behind the facade fins, has none: it gets a ducted exhaust and a frosted clerestory (sill 1.8 m) that borrows light from the lounge. It has a floor above it, so a sun-pipe cannot reach it. We left out flat skylights over living rooms and bedrooms: in Bengaluru they bring heat, glare and leaks."
+   }
+  ]
+ }
+}
