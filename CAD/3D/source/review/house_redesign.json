@@ -534,22 +534,16 @@
      5.099
     ],
     [
-     5.58,
+     5.55,
      3.3,
      6.79,
      3.45
     ],
     [
-     5.6,
+     5.57,
      3.28,
-     5.75,
-     4.17
-    ],
-    [
-     4.95,
-     4.15,
-     5.77,
-     4.3
+     5.72,
+     4.971
     ],
     [
      6.77,
@@ -759,69 +753,88 @@
      "id": "G-D3",
      "kind": "door",
      "rect": [
-      7.75,
-      9.85,
-      8.65,
-      10.0
-     ],
-     "axis": "x",
-     "sill": 0.0,
-     "head": 2.44,
-     "exterior": false,
-     "width_m": 0.9,
-     "near": "Kitchen"
-    },
-    {
-     "id": "G-D4",
-     "kind": "door",
-     "rect": [
-      5.3,
-      4.951,
-      6.2,
-      5.099
-     ],
-     "axis": "x",
-     "sill": 0.0,
-     "head": 2.44,
-     "exterior": false,
-     "width_m": 0.9,
-     "near": "Guest anteroom"
-    },
-    {
-     "id": "G-D5",
-     "kind": "sliding_door",
-     "rect": [
-      5.76,
-      3.3,
-      6.7,
-      3.45
-     ],
-     "axis": "x",
-     "sill": 0.0,
-     "head": 2.44,
-     "exterior": false,
-     "width_m": 0.94,
-     "near": "Guest bath"
-    },
-    {
-     "id": "G-D6",
-     "kind": "door",
-     "rect": [
-      6.77,
-      3.9,
-      6.92,
-      4.8
+      8.72,
+      8.9,
+      8.87,
+      9.8
      ],
      "axis": "y",
      "sill": 0.0,
      "head": 2.44,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Guest bedroom"
+     "near": "Kitchen (through its niche)",
+     "opens_into": "Kitchen"
+    },
+    {
+     "id": "G-D4",
+     "kind": "door",
+     "rect": [
+      5.72,
+      4.951,
+      6.62,
+      5.099
+     ],
+     "axis": "x",
+     "sill": 0.0,
+     "head": 2.1,
+     "exterior": false,
+     "width_m": 0.9,
+     "near": "Guest anteroom",
+     "opens_into": "Guest anteroom"
+    },
+    {
+     "id": "G-D5",
+     "kind": "sliding_door",
+     "rect": [
+      5.72,
+      3.3,
+      6.62,
+      3.45
+     ],
+     "axis": "x",
+     "sill": 0.0,
+     "head": 2.1,
+     "exterior": false,
+     "width_m": 0.9,
+     "near": "Guest bath (visitors)"
+    },
+    {
+     "id": "G-D6",
+     "kind": "door",
+     "rect": [
+      6.77,
+      3.95,
+      6.92,
+      4.85
+     ],
+     "axis": "y",
+     "sill": 0.0,
+     "head": 2.1,
+     "exterior": false,
+     "width_m": 0.9,
+     "near": "Guest bedroom",
+     "opens_into": "Guest bedroom"
+    },
+    {
+     "id": "G-D9",
+     "kind": "sliding_door",
+     "rect": [
+      6.77,
+      2.3,
+      6.92,
+      3.2
+     ],
+     "axis": "y",
+     "sill": 0.0,
+     "head": 2.1,
+     "exterior": false,
+     "width_m": 0.9,
+     "near": "Guest bath from the bedroom: the night route, no turns"
     },
     {
      "id": "G-L1",
-     "kind": "door",
+     "kind": "lift_door",
      "rect": [
       6.26,
       9.85,
@@ -849,7 +862,8 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 0.75,
-     "near": "Light slot (from the kitchen pantry)"
+     "near": "Light slot (from the kitchen niche)",
+     "opens_into": "Light slot"
     },
     {
      "id": "G-I1",
@@ -881,7 +895,8 @@
      "head": 2.44,
      "exterior": true,
      "width_m": 0.9,
-     "near": "porch service door: car porch -> hall -> landing -> kitchen, by-passing the main door and living room",
+     "near": "porch service door: car porch -> outside landing (+0.38) -> hall -> landing -> kitchen niche; two steps down along -x to the porch (design.service_steps)",
+     "opens_into": "Hall (Brahmasthan)",
      "new_v5": true
     },
     {
@@ -889,16 +904,16 @@
      "kind": "window",
      "rect": [
       9.77,
-      11.15,
+      10.15,
       9.92,
-      11.88
+      10.9
      ],
      "axis": "y",
      "sill": 1.05,
      "head": 2.1,
      "exterior": true,
-     "width_m": 0.73,
-     "near": "Kitchen: +x window over the counter, between the external piers; external louvre (SSW sun)",
+     "width_m": 0.75,
+     "near": "Kitchen: +x window by the entry, clear of the developer's pipe niche at y 11.02-12.02; external louvre (SSW sun)",
      "new_v5": true
     },
     {
@@ -1097,20 +1112,14 @@
     {
      "name": "Guest anteroom",
      "at": [
-      6.2,
-      4.4
+      6.25,
+      4.2
      ],
      "use": "circulation",
      "rects": [
       [
-       5.75,
+       5.72,
        3.45,
-       6.77,
-       4.3
-      ],
-      [
-       4.97,
-       4.3,
        6.77,
        4.951
       ]
@@ -1119,8 +1128,8 @@
     {
      "name": "Guest bath (dual-use)",
      "at": [
-      5.9,
-      2.3
+      5.6,
+      2.7
      ],
      "use": "bath",
      "rects": [
@@ -1133,8 +1142,8 @@
       [
        4.97,
        3.3,
-       5.6,
-       4.15
+       5.57,
+       4.951
       ]
      ]
     },
@@ -1199,10 +1208,31 @@
      "t": "car",
      "rect": [
       2.75,
-      0.25,
+      0.05,
       4.55,
-      4.75
-     ]
+      3.95
+     ],
+     "label": "bay 2, 4.0 m (shortened by the service steps)"
+    },
+    {
+     "t": "steps",
+     "rect": [
+      3.55,
+      4.05,
+      3.85,
+      4.95
+     ],
+     "top_z": 0.253
+    },
+    {
+     "t": "steps",
+     "rect": [
+      3.25,
+      4.05,
+      3.55,
+      4.95
+     ],
+     "top_z": 0.127
     },
     {
      "t": "cabinet",
@@ -1264,83 +1294,78 @@
     {
      "t": "table",
      "rect": [
-      4.2,
-      9.95,
-      5.1,
-      11.85
+      4.25,
+      9.3,
+      5.25,
+      11.7
      ],
-     "label": "dining 6"
-    },
-    {
-     "t": "counter",
-     "rect": [
-      9.17,
-      10.75,
-      9.77,
-      12.966
-     ]
-    },
-    {
-     "t": "counter",
-     "rect": [
-      7.66,
-      12.366,
-      9.17,
-      12.966
-     ]
+     "label": "dining 8 (1.0 x 2.4; extends to 3.0 m for 10)"
     },
     {
      "t": "tall",
      "rect": [
-      9.17,
-      10.05,
-      9.77,
-      10.72
+      7.68,
+      10.02,
+      8.26,
+      10.75
      ],
      "label": "fridge"
     },
     {
-     "t": "hob",
+     "t": "tall",
      "rect": [
-      8.9,
-      12.4,
-      9.7,
-      12.94
+      7.68,
+      10.75,
+      8.26,
+      11.35
      ],
-     "face": "+y"
+     "label": "pantry"
     },
     {
-     "t": "sink",
-     "at": [
-      8.05,
-      12.67
+     "t": "counter",
+     "rect": [
+      7.68,
+      11.35,
+      8.26,
+      11.93
      ]
     },
     {
      "t": "counter",
      "rect": [
-      5.94,
+      9.17,
+      10.95,
+      9.75,
+      12.366
+     ]
+    },
+    {
+     "t": "counter",
+     "rect": [
+      8.26,
       12.366,
-      7.66,
-      12.966
+      9.75,
+      12.946
      ]
     },
     {
      "t": "sink",
      "at": [
-      6.6,
-      12.67
-     ]
+      8.45,
+      12.7
+     ],
+     "face": "+y"
     },
     {
-     "t": "tall",
+     "t": "hob",
      "rect": [
-      9.17,
-      8.67,
-      9.75,
-      9.95
+      8.92,
+      12.4,
+      9.72,
+      12.94
      ],
-     "label": "pantry"
+     "face": "+y",
+     "label": "hob, ducted hood to +x"
     },
     {
      "t": "cabinet",
@@ -1348,19 +1373,21 @@
       6.64,
       5.15,
       7.61,
-      6.9
+      6.85
      ],
-     "label": "low store"
+     "label": "low store",
+     "h": 0.9
     },
     {
      "t": "tall",
      "rect": [
       6.64,
-      6.9,
+      6.85,
       7.61,
       8.3
      ],
-     "label": "shelving"
+     "label": "shelving",
+     "h": 1.8
     },
     {
      "t": "planter",
@@ -1368,17 +1395,17 @@
       9.4,
       5.15,
       9.75,
-      8.42
+      7.5
      ],
      "label": "green wall"
     },
     {
      "t": "bed",
      "rect": [
-      7.75,
-      2.4,
+      7.82,
+      2.05,
       9.75,
-      4.2
+      3.85
      ],
      "head": "+x"
     },
@@ -1388,32 +1415,48 @@
       6.95,
       1.4,
       7.55,
-      3.4
+      2.25
+     ]
+    },
+    {
+     "t": "wardrobe",
+     "rect": [
+      6.95,
+      3.25,
+      7.55,
+      3.9
      ]
     },
     {
      "t": "wc",
-     "at": [
-      5.3,
-      3.75
+     "rect": [
+      6.12,
+      1.7,
+      6.77,
+      2.08
      ],
-     "face": "+x"
-    },
-    {
-     "t": "sink",
-     "at": [
-      5.25,
-      2.8
-     ]
+     "face": "-x"
     },
     {
      "t": "shower",
      "rect": [
-      5.75,
-      1.4,
-      6.74,
-      2.45
-     ]
+      4.99,
+      1.37,
+      5.9,
+      2.3
+     ],
+     "label": "level shower, fold-down seat"
+    },
+    {
+     "t": "sink",
+     "rect": [
+      4.99,
+      3.55,
+      5.44,
+      4.05
+     ],
+     "face": "+x",
+     "label": "wall-hung, knee space, under G-W04"
     }
    ]
   },
@@ -2117,15 +2160,15 @@
      10.02
     ],
     [
-     4.34,
+     3.88,
      10.85,
      5.78,
      11.0
     ],
     [
-     4.36,
+     3.9,
      10.83,
-     4.46,
+     4.0,
      13.373
     ],
     [
@@ -2260,7 +2303,8 @@
      "head": 2.44,
      "exterior": true,
      "width_m": 1.2304,
-     "near": "Bedroom-02 / Walk In Closet"
+     "near": "Bedroom-02 / Walk In Closet",
+     "restrictor": true
     },
     {
      "id": "F-W08",
@@ -2276,7 +2320,8 @@
      "head": 2.44,
      "exterior": true,
      "width_m": 0.9308,
-     "near": "Toilet / Walk In Closet"
+     "near": "Toilet / Walk In Closet",
+     "restrictor": true
     },
     {
      "id": "F-W10",
@@ -2337,7 +2382,7 @@
      ],
      "axis": "y",
      "sill": 0.0,
-     "head": 2.44,
+     "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
      "near": "Main bath"
@@ -2356,7 +2401,8 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Main bedroom"
+     "near": "Main bedroom",
+     "opens_into": "Main bedroom"
     },
     {
      "id": "F-D3",
@@ -2369,7 +2415,7 @@
      ],
      "axis": "x",
      "sill": 0.0,
-     "head": 2.44,
+     "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
      "near": "Dressing"
@@ -2388,43 +2434,46 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Bedroom 3"
+     "near": "Bedroom 3",
+     "opens_into": "Bedroom 3"
     },
     {
      "id": "F-D5",
      "kind": "door",
      "rect": [
-      4.6,
+      4.75,
       10.85,
-      5.5,
+      5.65,
       11.0
+     ],
+     "axis": "x",
+     "sill": 0.0,
+     "head": 2.1,
+     "exterior": false,
+     "width_m": 0.9,
+     "near": "Bath 3 (opens outward)",
+     "opens_into": "Bedroom 3"
+    },
+    {
+     "id": "F-D6",
+     "kind": "door",
+     "rect": [
+      7.75,
+      9.85,
+      8.65,
+      10.0
      ],
      "axis": "x",
      "sill": 0.0,
      "head": 2.44,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Bath 3"
-    },
-    {
-     "id": "F-D6",
-     "kind": "door",
-     "rect": [
-      8.72,
-      8.8,
-      8.87,
-      9.7
-     ],
-     "axis": "y",
-     "sill": 0.0,
-     "head": 2.44,
-     "exterior": false,
-     "width_m": 0.9,
-     "near": "Study"
+     "near": "Study",
+     "opens_into": "Study"
     },
     {
      "id": "F-L1",
-     "kind": "door",
+     "kind": "lift_door",
      "rect": [
       6.26,
       9.85,
@@ -2452,7 +2501,9 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 0.75,
-     "near": "study: borrowed light from the slot"
+     "near": "study: borrowed light from the slot (fixed glazing)",
+     "operable": false,
+     "guard_h": 1.0
     },
     {
      "id": "F-I2",
@@ -2486,6 +2537,24 @@
      "width_m": 1.2,
      "near": "Main bedroom: high +x window for cross-ventilation; deep reveal or louvre against SSW sun",
      "new_v5": true
+    },
+    {
+     "id": "F-V1",
+     "kind": "louvre",
+     "rect": [
+      2.6,
+      4.4,
+      3.6,
+      4.7
+     ],
+     "axis": "z",
+     "sill": 2.6,
+     "head": 2.89,
+     "exterior": false,
+     "width_m": 1.0,
+     "area_m2": 0.3,
+     "in_ceiling": true,
+     "near": "Main bath: 0.3 x 1.0 m ceiling ventilator into the vent shaft (design.vent_shafts), NBC 12.4.3"
     }
    ],
    "rooms": [
@@ -2652,11 +2721,11 @@
       [
        1.069,
        9.0,
-       4.36,
+       3.9,
        12.966
       ],
       [
-       4.36,
+       3.9,
        9.0,
        5.61,
        10.85
@@ -2664,7 +2733,7 @@
       [
        1.802,
        12.966,
-       4.36,
+       3.9,
        13.353
       ]
      ]
@@ -2678,13 +2747,13 @@
      "use": "bath",
      "rects": [
       [
-       4.46,
+       4.0,
        11.0,
        5.76,
        12.966
       ],
       [
-       4.46,
+       4.0,
        12.966,
        5.714,
        13.353
@@ -2744,12 +2813,13 @@
     {
      "t": "bed",
      "rect": [
-      7.25,
+      7.3,
       2.87,
-      9.05,
+      8.82,
       4.85
      ],
-     "head": "+y"
+     "head": "+y",
+     "label": "queen 1.52"
     },
     {
      "t": "wardrobe",
@@ -2772,11 +2842,12 @@
     {
      "t": "wardrobe",
      "rect": [
-      9.17,
-      5.15,
-      9.75,
-      6.62
-     ]
+      8.89,
+      6.02,
+      9.29,
+      6.64
+     ],
+     "label": "shelving 0.4 deep; the strip is a walk-in closet"
     },
     {
      "t": "shower",
@@ -2789,18 +2860,23 @@
     },
     {
      "t": "wc",
-     "at": [
-      4.5,
-      4.55
+     "rect": [
+      4.15,
+      4.21,
+      4.8,
+      4.59
      ],
      "face": "-x"
     },
     {
      "t": "sink",
-     "at": [
-      2.85,
-      3.25
+     "rect": [
+      2.6,
+      3.0,
+      3.1,
+      3.45
      ],
+     "face": "+y",
      "label": "wall-hung, knee space"
     },
     {
@@ -2873,63 +2949,71 @@
     {
      "t": "bed",
      "rect": [
-      2.45,
+      1.73,
       10.95,
-      4.25,
-      12.95
+      3.25,
+      12.93
      ],
-     "head": "+y"
+     "head": "+y",
+     "label": "queen 1.52"
     },
     {
      "t": "wardrobe",
      "rect": [
       1.12,
-      10.95,
-      1.72,
-      12.9
+      9.05,
+      3.0,
+      9.65
      ]
     },
     {
      "t": "wc",
-     "at": [
-      4.8,
-      11.45
+     "rect": [
+      4.0,
+      11.26,
+      4.65,
+      11.64
+     ],
+     "face": "+x"
+    },
+    {
+     "t": "sink",
+     "rect": [
+      4.0,
+      11.85,
+      4.45,
+      12.35
      ],
      "face": "+x"
     },
     {
      "t": "shower",
      "rect": [
-      5.0,
-      12.15,
-      5.82,
-      12.95
-     ]
-    },
-    {
-     "t": "sink",
-     "at": [
-      5.5,
-      11.35
-     ]
+      4.0,
+      12.45,
+      5.7,
+      13.34
+     ],
+     "label": "level shower in the bay (frosted F-W05)"
     },
     {
      "t": "desk",
      "rect": [
-      9.17,
-      8.7,
+      8.9,
+      8.65,
       9.75,
-      9.9
+      9.2
      ],
-     "face": "+x"
+     "face": "-y",
+     "label": "desk across the strip, facing the slot"
     },
     {
      "t": "cabinet",
      "rect": [
       7.7,
-      10.03,
-      8.84,
-      10.48
+      12.5,
+      8.8,
+      12.94
      ],
      "label": "books"
     },
@@ -3344,15 +3428,15 @@
      10.87
     ],
     [
-     4.34,
+     3.88,
      10.85,
      5.78,
      11.0
     ],
     [
-     4.36,
+     3.9,
      10.83,
-     4.46,
+     4.0,
      13.375
     ],
     [
@@ -3455,7 +3539,10 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 1.6797,
-     "near": "Passageway / Indoor Party Area /Lounge"
+     "near": "Passageway / Indoor Party Area /Lounge",
+     "operable": false,
+     "guard_h": 1.0,
+     "note": "faces the stair opening: fixed (non-opening) laminated glass, rated as the 1.0 m guard"
     },
     {
      "id": "S-W04",
@@ -3471,7 +3558,8 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 0.9309,
-     "near": "Study /Home Office / Toilet"
+     "near": "Study /Home Office / Toilet",
+     "restrictor": true
     },
     {
      "id": "S-W05",
@@ -3503,7 +3591,8 @@
      "head": 2.44,
      "exterior": true,
      "width_m": 7.059,
-     "near": "sliding glass over 150 mm sill"
+     "near": "sliding glass over 150 mm sill",
+     "guard_h": 1.0
     },
     {
      "id": "S-W06",
@@ -3532,10 +3621,11 @@
      ],
      "axis": "x",
      "sill": 0.0,
-     "head": 2.44,
+     "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Bath 4 vestibule"
+     "near": "Bath 4 vestibule",
+     "opens_into": "Bath 4 vestibule"
     },
     {
      "id": "S-D5",
@@ -3548,26 +3638,28 @@
      ],
      "axis": "y",
      "sill": 0.0,
-     "head": 2.44,
+     "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Bedroom 4"
+     "near": "Bedroom 4",
+     "opens_into": "Bedroom 4"
     },
     {
      "id": "S-D2",
      "kind": "door",
      "rect": [
-      4.6,
+      4.75,
       10.85,
-      5.5,
+      5.65,
       11.0
      ],
      "axis": "x",
      "sill": 0.0,
-     "head": 2.44,
+     "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Bath 4"
+     "near": "Bath 4 (opens outward)",
+     "opens_into": "Bath 4 vestibule"
     },
     {
      "id": "S-D3",
@@ -3583,11 +3675,12 @@
      "head": 2.44,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Laundry, bar pantry and store"
+     "near": "Laundry, bar pantry and store",
+     "opens_into": "Laundry, bar pantry and store"
     },
     {
      "id": "S-L1",
-     "kind": "door",
+     "kind": "lift_door",
      "rect": [
       6.26,
       9.85,
@@ -3600,6 +3693,23 @@
      "exterior": false,
      "width_m": 0.9,
      "near": "Lift"
+    },
+    {
+     "id": "S-W07",
+     "kind": "window",
+     "rect": [
+      1.069,
+      7.2,
+      1.65,
+      7.35
+     ],
+     "axis": "x",
+     "sill": 0.9,
+     "head": 2.44,
+     "exterior": true,
+     "width_m": 0.581,
+     "near": "the -y leg of the S-W06 corner window (PDF p.3 shows an L); closes the as-drawn gap",
+     "new_v5": true
     }
    ],
    "rooms": [
@@ -3685,12 +3795,18 @@
        1.069,
        9.0,
        4.36,
+       10.85
+      ],
+      [
+       1.069,
+       10.85,
+       3.9,
        12.967
       ],
       [
        1.802,
        12.967,
-       4.36,
+       3.9,
        13.355
       ]
      ]
@@ -3720,13 +3836,13 @@
      "use": "bath",
      "rects": [
       [
-       4.46,
+       4.0,
        11.0,
        5.76,
        12.967
       ],
       [
-       4.46,
+       4.0,
        12.967,
        5.713,
        13.355
@@ -3822,45 +3938,62 @@
     {
      "t": "bed",
      "rect": [
-      2.45,
+      1.73,
       10.95,
-      4.25,
-      12.95
+      3.25,
+      12.93
      ],
-     "head": "+y"
+     "head": "+y",
+     "label": "queen 1.52"
     },
     {
      "t": "wardrobe",
      "rect": [
       1.12,
-      10.95,
-      1.72,
-      12.9
+      9.05,
+      3.0,
+      9.65
      ]
     },
     {
      "t": "wc",
-     "at": [
-      4.8,
-      11.45
+     "rect": [
+      4.0,
+      11.26,
+      4.65,
+      11.64
+     ],
+     "face": "+x"
+    },
+    {
+     "t": "sink",
+     "rect": [
+      4.0,
+      11.85,
+      4.45,
+      12.35
      ],
      "face": "+x"
     },
     {
      "t": "shower",
      "rect": [
-      5.0,
-      12.15,
-      5.82,
-      12.95
-     ]
+      4.0,
+      12.45,
+      5.7,
+      13.34
+     ],
+     "label": "level shower in the bay (frosted S-W02)"
     },
     {
-     "t": "sink",
-     "at": [
-      5.5,
-      11.35
-     ]
+     "t": "planter",
+     "rect": [
+      2.45,
+      4.25,
+      3.75,
+      4.75
+     ],
+     "label": "terrace planter round the main-bath vent cowl (top 0.9 m)"
     },
     {
      "t": "counter",
@@ -4320,6 +4453,7 @@
    ],
    "tread_thickness": 0.18,
    "rail_height": 0.9,
+   "guard_height": 1.0,
    "turn": "clockwise ascent: up the +x lane towards the street, half-landing, back up the -x lane"
   },
   {
@@ -4740,6 +4874,7 @@
    ],
    "tread_thickness": 0.18,
    "rail_height": 0.9,
+   "guard_height": 1.0,
    "turn": "clockwise ascent: up the +x lane towards the street, half-landing, back up the -x lane"
   }
  ],
@@ -5108,7 +5243,8 @@
    "first"
   ],
   "tread_thickness": 0.18,
-  "rail_height": 0.9
+  "rail_height": 0.9,
+  "guard_height": 1.0
  },
  "lift": {
   "shaft": [
@@ -5216,8 +5352,10 @@
     ],
     "level": "roof",
     "glazing": "vertical glazing on the faces towards true N and NE (the -x side); insulated opaque top; opening vents for stack ventilation",
-    "upstand_max": 0.6,
-    "curb": 0.3
+    "upstand_max": 0.85,
+    "curb": 0.3,
+    "glazing_h": 0.55,
+    "note": "Top under the 0.9 m parapet line. Modest daylight: it lights the S and F levels round the well; the ground-floor hall, 9 m below, gets little. Its main job is stack ventilation."
    }
   ],
   "roof_services": [
@@ -5254,29 +5392,29 @@
      6.77,
      3.3
     ],
-    "z": 2.1
+    "z": 2.2
    },
    {
     "level": "ground",
     "over": "Guest anteroom",
     "rect": [
-     4.97,
+     5.72,
      3.45,
      6.77,
      4.951
     ],
-    "z": 2.1
+    "z": 2.2
    },
    {
     "level": "first",
-    "over": "Main bath",
+    "over": "Main bath (clear of the vent shaft)",
     "rect": [
-     2.5,
+     3.65,
      3.0,
      4.8,
      4.87
     ],
-    "z": 2.1
+    "z": 2.2
    },
    {
     "level": "first",
@@ -5287,29 +5425,29 @@
      9.77,
      6.665
     ],
-    "z": 2.1
+    "z": 2.2
    },
    {
     "level": "first",
     "over": "Bath 3",
     "rect": [
-     4.46,
+     4.0,
      11.0,
      5.76,
-     12.966
+     12.45
     ],
-    "z": 2.1
+    "z": 2.2
    },
    {
     "level": "second",
     "over": "Bath 4",
     "rect": [
-     4.46,
+     4.0,
      11.0,
      5.76,
-     12.967
+     12.45
     ],
-    "z": 2.1
+    "z": 2.2
    },
    {
     "level": "second",
@@ -5320,7 +5458,126 @@
      5.61,
      10.85
     ],
-    "z": 2.1
+    "z": 2.2
+   }
+  ],
+  "vent_shafts": [
+   {
+    "name": "Main bath light-and-vent shaft",
+    "rect": [
+     2.6,
+     4.4,
+     3.6,
+     4.7
+    ],
+    "levels": [
+     "first",
+     "second"
+    ],
+    "open_to_sky": true,
+    "serves": "Main bath",
+    "opening": "F-V1",
+    "area_m2": 0.3,
+    "min_side": 0.3,
+    "outlet": "louvred cowl with a solid rain cap in the S terrace planter, top 0.9 m, below the 1.05 m parapet: not visible from the street; also brings some daylight onto the shower"
+   }
+  ],
+  "service_steps": {
+   "serves": "G-D8",
+   "steps": [
+    {
+     "rect": [
+      3.85,
+      4.05,
+      4.75,
+      4.95
+     ],
+     "top_z": 0.38,
+     "label": "landing, 0.9 x 0.9 m, at floor level"
+    },
+    {
+     "rect": [
+      3.55,
+      4.05,
+      3.85,
+      4.95
+     ],
+     "top_z": 0.253
+    },
+    {
+     "rect": [
+      3.25,
+      4.05,
+      3.55,
+      4.95
+     ],
+     "top_z": 0.127
+    }
+   ],
+   "note": "Ground floor is 0.38 m above the porch: 3 risers of 127 mm (as the main entry steps) down along -x. Parking bay 2 shortens from 4.94 m to 4.0 m (a compact car)."
+  },
+  "stair_gates": [
+   {
+    "level": "first",
+    "rect": [
+     6.62,
+     8.34,
+     7.63,
+     8.38
+    ],
+    "note": "self-closing 1.0 m gate at the head of the descending flight, facing the lift door"
+   },
+   {
+    "level": "second",
+    "rect": [
+     6.62,
+     8.34,
+     7.63,
+     8.38
+    ],
+    "note": "self-closing 1.0 m gate at the head of the descending flight, facing the lift door"
+   }
+  ],
+  "roof_access": [
+   {
+    "level": "second",
+    "rect": [
+     9.32,
+     9.95,
+     9.77,
+     10.35
+    ],
+    "label": "steel cat ladder from the S passage to the roof (tank, solar heater, lantern); retractable handhold post, nothing fixed above the parapet"
+   }
+  ],
+  "door_leaves": {
+   "F-G01": [
+    6.47,
+    2.1,
+    7.25,
+    2.249
+   ],
+   "S-G02": [
+    4.97,
+    4.782,
+    6.05,
+    4.966
+   ]
+  },
+  "guards": [
+   {
+    "what": "stair balustrades on every landing and the well",
+    "height": 1.0
+   },
+   {
+    "what": "S-G01 (onto the stair opening)",
+    "height": 1.0,
+    "note": "fixed, non-opening toughened laminated glass, rated as the guard"
+   },
+   {
+    "what": "S-G02 panels in front of the F-S half-landing void",
+    "height": 1.0,
+    "note": "made fixed (non-opening) laminated glass with a 1.0 m rail on the mullions; facade unchanged"
    }
   ],
   "walk_on_glass": [
@@ -5338,8 +5595,11 @@
   "notes": [
    "Couple's day on the first floor: Park Lounge on the glazed park corner, main suite (bed in the SW, bedroom widened into the 3.5 m deep fin zone), study, tea pantry; the lift joins it to the ground-floor kitchen, living and pooja.",
    "v5 (owner-approved facade freedoms): porch service door G-D8 into the hall; kitchen +x window G-W08; scullery +y window G-W09; main bedroom +x window F-W11. The -y and -x facades are unchanged.",
-   "Ground-floor fallback: the guest bedroom, anteroom and kerb-free dual-use bath become the couple's suite if they can no longer use the lift.",
-   "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: sunk, tanked slab with an accessible soffit trap."
+   "Ground-floor fallback: the guest bedroom and its accessible bath (WC with 0.9 m side transfer, level shower, direct door G-D9) become the couple's suite if they can no longer use the lift.",
+   "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: 120 mm depressed, tanked slab with an accessible soffit trap; the living ceiling drops locally to 2.77 m. The S laundry sits over the F study: washer on a drip tray, tanked floor with a floor trap.",
+   "Main bath over the car porch: 120 mm downstand panel in the porch ceiling; soil stack in a cased duct on the porch face of the hall wall at about (2.6, 4.9), between the parking bays.",
+   "Main bedroom under the S terrace: acoustic terrace build-up (resilient layer under screed and tiles); parties are rare (owner).",
+   "Kitchen: closable wet kitchen (no open kitchen: its open side would be the stair and light-well, which would carry cooking smoke through the house)."
   ]
  }
 }

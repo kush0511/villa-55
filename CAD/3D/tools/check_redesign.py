@@ -26,16 +26,29 @@ Checks (FAIL = must fix, WARN = flag in the report, INFO = evidence):
   3. Bedrooms: at least 4 qualifying bedrooms (enclosed, door, window to outside >= 1/10 floor area,
      >= 9.5 m2, clear width >= 2.4 m, not reached only through another bedroom).
   4. Stair(s): every floor linked; riser <= 0.19 (WARN > 0.165 for elderly residents), tread >= 0.25,
-     2R+T 0.55-0.70, <= 15 risers per flight, clear width >= 1.0 m, no winders (elderly), headroom
-     >= 2.2 m over every step, clear floor at the foot and the head, treads clear of walls.
+     2R+T 0.55-0.70, <= 12 risers per flight, landings >= flight width (FAIL) and >= 1.2 m (WARN: Annex B is
+     accessibility, which 13.1.2 does not apply to private residences), clear width >= 1.0 m, no winders
+     (elderly), headroom >= 2.2 m over every step, clear floor at the foot and the head, treads clear of walls.
   5. Lift: one shaft lining up on every floor (+-3 cm), clear shaft and car sizes for a wheelchair
      (car >= 1.10 x 1.40 m), a door >= 0.90 m on every floor opening onto circulation with a 1.5 m turning
      square in front, overhead noted.
   6. Wet areas: WC on G and F (S optional, owner update), bath beside each bedroom, no wet room over a kitchen or pooja (FAIL)
-     or over a bedroom/living/dining (WARN), stacking ratio, ventilation (window or exhaust), kitchen
-     window.
+     or over a bedroom/living/dining (WARN), stacking ratio, every bath/WC with a wall open to external
+     air (NBC 12.4.3(a), FAIL) or a ventilator >= 0.3 m2 (side >= 0.3 m, 12.4.3(f)) onto a declared
+     design.vent_shafts shaft open to the sky (PASS if the shaft meets the 8.2.5(b) table, 1.2 m2 / 0.9 m up
+     to 10 m; WARN for a one-slab ceiling duct straight to an open terrace), kitchen window.
   7. Ageing in place and daylight: door widths on the couple's route (>= 0.90 m), daylight (window or
      skylight) in every habitable room, window-to-floor ratios.
+  9. Clearances: furniture and fixtures clear of walls, stairs, voids and the lift shaft; a clear
+     0.75 m approach on both sides of every door and walk-through opening, free of furniture and walls
+     (a 0.9 m clear stretch for wide openings); hinged doors need a clear leaf-swing square on one side;
+     a new exterior door above the outside ground needs steps or a ramp drawn outside it (furniture "steps"
+     or design.service_steps); a door's "opens_into" side must take a w x w leaf square; design.door_leaves
+     limits a glazed screen's door to its leaf; under-stair furniture must sit below the soffit; glass with a
+     low sill in front of a stair opening or void must be fixed and rated as a 1.0 m guard (or have its leaf
+     away from it), and opening windows over a drop need a restrictor (WARN); a gate at the head of every
+     upper descending flight; WC centreline >= 0.40 m from a side wall and >= 0.60 m clear in front (WARN);
+     kitchen to dining by an open boundary or <= 2 doors, and the hob-to-dining-table walk (0.4 m body width).
   8. Evidence for the scores: which room each facade opening serves, areas, circulation share, Vastu
      zone (house grid, door side = N) and true bearing of every room.
 
@@ -46,7 +59,9 @@ Norms used (the numbers live in NORMS below so they can be checked and changed):
   floor area. The BBMP Building Bye-laws 2003 set comparable residential minimums. These values are
   quoted from the codes as commonly applied; verify the clause text before relying on them for approval.
   NBC 2016 Part 4 (residential stairs): clear width >= 1.0 m, riser <= 190 mm, tread >= 250 mm,
-  <= 15 risers per flight, headroom >= 2.2 m. NBC 2016 Annex B / Harmonised Guidelines 2021: lift car
+  NBC 2016 Pt 3 12.18.1: <= 12 risers per flight; Annex B-6.3.1(e): landings >= 1.2 m in a one/two-family
+  dwelling (advisory, see 13.1.2); 12.4.3(a)/(f) and 8.2.5(b): bath/WC ventilation; 12.11: guards and
+  parapets 1.0-1.2 m; headroom >= 2.2 m. NBC 2016 Annex B / Harmonised Guidelines 2021: lift car
   >= 1.10 x 1.40 m, door >= 0.90 m. Standard library only.
 """
 import argparse
@@ -76,7 +91,7 @@ NORMS = {
     "wc": (1.1, 0.9),
     "window_ratio": 0.10,              # openings >= 1/10 floor area
     "stair_width": 1.0, "riser_max": 0.19, "riser_elderly": 0.165, "tread_min": 0.25,
-    "two_r_t": (0.55, 0.70), "risers_per_flight": 15, "headroom": 2.2,
+    "two_r_t": (0.55, 0.70), "risers_per_flight": 12, "landing_min": 1.2, "headroom": 2.2,
     "lift_car": (1.10, 1.40), "lift_door": 0.90, "lift_running_clearance": (0.30, 0.30),
     "route_door": 0.90,                # clear opening on the couple's route (main door, suite, bath, lift)
     "door_min": 0.75,
@@ -252,7 +267,8 @@ class Level:
             fill_rect(self.wall, w)
         self.barrier = bytearray(self.wall)
         for o in self.d["openings"]:
-            fill_rect(self.barrier, o["rect"])
+            if not (o.get("in_ceiling") or o.get("axis") == "z"):     # ceiling louvres are not plan barriers
+                fill_rect(self.barrier, o["rect"])
         # close hairline gaps (< 1 cell, e.g. a wall ending at 9.770 against one starting at 9.771)
         self.wall = close1(self.wall)
         self.barrier = close1(self.barrier)
@@ -467,6 +483,7 @@ class Analysis:
                     by_lab.setdefault(r["label"], []).append(idx)
             sub = array("h", [-1]) * (W * H)
             cnt = [0] * len(self.rooms[k])
+            net = [0] * len(self.rooms[k])
             for kk in range(W * H):
                 l = lab[kk]
                 idxs = by_lab.get(l)
@@ -482,9 +499,12 @@ class Analysis:
                         best = min(idxs, key=lambda q: (self.rooms[k][q]["at"][0] - x) ** 2 + (self.rooms[k][q]["at"][1] - y) ** 2)
                 sub[kk] = best
                 cnt[best] += 1        # gross: holes included, to compare with declared rects
+                if not L.hole[kk]:
+                    net[best] += 1    # net: floor you can stand on (no light-well, slot or stair opening)
             L.sub = sub
             for idx, r in enumerate(self.rooms[k]):
                 r["sub_area"] = cnt[idx] * CELL
+                r["net_area"] = net[idx] * CELL
             # openings -> regions
             ops = []
             for o in L.d["openings"]:
@@ -715,8 +735,10 @@ def check_rooms(rep, D):
                 rep.add(S, "INFO", f"{k}: {names} ({t}): {s['area']:.2f} m2, largest clear rectangle {min(w, d):.2f} x {max(w, d):.2f} m",
                         level=k, room=names, area=round(s["area"], 2))
             if len(s["names"]) > 1:
-                parts = [f"{r['name']} ~{r['sub_area']:.1f}" for r in D.rooms[k] if r["label"] == l]
-                rep.add(S, "INFO", f"{k}: open-plan split by declared rects, else nearest label point (m2): " + ", ".join(parts))
+                parts = [f"{r['name']} ~{r['net_area']:.1f}" + (f" (gross {r['sub_area']:.1f})" if r["sub_area"] - r["net_area"] > 0.05 else "")
+                         for r in D.rooms[k] if r["label"] == l]
+                rep.add(S, "INFO", f"{k}: open-plan split by declared rects, else nearest label point (m2 net of voids and "
+                                   f"stair openings): " + ", ".join(parts))
         for r in D.rooms[k]:
             rects = r["raw"].get("rects")
             if rects and r["label"] and r["type"] not in ("stair", "void"):
@@ -868,7 +890,7 @@ def check_stairs(rep, D):
                 goings.append((bb[2] - bb[0]) if along_x else (bb[3] - bb[1]))
                 widths.append((bb[3] - bb[1]) if along_x else (bb[2] - bb[0]))
             rep.add(S, "PASS" if len(f) + 1 <= NORMS["risers_per_flight"] else "FAIL",
-                    f"{name}: flight of {len(f) + 1} risers (max 15)")
+                    f"{name}: flight of {len(f) + 1} risers (max 12, NBC 2016 Pt 3 12.18.1.3)")
         if goings:
             g = min(goings)
             rep.add(S, "PASS" if g >= NORMS["tread_min"] - 1e-3 else "FAIL", f"{name}: tread going {g * 1000:.0f} mm (min 250)")
@@ -881,8 +903,14 @@ def check_stairs(rep, D):
         lands = [poly_bbox(p["poly"]) for p in steps if p["kind"] == "landing"]
         for bb in lands:
             dmin = min(bb[2] - bb[0], bb[3] - bb[1])
-            rep.add(S, "PASS" if dmin >= (min(widths) if widths else 1.0) - 0.02 else "WARN",
-                    f"{name}: landing {bb[2] - bb[0]:.2f} x {bb[3] - bb[1]:.2f} m (depth >= flight width)")
+            need = max(min(widths) if widths else 1.0, NORMS["landing_min"])
+            if dmin < min(widths or [1.0]) - 0.02:
+                st = "FAIL"
+            else:
+                st = "PASS" if dmin >= need - 0.02 else "WARN"
+            rep.add(S, st, f"{name}: landing {bb[2] - bb[0]:.2f} x {bb[3] - bb[1]:.2f} m (must be >= flight width; "
+                           f"NBC Annex B-6.3.1(e) asks >= 1.2 m in a one/two-family dwelling, but 13.1.2 says the accessibility "
+                           f"requirements do not apply to private residences: advisory here, with the lift as the accessible route)")
         # treads clear of walls on the lower floor
         La = D.lv[a]
         clash = 0
@@ -1079,6 +1107,21 @@ def check_wet(rep, D, beds):
                 if r["type"] == "kitchen":
                     rep.add(S, "PASS" if wins else "FAIL", f"{k}: {r['name']} " +
                             (f"has its own window ({', '.join(wins)})" if wins else "has no window of its own (as-drawn problem)"))
+                elif r["type"] in WET:
+                    inner = [o["id"] for o in r["own_openings"]
+                             if o["kind"] in ("window", "glass", "glass_door", "louvre") and not o.get("_facade")]
+                    shaft = shaft_vent(D, k, r)
+                    if wins:
+                        big = [o["id"] for o in r["own_openings"] if o["id"] in wins and opening_ok_12_4_3f(o)]
+                        rep.add(S, "PASS" if big else "WARN", f"{k}: {r['name']} has a window to external air ({', '.join(wins)})"
+                                + ("" if big else ": none is >= 0.3 m2 with sides >= 0.3 m (NBC 12.4.3(f))"))
+                    elif shaft:
+                        st, msg = shaft
+                        rep.add(S, st, f"{k}: {r['name']} ventilates to a shaft open to the sky: {msg} (NBC 12.4.3(a)/(f), 8.2.5(b))")
+                    else:
+                        tail = f" (borrowed light/air via {', '.join(inner)} does not satisfy it)" if inner else ""
+                        rep.add(S, "FAIL", f"{k}: {r['name']} has no wall open to external air and no ventilation shaft: "
+                                           f"NBC 2016 Pt 3 12.4.3(a)" + tail)
                 else:
                     inner = [o["id"] for o in r["own_openings"]
                              if o["kind"] in ("window", "glass", "glass_door", "louvre") and not o.get("_facade")]
@@ -1100,6 +1143,476 @@ def check_wet(rep, D, beds):
                 for l2, _ in g.get(l, ()):
                     types |= set(D.reg[b["level"]].get(l2, {}).get("types", []))
         rep.add(S, "PASS" if types & WET else "WARN", f"{b['level']}: {b['name']} " + ("has an en-suite bath" if types & WET else "has no en-suite bath"))
+
+
+SHAFT_MIN = (1.2, 0.9)     # NBC 2016 Pt 3 8.2.5(b) table, building height up to 10 m: shaft area m2, least side m
+#                            (12 m: 2.8/1.2, 18 m: 4.0/1.5, 24 m: 5.4/1.8, 30 m: 8.0/2.4). Roof slab here is at +9.51 m.
+
+
+def walk_dist(D, k, start, goal_rect, reach=0.45, g=0.05, body=0.20):
+    """Shortest walking distance (m) on level k from point start to within `reach` of goal_rect, on a g-metre grid.
+    Blocked: walls, window/glass openings, voids and stair holes, outside the outline, and furniture other than
+    chairs, rugs and steps. Door-type openings are passable."""
+    import heapq
+    L = D.lv[k]
+    nx, ny = int(round((ENV_X[1] - ENV_X[0]) / g)) + 1, int(round((ENV_Y[1] - ENV_Y[0]) / g)) + 1
+    blk = bytearray(nx * ny)
+    furn = [furn_rect(f) for f in L.d.get("furniture", []) if f["t"] not in ("chair", "rug", "mat", "steps", "ramp")]
+    walk_ops = [o["rect"] for o in L.d["openings"] if o["kind"] in WALK_KINDS]
+    for j in range(ny):
+        for i in range(nx):
+            x, y = ENV_X[0] + i * g, ENV_Y[0] + j * g
+            ii, jj = ci(x), cj(y)
+            if not (0 <= ii < W and 0 <= jj < H):
+                blk[j * nx + i] = 1
+                continue
+            kk = jj * W + ii
+            free = L.inside[kk] and not L.hole[kk] and not L.barrier[kk]
+            if not free and L.inside[kk] and not L.hole[kk]:
+                free = any(q[0] - 0.01 <= x <= q[2] + 0.01 and q[1] - 0.01 <= y <= q[3] + 0.01 for q in walk_ops)
+            if free and any(q[0] < x < q[2] and q[1] < y < q[3] for q in furn):
+                free = False
+            blk[j * nx + i] = 0 if free else 1
+    # keep a body's half-width (0.25 m) clear of every obstacle: gaps under 0.5 m do not count as a route
+    r = int(round(body / g))
+    if r:
+        tmp = bytearray(nx * ny)
+        for j in range(ny):
+            row = blk[j * nx:(j + 1) * nx]
+            for i in range(nx):
+                if row[i]:
+                    for a in range(max(0, i - r), min(nx, i + r + 1)):
+                        tmp[j * nx + a] = 1
+        blk2 = bytearray(nx * ny)
+        for i in range(nx):
+            for j in range(ny):
+                if tmp[j * nx + i]:
+                    for b in range(max(0, j - r), min(ny, j + r + 1)):
+                        blk2[b * nx + i] = 1
+        blk = blk2
+    gx0, gy0, gx1, gy1 = goal_rect[0] - reach, goal_rect[1] - reach, goal_rect[2] + reach, goal_rect[3] + reach
+    si, sj = int(round((start[0] - ENV_X[0]) / g)), int(round((start[1] - ENV_Y[0]) / g))
+    if not (0 <= si < nx and 0 <= sj < ny) or blk[sj * nx + si]:      # standing point inside a counter: nearest free cell
+        r = int(0.8 / g)
+        cand = [((a - si) ** 2 + (b - sj) ** 2, a, b) for a in range(si - r, si + r + 1) for b in range(sj - r, sj + r + 1)
+                if 0 <= a < nx and 0 <= b < ny and not blk[b * nx + a]]
+        if not cand:
+            return None
+        _, si, sj = min(cand)
+    dist = {(si, sj): 0.0}
+    pq = [(0.0, si, sj)]
+    steps = [(1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.4142), (1, -1, 1.4142), (-1, 1, 1.4142), (-1, -1, 1.4142)]
+    while pq:
+        dd, i, j = heapq.heappop(pq)
+        if dd > dist.get((i, j), 1e9):
+            continue
+        x, y = ENV_X[0] + i * g, ENV_Y[0] + j * g
+        if gx0 <= x <= gx1 and gy0 <= y <= gy1:
+            return dd * g
+        for di, dj, w in steps:
+            a, b = i + di, j + dj
+            if 0 <= a < nx and 0 <= b < ny and not blk[b * nx + a]:
+                if di and dj and (blk[j * nx + a] or blk[b * nx + i]):
+                    continue
+                nd = dd + w
+                if nd < dist.get((a, b), 1e9):
+                    dist[(a, b)] = nd
+                    heapq.heappush(pq, (nd, a, b))
+    return None
+
+
+ENV_X, ENV_Y = (0.9197, 9.9201), (1.1994, 13.1168)
+
+
+def opening_ok_12_4_3f(o):
+    x0, y0, x1, y1 = o["rect"]
+    w = o.get("width_m") or max(abs(x1 - x0), abs(y1 - y0))
+    h = (o.get("head") or 2.1) - (o.get("sill") or 0.0)
+    return w >= 0.3 and h >= 0.3 and w * h >= 0.3
+
+
+def shaft_vent(D, k, r):
+    """(status, message) if room r ventilates through a declared design.vent_shafts entry.
+    A shaft either rises from the room's own ceiling ("serves": room name, or its rect lies over the room) or is reached
+    through a wall ventilator (window/louvre touching the shaft rect). Ventilator: >= 0.3 m2, side >= 0.3 m (12.4.3(f)).
+    Shaft: NBC 8.2.5(b) table asks >= 1.2 m2 and least side >= 0.9 m (building up to 10 m). A short ceiling duct that
+    rises one slab straight to an open terrace is not the shaft that table describes; that case is WARN, not FAIL."""
+    rects = r["raw"].get("rects") or []
+    for sh in D.house.get("design", {}).get("vent_shafts", []):
+        if k not in sh.get("levels", [k]) and sh.get("serves") != r["name"]:
+            continue
+        if sh.get("open_to_sky") is False:
+            continue
+        sr = sh["rect"]
+        a = abs(sr[2] - sr[0]) * abs(sr[3] - sr[1])
+        m = min(abs(sr[2] - sr[0]), abs(sr[3] - sr[1]))
+        via, okf = None, False
+        if sh.get("serves") == r["name"] or any(inter(sr, q) > 0.5 * a for q in rects):
+            via, okf = "ceiling duct", a >= 0.3 - 1e-6 and m >= 0.3 - 1e-6
+        else:
+            for o in D.lv[k].d["openings"]:
+                if o["kind"] not in ("window", "louvre", "vent", "glass"):
+                    continue
+                orc = o["rect"]
+                grown = [orc[0] - 0.05, orc[1] - 0.05, orc[2] + 0.05, orc[3] + 0.05]
+                if inter(grown, sr) > 0 and any(inter(grown, q) > 0 for q in rects):
+                    via, okf = o.get("id"), opening_ok_12_4_3f(o)
+                    break
+        if via is None:
+            continue
+        # where does it come out? the level above must be open (outside the outline, or an outdoor room) at the rect
+        order = list(D.lv.keys())
+        top = None
+        if k in order and order.index(k) + 1 < len(order):
+            up = order[order.index(k) + 1]
+            L2 = D.lv[up]
+            cxm, cym = (sr[0] + sr[2]) / 2, (sr[1] + sr[3]) / 2
+            lab = L2.label_at(cxm, cym)
+            names = [q["name"] for q in D.rooms[up] if q["label"] == lab and lab]
+            types = [q["type"] for q in D.rooms[up] if q["label"] == lab and lab]
+            inside = 0 <= ci(cxm) < W and 0 <= cj(cym) < H and L2.inside[cj(cym) * W + ci(cxm)]
+            if inside and not any(t in ("outdoor", "void") for t in types):
+                top = f"comes up inside {', '.join(names) or 'an enclosed space'} on {up}"
+        oks = a >= SHAFT_MIN[0] - 1e-6 and m >= SHAFT_MIN[1] - 1e-6
+        short = via == "ceiling duct"
+        msg = f"{via} into {sh.get('name', 'shaft')} {a:.2f} m2, least side {m:.2f} m"
+        if top:
+            return "FAIL", msg + f"; it {top}, not open air"
+        if not okf:
+            return "FAIL", msg + "; the ventilator is under 0.3 m2 or a side is under 0.3 m (12.4.3(f))"
+        if oks:
+            return "PASS", msg
+        if short:
+            return "WARN", msg + (f"; meets the 12.4.3(f) ventilator size, but is under the 8.2.5(b) shaft table "
+                                  f"({SHAFT_MIN[0]} m2, {SHAFT_MIN[1]} m for buildings up to 10 m), which is written for shafts "
+                                  f"rising through the building. A one-slab duct straight to an open terrace is the authority's "
+                                  f"call: add a ducted extract fan as well")
+        return "FAIL", msg + f"; NBC 8.2.5(b) needs >= {SHAFT_MIN[0]} m2 with least side >= {SHAFT_MIN[1]} m (building up to 10 m)"
+    return None
+
+
+WALK_KINDS = {"door", "main_door", "sliding_door", "glass_door", "opening", "arch", "lift_door", "service_door"}
+FIXTURE_SIZE = {"wc": (0.38, 0.65), "sink": (0.50, 0.45), "machine": (0.60, 0.60)}   # width across, depth along face
+
+
+def furn_rect(f):
+    if f.get("rect"):
+        r = f["rect"]
+        return [min(r[0], r[2]), min(r[1], r[3]), max(r[0], r[2]), max(r[1], r[3])]
+    x, y = f["at"]
+    w, d = FIXTURE_SIZE.get(f["t"], (0.45, 0.45))
+    if f.get("face") in ("-x", "+x"):
+        return [x - d / 2, y - w / 2, x + d / 2, y + w / 2]
+    if f.get("face") in ("-y", "+y"):
+        return [x - w / 2, y - d / 2, x + w / 2, y + d / 2]
+    return [x - w / 2, y - d / 2, x + w / 2, y + d / 2]
+
+
+FURN_H = {"tall": 2.1, "wardrobe": 2.1, "fridge": 1.8, "cabinet": 0.9, "counter": 0.9, "desk": 0.75, "table": 0.75,
+          "bed": 0.55, "sofa": 0.85, "planter": 0.6, "machine": 0.9, "wc": 0.8, "sink": 0.9, "shower": 2.1, "hob": 0.9,
+          "pooja": 1.8}
+
+
+def furn_height(f):
+    if f.get("h"):
+        return f["h"]
+    lab = (f.get("label") or "").lower()
+    if "low" in lab:
+        return 0.9
+    return FURN_H.get(f["t"], 0.9)
+
+
+def inter(a, b):
+    x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    return (x1 - x0) * (y1 - y0) if x1 > x0 and y1 > y0 else 0.0
+
+
+def fname(f):
+    return f.get("label") or f["t"]
+
+
+def check_clearances(rep, D):
+    S = "9. Furniture and door clearances"
+    stairs = stairs_of(D.house)
+    lift_rects = {}
+    for k in LEVELS:
+        lift_rects[k] = [q for r in D.lv[k].d["rooms"] if (r.get("use") or r.get("type")) == "lift" for q in r.get("rects") or []]
+    for k in LEVELS:
+        L = D.lv[k]
+        walls = [[min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])] for w in L.d["walls"]]
+        furn = [(f, furn_rect(f)) for f in L.d.get("furniture", []) if f["t"] not in ("car",) or k == "ground"]
+        blockers = []
+        soffits = []          # (rect, soffit height above this floor) for the flight rising from this level
+        for st in stairs:
+            if st["from_levels"][0] == k:
+                rh = st.get("riser_h") or 0.16
+                for i, p in enumerate(st["steps"]):
+                    soffits.append((poly_bbox(p["poly"]), (i + 1) * rh - (st.get("tread_thickness") or 0.18)))
+            if st["from_levels"][1] == k:
+                hole = st.get("slab_hole")
+                if hole:
+                    blockers.append(("stair opening " + st["name"], poly_bbox(hole)))
+        walkon_top = set()    # voids capped with walk-on glass at this level: a floor here, not a drop
+        for v in D.house.get("voids", []):
+            if k in v.get("through_levels", []):
+                blockers.append(("void " + v.get("name", ""), v["rect"]))
+                if "walk-on" in (v.get("skylight_on") or "").lower() and v["through_levels"][-1] == k:
+                    walkon_top.add("void " + v.get("name", ""))
+        blockers += [("lift shaft", q) for q in lift_rects[k]]
+        bad = []
+        for f, fr in furn:
+            if f["t"] in ("car",):
+                continue
+            fh = furn_height(f)
+            for sr, sz in soffits:
+                if inter(fr, sr) > 0.01 and sz < fh:
+                    bad.append(f"{fname(f)} {[round(v, 2) for v in fr]} (about {fh:.1f} m high) under a stair soffit at {sz:.2f} m")
+                    break
+            a = sum(inter(fr, w) for w in walls)
+            if a > 0.01:
+                bad.append(f"{fname(f)} {[round(v, 2) for v in fr]} overlaps walls by {a:.3f} m2")
+            for nm, br in blockers:
+                b = inter(fr, br)
+                if b > 0.01 and not (f["t"] == "planter" and nm.startswith("void")):
+                    bad.append(f"{fname(f)} {[round(v, 2) for v in fr]} sits in the {nm} ({b:.2f} m2)")
+        rep.add(S, "PASS" if not bad else "FAIL",
+                f"{k}: furniture and fixtures clear of walls, stairs, voids and the lift shaft" if not bad
+                else f"{k}: furniture/fixture clashes: " + "; ".join(bad))
+        # WC: centreline >= 0.40 m from a side wall or fixture, >= 0.60 m clear in front (common practice; the
+        # NBC accessible-WC figure is 0.45-0.50 m to the side wall)
+        for f, fr in furn:
+            if f["t"] != "wc" or f.get("face") not in ("-x", "+x", "-y", "+y"):
+                continue
+            others = walls + [r2 for g, r2 in furn if g is not f and g["t"] not in ("shower", "rug", "mat")]
+            fx = f["face"][1] == "x"
+            sgn = 1 if f["face"][0] == "+" else -1
+            cxw, cyw = (fr[0] + fr[2]) / 2, (fr[1] + fr[3]) / 2
+
+            def ray(x, y, dx, dy, lim=1.2):
+                t = 0.0
+                while t < lim:
+                    t += 0.01
+                    px, py = x + dx * t, y + dy * t
+                    if any(q[0] <= px <= q[2] and q[1] <= py <= q[3] for q in others):
+                        return t
+                return lim
+            if fx:
+                side_d = min(ray(cxw, cyw, 0, 1), ray(cxw, cyw, 0, -1))
+                front = ray(fr[2] if sgn > 0 else fr[0], cyw, sgn, 0)
+            else:
+                side_d = min(ray(cxw, cyw, 1, 0), ray(cxw, cyw, -1, 0))
+                front = ray(cxw, fr[3] if sgn > 0 else fr[1], 0, sgn)
+            room_n = next((q["name"] for q in D.rooms[k] if q["label"] and q["label"] == L.label_at(cxw, cyw)), "?")
+            ok = side_d >= 0.40 - 0.005 and front >= 0.60 - 0.005
+            rep.add(S, "PASS" if ok else "WARN",
+                    f"{k}: {room_n} WC centreline {side_d:.2f} m from the nearest side wall or fixture (>= 0.40), "
+                    f"{front:.2f} m clear in front (>= 0.60)")
+        # doors
+        for o in L.d["openings"]:
+            x0, y0, x1, y1 = o["rect"]
+            leaf = D.house.get("design", {}).get("door_leaves", {}).get(o.get("id"))
+            if o.get("in_ceiling") or o.get("axis") == "z":
+                continue
+            walk = o["kind"] in WALK_KINDS or bool(leaf)
+            # glass low enough to fall through, beside a stair opening or void: fixed and rated as a 1.0 m guard?
+            if o["kind"] in ("glass", "glass_door", "sliding_door", "window") and (o.get("sill") or 0) < 1.0:
+                ax_ = (o.get("axis") == "x") if o.get("axis") in ("x", "y") else (x1 - x0) >= (y1 - y0)
+                fronts = ([[x0 + 0.05, y0 - 0.6, x1 - 0.05, y0], [x0 + 0.05, y1, x1 - 0.05, y1 + 0.6]] if ax_
+                          else [[x0 - 0.6, y0 + 0.05, x0, y1 - 0.05], [x1, y0 + 0.05, x1 + 0.6, y1 - 0.05]])
+                near = [nm for nm, br in blockers if (nm.startswith("stair opening") or nm.startswith("void"))
+                        and nm not in walkon_top and any(inter(z_, br) > 0.05 for z_ in fronts)]
+                if near:
+                    gh = (o.get("guard_h") or 0) >= 1.0 - 1e-6
+                    lf = D.house.get("design", {}).get("door_leaves", {}).get(o.get("id"))
+                    leaf_clear = bool(lf) and not any(inter([min(lf[0], lf[2]) - 0.3, min(lf[1], lf[3]) - 0.3,
+                                                             max(lf[0], lf[2]) + 0.3, max(lf[1], lf[3]) + 0.3], br) > 0.01
+                                                       for nm, br in blockers if nm == near[0])
+                    sill = o.get("sill") or 0
+                    if o.get("operable") is False and gh:
+                        st, why = "PASS", "fixed, rated as a 1.0 m guard"
+                    elif leaf_clear and gh:
+                        st, why = "PASS", "the opening leaf is away from it and the fixed part is rated as a 1.0 m guard"
+                    elif o["kind"] == "window" and sill >= 0.85 and o.get("restrictor"):
+                        st, why = "PASS", "opening window over a drop with a restrictor (opening limited to 100 mm)"
+                    elif o["kind"] == "window" and sill >= 0.85:
+                        st, why = "WARN", "an opening window over a drop: fit a restrictor, or a rail to 1.0 m"
+                    else:
+                        st, why = "FAIL", ("glass you can walk into beside a drop: make the part beside it fixed "
+                                           "(operable: false, or a door_leaves leaf away from it) and rated as a 1.0 m guard")
+                    rep.add(S, st, f"{k}: {o.get('id')} ({o['kind']}, sill {sill:.2f} m) beside the {near[0]}: {why} "
+                                   f"(guards >= 1.0 m by analogy with NBC 2016 Pt 3 12.11)")
+                    if o["kind"] == "glass" and o.get("operable") is False:
+                        continue
+            if o["kind"] == "glass" and o.get("operable") is False and not leaf:
+                continue
+            if o["kind"] == "glass" and (o.get("sill") or 0) <= 0.2:
+                mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+                ax = (o.get("axis") == "x") if o.get("axis") in ("x", "y") else (x1 - x0) >= (y1 - y0)
+                pts = [(mx, y0 - 0.4), (mx, y1 + 0.4)] if ax else [(x0 - 0.4, my), (x1 + 0.4, my)]
+                # a full-height glass panel is a door only if it opens onto a walkable outdoor room
+                names = set()
+                for q in pts:
+                    lab = L.label_at(*q)
+                    names |= {r["name"].lower() for r in D.rooms[k] if r["label"] == lab and lab}
+                walk = any(w in n for n in names for w in ("balcony", "terrace", "passage", "deck", "outdoor", "porch"))
+            if not walk:
+                continue
+            if leaf:                      # only the opening leaf of a mostly fixed glazed screen is a door
+                x0, y0, x1, y1 = min(leaf[0], leaf[2]), min(leaf[1], leaf[3]), max(leaf[0], leaf[2]), max(leaf[1], leaf[3])
+            along_x = (o.get("axis") == "x") if o.get("axis") in ("x", "y") else (x1 - x0) >= (y1 - y0)
+            wdt = (x1 - x0) if along_x else (y1 - y0)
+            dep = 0.75
+            e = 0.03
+            need = min(wdt - 2 * e, 0.84)
+            best = None
+            pos = 0.0
+            step = 0.05
+            while True:
+                s0 = (x0 if along_x else y0) + e + pos
+                s1 = s0 + need
+                if s1 > (x1 if along_x else y1) - e + 1e-9:
+                    break
+                if along_x:
+                    zones = {"-y": [s0, y0 - dep, s1, y0 - 0.02], "+y": [s0, y1 + 0.02, s1, y1 + dep]}
+                else:
+                    zones = {"-x": [x0 - dep, s0, x0 - 0.02, s1], "+x": [x1 + 0.02, s0, x1 + dep, s1]}
+                hits = []
+                for sd, z in zones.items():
+                    for f, fr in furn:
+                        if f["t"] in ("steps", "ramp", "platform_lift", "rug", "mat"):
+                            continue          # the approach itself, or loose floor cover
+                        a = inter(z, fr)
+                        if a > 0.02:
+                            hits.append(f"{sd}: {fname(f)} {a:.2f} m2")
+                    for wv in walls:
+                        a = inter(z, wv)
+                        if a > 0.01:
+                            hits.append(f"{sd}: wall {[round(v, 2) for v in wv]}")
+                    for nm, br in blockers:
+                        if nm.startswith("stair") and inter(z, br) > 0.02:
+                            hits.append(f"{sd}: {nm} step")
+                if best is None or len(hits) < len(best):
+                    best = hits
+                if not hits:
+                    break
+                pos += step
+            if best is None:
+                continue
+            nm = f"{k}: {o.get('id')} {o['kind']} {wdt:.2f} m"
+            if best:
+                # a door that only gives maintenance access into a light slot / court / void is WARN, not FAIL
+                into = (o.get("opens_into") or o.get("near") or "").lower()
+                maint = any(w in into for w in ("slot", "lightwell", "light well", "court", "shaft"))
+                rep.add(S, "WARN" if maint else "FAIL",
+                        f"{nm}: no clear 0.75 m approach on both sides: " + "; ".join(sorted(set(best)))
+                        + (" (maintenance access into a light slot)" if maint else ""))
+            # hinged leaf: a clear w x w square on the side it opens into ("opens_into": room name), else on either side
+            if o["kind"] in ("door", "main_door", "service_door"):
+                into = o.get("opens_into")
+                sides = (("-y", y0 - wdt, y0 - 0.02), ("+y", y1 + 0.02, y1 + wdt)) if along_x \
+                    else (("-x", x0 - wdt, x0 - 0.02), ("+x", x1 + 0.02, x1 + wdt))
+                res = {}
+                for sd in sides:
+                    z = [x0 + e, sd[1], x1 - e, sd[2]] if along_x else [sd[1], y0 + e, sd[2], y1 - e]
+                    hit = [fname(f) for f, fr in furn if inter(z, fr) > 0.02] + \
+                          ["wall" for wv in walls if inter(z, wv) > 0.01]
+                    mx, my = (z[0] + z[2]) / 2, (z[1] + z[3]) / 2
+                    lab = L.label_at(mx, my)
+                    rn = {q["name"] for q in D.rooms[k] if q["label"] == lab and lab}
+                    res[sd[0]] = (hit, rn)
+                if into:
+                    side = next((sd for sd, (_, rn) in res.items() if into in rn), None)
+                    if side is None:
+                        rep.add(S, "WARN", f"{nm}: opens_into '{into}' is on neither side of the door")
+                    else:
+                        hit = res[side][0]
+                        rep.add(S, "PASS" if not hit else "FAIL",
+                                f"{nm}: leaf swings into {into} clear" if not hit
+                                else f"{nm}: leaf swinging into {into} hits " + ", ".join(sorted(set(hit))))
+                elif not best:
+                    ok_side = any(not h for h, _ in res.values())
+                    rep.add(S, "PASS" if ok_side else "WARN",
+                            f"{nm}: leaf can swing clear on at least one side (no opens_into given)" if ok_side
+                            else f"{nm}: no side has a clear {wdt:.2f} m square for the door leaf; make it sliding or re-hang it")
+        # gate at the head of a descending flight on upper floors (lift door faces it)
+        if k != LEVELS[0]:
+            gates = [gt for gt in D.house.get("design", {}).get("stair_gates", []) if gt.get("level") == k]
+            arrives = any(st["from_levels"][1] == k or st["from_levels"][0] == k for st in stairs)
+            if arrives:
+                rep.add(S, "PASS" if gates else "WARN",
+                        f"{k}: self-closing gate at the head of the descending flight ({gates[0]['rect']})" if gates
+                        else f"{k}: no gate at the head of the descending flight (lift door faces it): add a self-closing gate")
+        # kitchen to dining: an open boundary (same region) or a short door route
+        kits = [r for r in D.rooms[k] if r["type"] == "kitchen" and r["label"]]
+        dins = [r for r in D.rooms[k] if r["label"] and ("dining" in r["name"].lower() or r["type"] == "dining")]
+        if kits and dins:
+            g = D.graph(k)
+            kr, dr = kits[0], dins[0]
+            if kr["label"] == dr["label"]:
+                rep.add(S, "PASS", f"{k}: kitchen to dining: open plan (no wall or door between {kr['name']} and {dr['name']})")
+            else:
+                prev = {kr["label"]: None}
+                q = deque([kr["label"]])
+                while q:
+                    a = q.popleft()
+                    for b, oid in g.get(a, ()):
+                        if b not in prev:
+                            prev[b] = (a, oid)
+                            q.append(b)
+                if dr["label"] in prev:
+                    path, n = [], dr["label"]
+                    while prev[n]:
+                        path.append(prev[n][1])
+                        n = prev[n][0]
+                    rep.add(S, "PASS" if len(path) <= 2 else "WARN",
+                            f"{k}: kitchen to dining through {len(path)} door(s): {', '.join(reversed(path))}")
+                else:
+                    rep.add(S, "FAIL", f"{k}: kitchen does not connect to the dining")
+        # hob to dining table walking distance
+        hobs = [f for f in L.d.get("furniture", []) if f["t"] == "hob"]
+        tabs = [f for f in L.d.get("furniture", []) if f["t"] == "table" and "dining" in (f.get("label") or "").lower()]
+        if hobs and tabs:
+            h_ = hobs[0]
+            hr = furn_rect(h_)
+            fc = h_.get("face") or "+y"
+            off = {"+y": (0, -1), "-y": (0, 1), "+x": (-1, 0), "-x": (1, 0)}[fc]
+            cxh, cyh = (hr[0] + hr[2]) / 2, (hr[1] + hr[3]) / 2
+            hw = (hr[3] - hr[1]) / 2 if fc[1] == "y" else (hr[2] - hr[0]) / 2
+            st_ = (cxh + off[0] * (hw + 0.30), cyh + off[1] * (hw + 0.30))
+            dwalk = walk_dist(D, k, st_, furn_rect(tabs[0]))
+            if dwalk is None:
+                rep.add(S, "FAIL", f"{k}: no walking route from the hob to the dining table")
+            else:
+                rep.add(S, "PASS" if dwalk <= 6.0 else "WARN",
+                        f"{k}: hob to dining table: about {dwalk:.1f} m on foot (cook's standing point to within 0.45 m of "
+                        f"the table, round furniture, through doors, keeping a 0.4 m body width clear; <= 6 m reads as a short serving route)")
+        # new exterior doors above outside ground
+        if k == "ground":
+            base_ids = set()
+            try:
+                base_ids = {q["id"] for q in D._base_ground_openings}
+            except AttributeError:
+                pass
+            z = L.z
+            for o in L.d["openings"]:
+                if o["kind"] in ("door", "service_door", "sliding_door", "glass_door") and o.get("exterior") \
+                        and o.get("id") not in base_ids and z > 0.15:
+                    x0, y0, x1, y1 = o["rect"]
+                    along_x = (x1 - x0) >= (y1 - y0)
+                    zones = ([x0, y0 - 1.2, x1, y0], [x0, y1, x1, y1 + 1.2]) if along_x else ([x0 - 1.2, y0, x0, y1], [x1, y0, x1 + 1.2, y1])
+                    stepish = [furn_rect(f) for f in L.d.get("furniture", []) if f["t"] in ("steps", "ramp", "platform_lift")]
+                    ss = D.house.get("design", {}).get("service_steps")
+                    for it in (ss if isinstance(ss, list) else [ss] if ss else []):
+                        for key in ("landing", "rect"):
+                            if isinstance(it, dict) and it.get(key):
+                                stepish.append(it[key])
+                        for st_ in (it.get("steps", []) if isinstance(it, dict) else []):
+                            stepish.append(st_["rect"] if isinstance(st_, dict) else st_)
+                    has = any(inter(zz, sr) > 0.05 for zz in zones for sr in stepish)
+                    rep.add(S, "PASS" if has else "FAIL",
+                            f"ground: exterior door {o.get('id')} is {z:.2f} m above the outside ground: "
+                            + ("steps/ramp drawn outside it" if has else "no steps, ramp or platform lift drawn outside it"))
+    return
 
 
 def check_ageing_daylight(rep, D, beds):
@@ -1330,6 +1843,8 @@ def main(argv=None):
     check_lift(rep, D)
     check_wet(rep, D, beds)
     check_ageing_daylight(rep, D, beds)
+    D._base_ground_openings = base["levels"]["ground"]["openings"]
+    check_clearances(rep, D)
     evidence(rep, A, D, orient)
     print(f"check_redesign: {dpath} against {a.base}")
     print(rep.text(a.quiet))

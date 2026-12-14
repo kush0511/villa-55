@@ -77,6 +77,7 @@ EXTRA_CSS = """
 .rd-sunh{fill:#d9a232}.rd-house{fill:#f4eee4;stroke:#2b2621;stroke-width:2}
 .rd-sitelab{font-size:26px;fill:#4b443c;text-anchor:middle;dominant-baseline:central;font-style:italic}
 .rd-light{fill:#ffe9a6;fill-opacity:.55;stroke:#d9a232;stroke-width:2}
+.rd-shaft{fill:#d7e7f2;stroke:#2b2621;stroke-width:2.5}.rd-shaft2{fill:none;stroke:#2b2621;stroke-width:2.5}.rd-gate{fill:none;stroke:#b0603b;stroke-width:4}.rd-ladder{fill:#e9e2d6;stroke:#2b2621;stroke-width:2;stroke-dasharray:6 4}
 .rd-wog{fill:#cfe3f1;stroke:#4f86b4;stroke-width:2}.rd-skyl{fill:none;stroke:#4f86b4;stroke-width:3;stroke-dasharray:4 4}
 """
 CSS = (rd.CSS + EXTRA_CSS).replace("\n", "")
@@ -167,6 +168,54 @@ def fmt_dims(rects):
     return None
 
 
+# ------------------------------------------------------------------------------ measured values (one source)
+
+_MEASURED = {}
+
+
+def measured(h):
+    """Room areas and stair headroom as check_redesign.py measures them (2 cm raster of the drawn walls), so the
+    drawings, the checker and the text all quote the same numbers. Area = floor inside the walls, net of voids and
+    stair openings. Returns {"area": {(level, name): m2}, "headroom": {flight name: m}}; empty if the checker is absent."""
+    k = json.dumps(h, sort_keys=True)
+    if k in _MEASURED:
+        return _MEASURED[k]
+    out = {"area": {}, "headroom": {}}
+    try:
+        import check_redesign as C
+    except Exception:  # pragma: no cover
+        _MEASURED[k] = out
+        return out
+    D = C.Analysis(h)
+    for key in LEVELS:
+        L = D.lv[key]
+        cnt = {}
+        for kk in range(C.W * C.H):
+            q = L.sub[kk]
+            if q >= 0 and not L.hole[kk]:
+                cnt[q] = cnt.get(q, 0) + 1
+        for i, r in enumerate(D.rooms[key]):
+            if r["label"]:
+                out["area"][(key, r["name"])] = cnt.get(i, 0) * C.CELL
+    rep = C.Report()
+    try:
+        C.check_stairs(rep, D)
+    except Exception:  # pragma: no cover
+        pass
+    for it in rep.items:
+        if "headroom" in it:
+            out["headroom"][it["msg"].split(":")[0]] = it["headroom"]
+    _MEASURED[k] = out
+    return out
+
+
+def room_area(h, key, room):
+    if room_use(room) == "stair":
+        return union_area(room_rects(room))  # footprint: net of its own opening it would read 0
+    a = measured(h)["area"].get((key, room["name"]))
+    return a if a is not None else union_area(room_rects(room))
+
+
 # ------------------------------------------------------------------------------ svg composition
 
 class Doc:
@@ -250,6 +299,25 @@ def legend(doc, x, y):
 
 # ------------------------------------------------------------------------------ plan layers
 
+def short_labels(furniture):
+    """Plan labels for furniture: the item's "short" if given, else its label up to the first bracket, comma or
+    semicolon; anything longer than 16 characters keeps its first two words. Details stay in the JSON."""
+    import re
+    out = []
+    for f in furniture or []:
+        lab = f.get("short") or f.get("label")
+        if lab and not f.get("short"):
+            lab = re.split(r"[(;,]", lab)[0].strip()
+            if len(lab) > 16:
+                lab = " ".join(lab.split()[:2])
+            if f.get("rect"):
+                w = abs(f["rect"][2] - f["rect"][0])
+                if len(lab) > 12 and len(lab) * 0.5 * 22 / S > w + 0.2 and " " in lab:
+                    lab = lab.split()[-1]
+        out.append(dict(f, label=lab) if lab else f)
+    return out
+
+
 def draw_room_tints(cv, lv):
     for r in lv.get("rooms", []):
         fill = USE_FILL.get(room_use(r) or "", None)
@@ -276,25 +344,45 @@ def draw_lift(cv, red, key):
         cv.rect([cx - cw / 2, cy - cd / 2, cx + cw / 2, cy + cd / 2], "rd-car")
 
 
-def draw_room_labels(cv, lv, o=None, zones=False):
+def label_fits(x, y, lines, clip, size=27):
+    """True if a label centred at (x, y) (metres) lies inside clip [x0, y0, x1, y1] (metres)."""
+    if not clip:
+        return True
+    w = max(len(ln) for ln in lines) * 0.57 * size / S
+    h = (len(lines) + 2) * 0.3
+    return clip[0] <= x - w / 2 and x + w / 2 <= clip[2] and clip[1] <= y - h / 2 and y + h / 2 <= clip[3]
+
+
+def draw_room_labels(cv, h, key, o=None, zones=False, clip=None, label_at=None):
+    """Room name, size and measured area (net of voids, from check_redesign). Stairs get their size only.
+    label_at: {room name: [x, y]} overrides from redesign_notes.json, to keep labels off furniture and callouts.
+    clip: drop labels that would be cut by a cropped panel."""
+    lv = h["levels"][key]
     for r in lv.get("rooms", []):
         if r["name"] in rd.SKIP_LABELS:
             continue
         rs = room_rects(r)
-        x, y = label_point(r)
-        name = rd.SHORT.get(r["name"], r["name"])
+        ov = (label_at or {}).get(r["name"])
+        x, y = ov[:2] if ov else label_point(r)
+        name = ov[2] if ov and len(ov) > 2 else rd.SHORT.get(r["name"], r["name"])
         lines = rd.wrap(name)
+        if not label_fits(x, y, lines, clip):
+            continue
         small = rs and (union_area(rs) < 3.0 or r.get("use") in ("slot", "void"))
+        stair = (r.get("use") or guess_use(r["name"])) == "stair" and "landing" not in r["name"].lower()
         dy = 0.3
         extra = 2 if rs and not small else 0
         top = y + (len(lines) - 1 + extra) * dy / 2
         for i, ln in enumerate(lines):
             cv.text(x, top - i * dy, ln, "rd-lab", ' style="font-size:22px"' if small else "")
         if rs and not small:
-            a = union_area(rs)
+            a = room_area(h, key, r)
             dims = fmt_dims(rs)
             yy = top - len(lines) * dy
-            if dims:
+            if stair:
+                if dims:
+                    cv.text(x, yy, dims + " m", "rd-area")
+            elif dims:
                 cv.text(x, yy, dims + " m", "rd-area")
                 cv.text(x, yy - dy * 0.85, f"{a:.1f} m²", "rd-area")
             else:
@@ -307,7 +395,7 @@ def draw_room_labels(cv, lv, o=None, zones=False):
 
 
 def plan_canvas(house, h, key, review, base=None, furniture=None, sizes=None, labels="as_drawn", o=None,
-                zones=False, faint=False):
+                zones=False, faint=False, clip=None, label_at=None):
     cv = rd.Canvas(house)
     cv.uid = f"rd-{key}"
     rd.draw_site(cv, house, review)
@@ -329,9 +417,10 @@ def plan_canvas(house, h, key, review, base=None, furniture=None, sizes=None, la
             h2["stair"] = None
         else:
             h2["stair"] = stair_for_level(h, key)
-        rd.draw_level(cv, h2, key, base=base, furniture=furniture, show_labels=False, faint=faint)
+        rd.draw_level(cv, h2, key, base=base, furniture=short_labels(furniture), show_labels=False, faint=faint)
         draw_lift(cv, h, key)
-        draw_room_labels(cv, lv, o=o, zones=zones)
+        draw_steps(cv, h, key)
+        draw_room_labels(cv, h, key, o=o, zones=zones, clip=clip, label_at=label_at)
     else:
         rd.draw_level(cv, h, key, base=None, furniture=furniture, sizes=sizes, faint=faint)
     return cv
@@ -393,6 +482,77 @@ def draw_facade_changes(cv, ops):
         cv.text(cx, cy + 0.32 if y1 < 6 else cy - 0.32, f"new {o['id']}", "rd-zone")
 
 
+def label_overrides(notes, key, field="label_at"):
+    lv = (notes.get("levels", {}) or {}).get(key, {}) or {}
+    return {**(lv.get("label_at") or {}), **(lv.get(field) or {})}
+
+
+def as_list(v):
+    if not v:
+        return []
+    return v if isinstance(v, list) else [v]
+
+
+def centre(it):
+    if it.get("rect"):
+        x0, y0, x1, y1 = it["rect"]
+        return (x0 + x1) / 2, (y0 + y1) / 2
+    pts = it["poly"]
+    return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+
+
+def shape(cv, it, cls):
+    if it.get("rect"):
+        cv.rect(it["rect"], cls)
+    else:
+        cv.poly(it["poly"], cls)
+
+
+def draw_steps(cv, h, key):
+    """Outside steps (porch_steps in the JSON: the front steps and any service-door steps) with a riser count and
+    the height they climb, so every exterior door above the ground shows how it is reached."""
+    des = h.get("design") or {}
+    for wg in as_list(des.get("walk_on_glass")):
+        if wg.get("level") == key and wg.get("rect"):
+            cv.rect(wg["rect"], "rv-wog")
+    for g in as_list(des.get("stair_gates")):
+        if g.get("level", key) == key and (g.get("rect") or g.get("poly")):
+            shape(cv, g, "rd-gate")
+    for vs in as_list(des.get("vent_shafts")):
+        if key in (vs.get("levels") or ["first", "second"]) and (vs.get("rect") or vs.get("poly")):
+            shape(cv, vs, "rd-shaft" if key == "first" else "rd-shaft2")
+            c = centre(vs)
+            if key == "first":
+                cv.text(c[0], c[1], vs.get("short") or "vent shaft", "rv-small",
+                        ' dominant-baseline="central" style="font-size:18px;font-weight:600"')
+    for ra in as_list(des.get("roof_access")):
+        if ra.get("level", "second") == key and (ra.get("rect") or ra.get("poly")):
+            shape(cv, ra, "rd-ladder")
+            c = centre(ra)
+            cv.text(c[0], c[1], ra.get("short") or "roof ladder", "rv-small", ' dominant-baseline="central" style="font-weight:600"')
+    if key != "ground":
+        return
+    sts = list(h.get("porch_steps") or [])
+    for st in as_list(des.get("service_steps")):
+        if st.get("rect"):
+            sts.append({"serves": "G-D8", **st})
+        for sub in st.get("steps") or []:
+            sts.append({"serves": st.get("serves", "G-D8"), **(sub if isinstance(sub, dict) else {"rect": sub})})
+    groups = {}
+    for st in sts:
+        groups.setdefault(st.get("serves", "main door"), []).append(st)
+    for name, g in groups.items():
+        for st in g:
+            cv.rect(st["rect"], "rv-tread")
+        top = max(st.get("top_z", 0) for st in g)
+        xs = [v for st in g for v in (st["rect"][0], st["rect"][2])]
+        ys = [v for st in g for v in (st["rect"][1], st["rect"][3])]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        lab = g[0].get("short") or f"{len(g)} risers, +{top:.2f}"
+        at = g[0].get("short_at") or ([cx, min(ys) - 0.22] if name != "main door" else [cx, cy])
+        cv.text(at[0], at[1], lab, "rv-small", ' dominant-baseline="central" style="font-size:18px;font-weight:600;fill:#4b443c"')
+
+
 def compare_svg(house, red, review, notes, key):
     o = rd.make_orient(house, review)
     data = review["levels"][key]["as_drawn"]
@@ -400,7 +560,8 @@ def compare_svg(house, red, review, notes, key):
     rd.draw_compass(left, o)
     rd.draw_scale(left)
     lv = red["levels"][key]
-    right = plan_canvas(house, red, key, review, base=None, furniture=lv.get("furniture"), labels="redesign")
+    right = plan_canvas(house, red, key, review, base=None, furniture=lv.get("furniture"), labels="redesign",
+                        label_at=label_overrides(notes, key))
     calls = (notes.get("levels", {}).get(key, {}) or {}).get("callouts", [])
     fch = facade_changes(house, red, key)
     draw_facade_changes(right, fch)
@@ -455,14 +616,15 @@ def vastu_svg(house, red, review, notes, key):
         h2["stair"] = None
     else:
         h2["stair"] = stair_for_level(red, key)
-    rd.draw_level(cv, h2, key, furniture=lv.get("furniture"), show_labels=False, faint=True)
+    rd.draw_level(cv, h2, key, furniture=short_labels(lv.get("furniture")), show_labels=False, faint=True)
     draw_lift(cv, red, key)
     rows = (notes.get("vastu_rooms", {}) or {}).get(key, [])
     vrows = rd.vastu_rows(o, rows) if rows else []
     rd.draw_vastu(cv, o, vrows, red)
     if vrows:
         rd.draw_vastu_rooms(cv, vrows)
-    draw_room_labels(cv, lv, o=o, zones=True)
+    draw_steps(cv, red, key)
+    draw_room_labels(cv, red, key, o=o, zones=True, label_at=label_overrides(notes, key, "vastu_label_at"))
     rd.draw_vastu_labels(cv, o)
     rd.draw_compass(cv, o)
     rd.draw_scale(cv)
@@ -484,6 +646,31 @@ def vastu_svg(house, red, review, notes, key):
 
 
 # ------------------------------------------------------------------------------ core
+
+def cull_text(parts, vb, fs=22):
+    """Drop single <text> elements that a cropped panel would cut (e.g. furniture labels at the crop edge)."""
+    import re
+    x0, x1 = vb[0] * S, vb[2] * S
+    y0, y1 = -vb[3] * S, -vb[1] * S
+    out = []
+    for p in parts:
+        m = re.fullmatch(r'<text([^>]*)>([^<]*)</text>', p.strip())
+        if m:
+            at = dict(re.findall(r'(\w[\w-]*)="([^"]*)"', m.group(1)))
+            try:
+                x, y = float(at.get("x", 0)), float(at.get("y", 0))
+            except ValueError:
+                out.append(p)
+                continue
+            fsz = float(re.search(r"font-size:(\d+)", at.get("style", "")).group(1)) if "font-size" in at.get("style", "") else fs
+            w = len(m.group(2)) * 0.55 * fsz
+            anchor = at.get("text-anchor", "middle")
+            lo = x - w / 2 if anchor == "middle" else (x - w if anchor == "end" else x)
+            if lo < x0 or lo + w > x1 or y < y0 or y > y1:
+                continue
+        out.append(p)
+    return out
+
 
 def core_svg(house, red, review, notes):
     st, lift = red.get("stair") or {}, red.get("lift") or {}
@@ -512,10 +699,10 @@ def core_svg(house, red, review, notes):
     hmax = 0
     for i, key in enumerate(LEVELS):
         cv = plan_canvas(house, red, key, review, base=None, furniture=red["levels"][key].get("furniture"),
-                         labels="redesign")
+                         labels="redesign", clip=vb, label_at=label_overrides(notes, key))
         x = 20 + i * (pw + 20)
         doc.text(x, 150, LEVEL_NAMES[key], "rd-noteh")
-        h = doc.panel(cv.parts, vb, x, 165, pw)
+        h = doc.panel(cull_text(cv.parts, vb), vb, x, 165, pw)
         hmax = max(hmax, h)
     y = 165 + hmax + 40
     y = section(doc, red, 20, y, 3 * pw + 40)
@@ -541,11 +728,12 @@ def core_facts(red):
     out = []
     R, T = st.get("riser_h"), st.get("tread")
     if R and T:
-        zs = [red["levels"][k]["floor_z"] for k in LEVELS]
-        head = (zs[1] - zs[0]) - st.get("waist", 0.2) - R
         out.append(f"Stair: {st.get('risers')} risers of {R * 1000:.0f} mm per floor, treads {T * 1000:.0f} mm, "
                    f"2R + T = {(2 * R + T) * 1000:.0f} mm (comfortable range 550–700), clear width {st.get('clear_width', 0):.2f} m.")
-        out.append(f"Headroom about {head:.2f} m over the flights (min 2.20).")
+        hr = measured(red)["headroom"]
+        if hr:
+            out.append("Least headroom over any step, measured by check_redesign.py: "
+                       + "; ".join(f"{k.replace('-', ' to ')} {v:.2f} m" for k, v in hr.items()) + " (min 2.20).")
     if lift.get("shaft"):
         x0, y0, x1, y1 = lift["shaft"]
         car = lift.get("car") or [0, 0]
@@ -596,19 +784,12 @@ def section(doc, red, x, y, width):
         pts += [(cx, Y(z) + 6), (x0, Y(z) + 6)]
         d = " ".join(f"{a:.0f},{b:.0f}" for a, b in pts)
         doc.add(f'<polygon class="rd-sec-stair" points="{d}"/>')
-    # headroom: the stairs stack, so above any tread is the same tread one storey up, less the waist
-    waist = st.get("waist", 0.2)
-    ftf = zs[1] - zs[0]
-    head = ftf - waist - R  # conservative: measured from a nosing to the soffit above the next nosing
-    mx = x0 + (n1 // 2) * T * sc + T * sc / 2
-    zb = zs[0] + (n1 // 2 + 1) * R
-    zt = zb + ftf - waist
-    doc.add(f'<line class="rd-dim" x1="{mx:.0f}" y1="{Y(zb):.0f}" x2="{mx:.0f}" y2="{Y(zt):.0f}"/>')
-    for zz in (zb, zt):
-        doc.add(f'<line class="rd-dim" x1="{mx - 10:.0f}" y1="{Y(zz):.0f}" x2="{mx + 10:.0f}" y2="{Y(zz):.0f}"/>')
-    doc.text(mx + 12, Y((zb + zt) / 2) + 40, f"{head:.2f} m", "rd-dimt")
+    # headroom: the checker's value (least clearance over any step, to the slab or flight above), not a formula
+    hr = measured(red)["headroom"]
+    for i, (k, v) in enumerate(list(hr.items())[:len(zs) - 1]):
+        doc.text(x0 + (n1 + 1) * T * sc, Y(zs[i] + 0.35), f"least headroom over a step {v:.2f} m", "rd-dimt")
     doc.text(x0, Y(zs[0]) + 50, f"{n} risers × {R * 1000:.0f} mm ({n1} + {n2} per flight), treads {T * 1000:.0f} mm, "
-             f"half-landing {land:.2f} m; the stair repeats storey by storey, so headroom = storey height − waist − one riser",
+             f"half-landing {land:.2f} m deep. Headroom figures are the least over any step, measured by check_redesign.py.",
              "rd-sec-ts")
     # lift
     if lift.get("shaft"):
@@ -721,7 +902,7 @@ def views_svg(house, red, review, notes):
     label(-3.75, 9.0, "Side road", -90)
     label(-9.4, -30, "Hedge 2 m", -90)
     label(-62.0, -4.4, "Street 8.7 m")
-    label(5.3, -15.5, "Villas 86/87")
+    label(7.0, -18.5, "Villas 86/87")
     label(-50, 8, "Open land (STRR)")
     lv = red["levels"]["first"]
     for pg in lv.get("floor_outline", []):
@@ -842,7 +1023,7 @@ def light_svg(house, red, review, notes):
     hmax = 0
     for i, key in enumerate(LEVELS):
         lv = red["levels"][key]
-        cv = plan_canvas(house, red, key, review, labels="redesign", furniture=None)
+        cv = plan_canvas(house, red, key, review, labels="redesign", furniture=None, label_at=label_overrides(notes, key))
         for r in lv.get("rooms", []):
             rs = room_rects(r)
             if not rs or room_use(r) not in ("bedroom", "living", "lounge", "dining", "study", "kitchen"):
@@ -885,13 +1066,13 @@ def room_has_exterior_glass(lv, rects, tol=0.25):
 def schedule_csv(red):
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["level", "room", "use", "area_m2", "clear_width_m", "rects"])
+    w.writerow(["level", "room", "use", "area_m2_net_measured", "clear_width_m", "rects"])
     for key in LEVELS:
         for r in red["levels"][key].get("rooms", []):
             rs = room_rects(r)
             if not rs:
                 continue
-            w.writerow([key, r["name"], room_use(r) or "", f"{union_area(rs):.2f}", f"{clear_width(rs):.2f}",
+            w.writerow([key, r["name"], room_use(r) or "", f"{room_area(red, key, r):.2f}", f"{clear_width(rs):.2f}",
                         json.dumps(rs)])
     return buf.getvalue()
 
@@ -915,7 +1096,8 @@ def option_svg(house, red, opt, review, notes, name):
         doc.text(pw + 80, y + 20, f"{LEVEL_NAMES[key]}: option {name}", "rd-noteh")
         panes = []
         for h in (red, opt):
-            cv = plan_canvas(house, h, key, review, base=None, furniture=h["levels"][key].get("furniture"), labels="redesign")
+            cv = plan_canvas(house, h, key, review, base=None, furniture=h["levels"][key].get("furniture"), labels="redesign",
+                             label_at=label_overrides(notes, key))
             draw_facade_changes(cv, facade_changes(house, h, key))
             rd.draw_compass(cv, o)
             rd.draw_scale(cv)

@@ -27,7 +27,7 @@
  },
  "levels": {
   "ground": {
-   "caption": "Ground floor: cooking, eating, prayer and hosting. Arrive into an open hall at the centre of the house; the stair and lift sit on the blind side; a guest suite at the front.",
+   "caption": "Ground floor: cooking, eating, prayer and hosting. You arrive into an open hall at the centre of the house. The stair and lift sit on the blind side, and a guest suite with an accessible bath at the front.",
    "callouts": [
     {
      "n": 1,
@@ -36,7 +36,7 @@
       5.55
      ],
      "title": "A real foyer",
-     "text": "The main door is unchanged. You step into a 1.65 × 3.75 m foyer with full-height shoe and coat storage, not a 1.35 m slot beside the old stair. Straight ahead is the hall; the private rooms are out of sight."
+     "text": "The main door and its three steps are unchanged. You step into a 1.65 × 3.75 m foyer with full-height shoe and coat storage, not a 1.35 m slot beside the old stair. A jaali screen stops the door looking straight into the hall."
     },
     {
      "n": 2,
@@ -45,7 +45,7 @@
       6.3
      ],
      "title": "The hall is the centre of the house",
-     "text": "The Brahmasthan stays open. A 1.2 × 2.2 m light-well above it brings daylight from the roof lantern down two floors, and lets the ground and first floors see and hear each other. The dining table extends into the hall for 8–10."
+     "text": "The Brahmasthan stays open. Above it a 1.2 × 2.2 m light-well links the ground and first floors by sight and sound. It brings little daylight this far down: the hall is lit mainly through the foyer and the living-room glass."
     },
     {
      "n": 3,
@@ -54,7 +54,7 @@
       12.5
      ],
      "title": "Living and dining as one room",
-     "text": "One 16.4 m² room under the 4.3 m rear glass: morning sun, the rear garden and the pooja beside it. The dining room is no longer a corridor: nobody walks through it to reach the kitchen or the stair."
+     "text": "16.3 m² behind the full width of the rear glass, with morning sun. The table seats 8 and extends to 3.0 m for 10, clear of the lift. Nobody walks through the dining area to reach the kitchen or the stair."
     },
     {
      "n": 4,
@@ -68,11 +68,11 @@
     {
      "n": 5,
      "at": [
-      8.3,
-      10.35
+      9.32,
+      9.3
      ],
-     "title": "Kitchen in the south-east, with three windows",
-     "text": "9.2 m² in all. The cook faces east with the hob in the SE corner. Three windows now: the sink under the rear window G-W05, a new side window G-W08 over the counter (with a louvre against the afternoon sun) and a new rear window G-W09 over the scullery sink behind the lift. Air crosses the kitchen in two directions. A tall pantry niche sits at the end of the light slot. No WC above it. The washing machine is upstairs, next to the drying terrace."
+     "title": "A closed wet kitchen in the south-east",
+     "text": "9.2 m² measured, of which the galley is about 6.3 m² with a 0.91 m aisle. The hob is in the SE corner under a ducted hood, the cook facing east, the sink under the rear window. A 1.0 m servery behind the lift leads to the dining table, about 3.6 m from the hob. Three windows on two walls. We kept it closable: its open side would be the stair and light-well, which would carry cooking smoke up through the house."
     },
     {
      "n": 6,
@@ -81,7 +81,7 @@
       5.4
      ],
      "title": "Stair and lift on the blind side",
-     "text": "A two-flight stair with 160 mm risers and 280 mm treads, handrails both sides, climbing clockwise in the true SW, as the Vastu documents ask. The wheelchair lift opens onto the same landing on every floor. The planted light slot beside it is lit from the walk-on glass two floors up. Under the stair: full-height shelving and a low store."
+     "text": "Two straight flights of 160 mm risers and 280 mm treads, handrails both sides, climbing clockwise. The wheelchair lift opens onto the same landing on every floor. Under the stair: shelving and a low store."
     },
     {
      "n": 7,
@@ -90,7 +90,7 @@
       1.7
      ],
      "title": "Guest suite, and the couple's fallback",
-     "text": "Visitors use the bath through the anteroom; an overnight guest locks the bedroom side. It is kerb-free with room to turn a wheelchair, so if the lift ever fails or stairs become too much, the couple can live on this floor."
+     "text": "The bath is an accessible room: a WC with 0.9 m of side transfer space, a level shower with a fold-down seat, a basin with knee space under the window. A sliding door opens straight from the bedroom. Visitors use it from the hall through a straight lobby."
     },
     {
      "n": 8,
@@ -99,12 +99,28 @@
       4.3
      ],
      "title": "Service door from the car porch",
-     "text": "A new 0.90 m door, G-D8, from the car porch into the hall. Groceries, gas cylinders and deliveries go porch, hall, landing, kitchen: about 7 m, without using the front door or crossing the living room."
+     "text": "A new 0.90 m door, G-D8. The floor is 0.38 m above the porch, so outside it there is a 0.9 × 0.9 m landing and three 127 mm risers. Car bay 2 shortens to 4.0 m, enough for a compact car. Deliveries go porch, hall, landing, kitchen, about 7 m."
     }
-   ]
+   ],
+   "label_at": {
+    "Foyer": [
+     2.65,
+     6.9
+    ],
+    "Parking": [
+     2.25,
+     3.6
+    ]
+   },
+   "vastu_label_at": {
+    "Stair": [
+     8.22,
+     6.0
+    ]
+   }
   },
   "first": {
-   "caption": "First floor: the couple's floor. A 28 m² Park Lounge round the glass corner with the view to the park, their bedroom suite in the south-west, Bedroom 3 at the quiet rear.",
+   "caption": "First floor: the couple's floor. The Park Lounge takes the glass corner with the view to the park; their bedroom suite is in the south-west, under the terrace; Bedroom 3 is at the quiet rear.",
    "callouts": [
     {
      "n": 1,
@@ -113,7 +129,7 @@
       1.8
      ],
      "title": "The Park Lounge keeps the glass corner",
-     "text": "The corner glass and the 3.75 m side glass used to light the stair and a study. Now they light one 28 m² sitting room that looks down the diagonal to Carnelian Park and the clubhouse. A 1.3 m wide bay along the solid side wall joins the corner to the rest of the lounge. A tea pantry means the couple need not go down for a cup of tea."
+     "text": "25.6 m² of floor, measured net of the light-well: about 12 m² of seating in the main room, a 4.6 m² corner bay at the glass, a 1.3 m wide leg along the solid side wall, and the route past the well to the bedroom and landing. A tea pantry means the couple need not go down for a cup of tea."
     },
     {
      "n": 2,
@@ -122,7 +138,7 @@
       5.5
      ],
      "title": "The light-well",
-     "text": "A guarded opening over the hall. From the lounge you see down into the hall and hear the house: no one is shut away on a floor of their own."
+     "text": "A 1.2 × 2.2 m guarded opening over the hall, with walk-on glass above it on the second floor and a small roof lantern. It links the floors by sight and sound and vents hot air. It adds some light round the well here; little reaches the ground floor."
     },
     {
      "n": 3,
@@ -130,8 +146,8 @@
       9.25,
       2.6
      ],
-     "title": "Main bedroom in the south-west, made bigger",
-     "text": "15.4 m². The bed stays in the SW with its head to the east, and the room now also takes the 3.5 m deep zone behind the facade fins for wardrobes and turning space. A new high side window, F-W11, gives a second aspect and cross-ventilation with the balcony glass; a louvre keeps out the afternoon sun. A 230 mm solid wall separates the bed head from the stair. The dressing room in the side strip stays."
+     "title": "Main bedroom in the south-west",
+     "text": "15.4 m², with a queen bed in the SW, head to the east, and the zone behind the facade fins for wardrobes and a 1.5 m turning circle. The bed foot is 0.62 m from the balcony glass; both sides are clear. A new high side window, F-W11, adds a second aspect. The room sits under the second-floor terrace: an acoustic terrace build-up and acoustic glazing on the balcony door deal with the noise, and parties are rare."
     },
     {
      "n": 4,
@@ -140,7 +156,7 @@
       3.35
      ],
      "title": "Main bath: a level wet room",
-     "text": "4.3 m², 1.88 × 2.30 m clear, with a level shower floor, grab rails and a 1.5 m turning circle. A 0.90 m sliding door opens straight from the bedroom, so the night route stays inside the suite. It is an inside room with no outside wall; a frosted clerestory borrows light from the corner glass, and a ducted exhaust removes damp. It sits over the car porch, so its floor slab needs insulation and waterproofing."
+     "text": "4.3 m², 1.88 × 2.30 m clear, with a level shower, grab rails and a 1.5 m turning circle. A 0.90 m sliding door opens straight from the bedroom. It has no outside wall: a 0.3 × 1.0 m ceiling louvre opens into a shaft to the sky, with an extract fan, and a frosted clerestory borrows light from the lounge."
     },
     {
      "n": 5,
@@ -149,16 +165,16 @@
       12.6
      ],
      "title": "Bedroom 3 at the quiet rear",
-     "text": "16.4 m² with its own bath, morning sun through the rear glass, away from the street and the terrace."
+     "text": "15.3 m² with a queen bed and its own 4.1 m² bath, morning sun through the rear bay, away from the street and the terrace."
     },
     {
      "n": 6,
      "at": [
-      6.2,
-      9.2
+      6.12,
+      10.3
      ],
      "title": "Lift at the couple's door",
-     "text": "The lift opens a few steps from the lounge and the bedroom. At night the route from the bed to the WC is inside the suite."
+     "text": "The lift opens a few steps from the lounge and the bedroom. A self-closing gate guards the head of the stair opposite the lift door."
     },
     {
      "n": 7,
@@ -167,12 +183,22 @@
       11.4
      ],
      "title": "A study with real light",
-     "text": "9.3 m² over the kitchen, next to the lift. It has two windows (F-W08 on the side, F-W10 at the rear) and the walk-on glass of the second-floor passage above as a rooflight: 22% glass to floor area. Book shelves line the lift wall."
+     "text": "9.3 m² over the kitchen, next to the lift, with its door off the landing. It has two windows (F-W08 on the side, F-W10 at the rear) and the walk-on glass of the second-floor passage above. Book shelves line the lift wall."
     }
-   ]
+   ],
+   "vastu_label_at": {
+    "Main bath": [
+     3.6,
+     3.55
+    ],
+    "Stair": [
+     7.7,
+     6.4
+    ]
+   }
   },
   "second": {
-   "caption": "Second floor: guests and parties. Bedroom 4 at the quiet rear; the party lounge opens onto the terrace through the unchanged sliding glass.",
+   "caption": "Second floor: family, guests and the occasional party. Bedroom 4 is at the quiet rear; the party lounge opens onto the terrace through the unchanged sliding glass.",
    "callouts": [
     {
      "n": 1,
@@ -181,7 +207,7 @@
       5.5
      ],
      "title": "Party lounge onto the terrace",
-     "text": "The sliding glass to the terrace is unchanged. The lounge and the terrace work as one space for a party, and the lift brings the couple and their food up."
+     "text": "18.9 m². The sliding glass to the terrace is unchanged; the panels over the stair drop are fixed, with a 1.0 m rail. The corner window is now the full L the developer's drawing shows (S-W06 and S-W07)."
     },
     {
      "n": 2,
@@ -190,7 +216,7 @@
       7.6
      ],
      "title": "Walk-on glass over the light-well",
-     "text": "Fritted, anti-slip glass in the lounge floor. Above it, the roof lantern faces N/NE: soft light, no midday sun. It stays below the parapet, so the roof seen from the street is unchanged."
+     "text": "Fritted, anti-slip glass in the lounge floor. Above it a small roof lantern, glazed on its N/NE faces only, stays below the parapet, so the roof seen from the street is unchanged."
     },
     {
      "n": 3,
@@ -198,19 +224,26 @@
       1.4,
       12.6
      ],
-     "title": "Bedroom 4 away from the terrace",
-     "text": "At the rear, away from the terrace, 14 m² with morning sun. Its bath opens off a small vestibule. Party guests use the bath from the vestibule while the bedroom door stays shut."
+     "title": "Bedroom 4 at the rear",
+     "text": "12.9 m² with morning sun. Its bath opens off a small lobby, so party guests use the bath while the bedroom door stays shut."
     },
     {
      "n": 4,
      "at": [
-      9.3,
-      12.5
+      8.2,
+      10.3
      ],
      "title": "Laundry, bar pantry and store",
-     "text": "The washing machine lives here, a few steps from the drying terrace, so wet washing never goes up the stairs. The same room is the bar pantry for parties (fridge and sink) and the terrace store for chairs and cushions."
+     "text": "The washing machine is a few steps from the drying terrace. The same room is the bar pantry for parties and the store for terrace chairs. It sits over the study, so its floor is tanked, with a drip tray and a floor trap."
     }
-   ]
+   ],
+   "label_at": {
+    "Laundry, bar pantry and store": [
+     8.7,
+     11.55,
+     "Laundry, bar, store"
+    ]
+   }
   }
  },
  "core": {
@@ -226,7 +259,7 @@
      7.9
     ],
     "title": "Centre light-well and roof lantern",
-    "text": "A 1.2 × 2.2 m opening through the first floor, walk-on glass at the second, and a lantern on the roof with glass only on its N/NE faces and an insulated top. Soft light into the middle of the house, no midday sun, and hot air vents out of the top. 300 mm upstand against monsoon leaks; it sits below the parapet, out of sight from the street."
+    "text": "A 1.2 × 2.2 m opening through the first floor, walk-on glass at the second, and a lantern with 0.55 m of glass on its N/NE faces only, under an insulated top. It lights the floors round the well a little, vents hot air and links the floors. The ground-floor hall, 9 m below, gets little light from it. It stays below the parapet."
    },
    {
     "n": 2,
@@ -235,7 +268,7 @@
      9.4
     ],
     "title": "Planted light slot",
-    "text": "The strip along the Villa 56 wall is open from the ground floor to the walk-on glass of the second-floor passage. It lights the stair and the landing, and holds a vertical garden on the boundary wall. The same walk-on glass is a rooflight for the first-floor study. Needs a drip line and a drain; the glass above is fritted and shaded by a creeper."
+    "text": "A 0.9 m strip along the Villa 56 wall, under the walk-on glass of the second-floor passage. Its real light at ground level is the side window G-W03, so the plants must suit shade. The walk-on glass is also a rooflight for the first-floor study. It needs a drip line and a drain."
    },
    {
     "n": 3,
@@ -244,53 +277,8 @@
      12.6
     ],
     "title": "Every bath but one has a window",
-    "text": "The guest bath and baths 3 and 4 have windows. Only the main bath, behind the facade fins, has none: it gets a ducted exhaust and a frosted clerestory (sill 1.8 m) that borrows light from the lounge. It has a floor above it, so a sun-pipe cannot reach it. We left out flat skylights over living rooms and bedrooms: in Bengaluru they bring heat, glare and leaks."
+    "text": "The guest bath and Baths 3 and 4 have windows. The main bath, behind the facade fins, ventilates through a 0.3 × 1.0 m ceiling louvre into a shaft open to the sky, with an extract fan, and borrows light through a frosted clerestory. We left out flat skylights over living rooms and bedrooms: in Bengaluru they bring heat, glare and leaks."
    }
   ]
- },
- "options": {
-  "S": {
-   "title": "Option S for the owner: the park corner in the main suite",
-   "caption": "Left: the team's design. Right: option S. Only the first floor differs. Both pass every check.",
-   "compare": [
-    [
-     "Main bedroom",
-     "15.4 m², looks out only through the balcony",
-     "22.1 m², with the park-corner glass"
-    ],
-    [
-     "Main suite in all",
-     "about 21 m²",
-     "about 28.9 m²"
-    ],
-    [
-     "First-floor sitting room",
-     "Park Lounge 28 m², park corner",
-     "Family lounge 20.3 m², side glass only"
-    ],
-    [
-     "Park view by day",
-     "from the lounge",
-     "from the bedroom"
-    ],
-    [
-     "Score (rubric / Vastu)",
-     "8.11 / 101",
-     "8.00 / 101"
-    ]
-   ],
-   "callouts": [
-    {
-     "n": 1,
-     "title": "What option S gives",
-     "text": "A main suite as large as the developer's (about 29 m²), with a sitting corner in the bedroom that looks at the park."
-    },
-    {
-     "n": 2,
-     "title": "What option S costs",
-     "text": "The shared day room loses the park corner and shrinks to about 20 m². The bedroom faces the street on two sides and takes the hot WNW afternoon sun at rest time, so the sheers would be drawn much of the day. We recommend the team design, but both are buildable and Vastu-compliant."
-    }
-   ]
-  }
  }
 }

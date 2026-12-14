@@ -1,202 +1,397 @@
-"""Score a redesign on the review.json rubric and the owner's 17-point Vastu checklist.
+"""Score a redesign on the review.json rubric and the owner's 17-point Vastu checklist (Architect B).
 
-The d scores are architect B's judgements. Each one is tied to facts read from the design JSON (room
-rectangles, openings) and from check_redesign.py, so a variant (e.g. Option S) is scored by the same rules.
-The rules, stated up front:
-  Daylight 8.5 if every habitable room keeps its own glass, the main bedroom has a second aspect and the
-    kitchen has two windows; 8.0 otherwise (the main bath behind the fixed fins stays windowless).
-  Space efficiency 8.0 if the main suite (bedroom + bath + dressing) is >= 20 m2, else 7.5.
-  Privacy 7.5 if the main bedroom takes the street (-y) corner glass F-G03, else 8.0.
-  Kitchen 8.0 with a porch service door and a second (+x) kitchen window, else 7.5.
-  Bathrooms 8.5, or 8.0 if the main bath is narrower than 1.5 m clear (no wheelchair turn).
-  Vastu row 6: 1 if >= 60% of the main bedroom is in grid SW, 0.75 if the bed is in SW and >= 30%, else 0.5.
+Every judgement below is tied to facts measured from the design JSON by check_redesign.py (net room areas,
+door and furniture clearances, walking distances, NBC checks), so a variant is scored by the same rules.
+Each rubric row also records the adversarial reviewer's score for v5 (team/REVIEW_43e285b.md) and, where B
+differs, why.
+
+Rubric rules (d = redesign):
+  Circulation 8.0 if the checker finds no door-approach FAIL, every upper landing has a stair gate and every
+    flight is <= 12 risers; 7.5 otherwise.
+  Privacy 7.5: jaali, lock-off guest suite and separate service entry, against a main bedroom on the street
+    balcony under the party terrace (the owner rules terrace noise minor) and Bedroom 4 on the party floor.
+  Daylight 8.0 only if every bath has a window to outside air and the G hall has its own facade glass; else 7.5.
+  Space 7.0: no corridor on F, but the light-well, slot, passage and stair holes cost floor (net vs gross below).
+  Storage 7.5 if all bedrooms have wardrobes, the S store is >= 6 m2 and lofts are >= 2.2 m; else 7.0.
+  Ageing 8.0 if the G guest bath has a level shower and >= 0.8 m transfer space beside the WC and no door FAIL;
+    else 7.5.
+  Bathrooms 7.5 if every bedroom has an en-suite and no bath FAILs NBC 12.4; 7.0 otherwise.
+  Kitchen 7.5 if the galley aisle is >= 0.9 m, the hob-to-table walk is <= 4 m and the kitchen has >= 2 windows;
+    7.0 otherwise.
+  Outdoor 6.5: balcony, terrace and site are fixed; the gain is lift access to the terrace and the green slot.
+
+Vastu: placement rows are scored on TRUE-compass 45-degree sectors measured from the plan centre (+x = 208 deg,
++y = 118 deg), as the reviewer's vastu.py does; the 3 x 3 building grid (door side = N) is shown as secondary.
+Facing rows (cook, worshipper, bed heads) are judged on the building's axes, as the owner's Andhra report does
+("cook face E" on a building-E wall, true 118 deg): every wall is 28 deg off true, and row 2 already carries that.
 
 Usage: python3 CAD/3D/tools/redesign_scores.py [--design FILE] [--out-json F] [--out-md F] [--title T]
-       [--option S=CAD/3D/source/review/house_redesign_option_S.json]
 """
 import argparse
 import json
+import math
 import pathlib
+import re
 import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_redesign as C  # noqa: E402
+
 ROOT = HERE.parent / "source" / "review"
 ENV = (0.9197, 1.1994, 9.9201, 13.1168)
+CEN = ((ENV[0] + ENV[2]) / 2, (ENV[1] + ENV[3]) / 2)
 XS = [ENV[0] + i * (ENV[2] - ENV[0]) / 3 for i in range(4)]
 YS = [ENV[1] + i * (ENV[3] - ENV[1]) / 3 for i in range(4)]
-SW_CELL = (XS[2], YS[0], XS[3], YS[1])          # grid S = +x, grid W = -y
+SECT = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+# grid cell names: grid N = -x, grid E = +y, grid S = +x, grid W = -y
+GRID = {(0, 0): "NW", (0, 1): "N", (0, 2): "NE", (1, 0): "W", (1, 1): "C", (1, 2): "E", (2, 0): "SW", (2, 1): "S", (2, 2): "SE"}
+REVIEWER_V5 = {"Circulation": 7.5, "Privacy and zoning": 7.0, "Daylight and ventilation": 7.5, "Space efficiency": 7.0,
+               "Storage": 7.0, "Flexibility and ageing in place": 7.5, "Bathrooms": 7.0, "Kitchen and service": 7.0,
+               "Outdoor connection": 6.5}
 
 
-def area(r):
-    return abs(r[2] - r[0]) * abs(r[3] - r[1])
+def bearing(x, y):
+    dx, dy = x - CEN[0], y - CEN[1]
+    e = dx * math.sin(math.radians(208)) + dy * math.sin(math.radians(118))
+    n = dx * math.cos(math.radians(208)) + dy * math.cos(math.radians(118))
+    return math.degrees(math.atan2(e, n)) % 360
 
 
-def clip(r, c):
-    x0, y0 = max(min(r[0], r[2]), c[0]), max(min(r[1], r[3]), c[1])
-    x1, y1 = min(max(r[0], r[2]), c[2]), min(max(r[1], r[3]), c[3])
-    return max(0, x1 - x0) * max(0, y1 - y0)
+def sector(b):
+    return SECT[int(((b + 22.5) % 360) // 45)]
 
 
-def touches(o, rects, pad=0.25, overlap=0.3):
-    """The opening lies along an edge of one of the rects: within pad across the wall, >= overlap along it."""
-    x0, y0, x1, y1 = o["rect"]
-    along_x = abs(x1 - x0) >= abs(y1 - y0)
+def grid_cell(x, y):
+    i = min(2, max(0, int((x - ENV[0]) / ((ENV[2] - ENV[0]) / 3))))
+    j = min(2, max(0, int((y - ENV[1]) / ((ENV[3] - ENV[1]) / 3))))
+    return GRID[(i, j)]
+
+
+def shares(rects, g=0.05):
+    """True-sector and grid-cell shares (%) of a set of rects."""
+    t, gr, n = {}, {}, 0
     for q in rects:
-        qx0, qy0, qx1, qy1 = min(q[0], q[2]), min(q[1], q[3]), max(q[0], q[2]), max(q[1], q[3])
-        if along_x:
-            if min(x1, qx1) - max(x0, qx0) >= overlap and y0 - pad <= qy1 and y1 + pad >= qy0:
-                return True
-        elif min(y1, qy1) - max(y0, qy0) >= overlap and x0 - pad <= qx1 and x1 + pad >= qx0:
-            return True
-    return False
+        x0, y0, x1, y1 = min(q[0], q[2]), min(q[1], q[3]), max(q[0], q[2]), max(q[1], q[3])
+        x = x0 + g / 2
+        while x < x1:
+            y = y0 + g / 2
+            while y < y1:
+                s = sector(bearing(x, y))
+                t[s] = t.get(s, 0) + 1
+                c = grid_cell(x, y)
+                gr[c] = gr.get(c, 0) + 1
+                n += 1
+                y += g
+            x += g
+    n = max(n, 1)
+    return ({k: round(100 * v / n) for k, v in sorted(t.items(), key=lambda kv: -kv[1])},
+            {k: round(100 * v / n) for k, v in sorted(gr.items(), key=lambda kv: -kv[1])})
 
 
-def side(o):
-    x0, y0, x1, y1 = o["rect"]
-    if abs(x1 - x0) < abs(y1 - y0):
-        return "-x" if (x0 + x1) / 2 < 5.42 else "+x"
-    return "-y" if (y0 + y1) / 2 < 7.16 else "+y"
+def centre(q):
+    return ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2)
 
 
 def room(H, lv, name):
     return next((r for r in H["levels"][lv]["rooms"] if r["name"] == name), None)
 
 
-def facts(H, base):
-    f = {}
-    d = H.get("design", {})
-    lv = d.get("main_suite_level", "first")
-    bed = room(H, lv, d.get("main_suite", "Main bedroom"))
-    bath = room(H, lv, "Main bath")
-    dress = room(H, lv, "Dressing")
-    f["bed_area"] = sum(area(q) for q in bed["rects"])
-    f["bath_area"] = sum(area(q) for q in bath["rects"]) if bath else 0
-    f["bath_width"] = max((min(abs(q[2] - q[0]), abs(q[3] - q[1])) for q in bath["rects"]), default=0) if bath else 0
-    f["suite"] = f["bed_area"] + f["bath_area"] + (sum(area(q) for q in dress["rects"]) if dress else 0)
-    f["sw_share"] = sum(clip(q, SW_CELL) for q in bed["rects"]) / f["bed_area"]
-    beds = [x for x in H["levels"][lv].get("furniture", []) if x["t"] == "bed"]
-    f["bed_in_sw"] = any(clip(b["rect"], SW_CELL) > 0.5 * area(b["rect"]) for b in beds)
-    ops = H["levels"][lv]["openings"]
-    ext = [o for o in ops if o.get("exterior") or o["id"][:3] in ("F-W", "F-G")]
-    bed_ext = [o for o in ext if touches(o, bed["rects"], 0.2) and o["kind"] in ("window", "glass", "glass_door", "sliding_door")]
-    f["bed_sides"] = len({side(o) for o in bed_ext})
-    f["corner_to_bed"] = any(o["id"] == "F-G03" for o in bed_ext)
-    base_ids = {o["id"] for o in base["levels"]["ground"]["openings"]}
-    g_ops = H["levels"]["ground"]["openings"]
-    f["porch_door"] = [o["id"] for o in g_ops if o["id"] not in base_ids and o.get("exterior")
-                       and o["kind"] in ("door", "sliding_door", "service_door")
-                       and o["rect"][0] < 4.9 and o["rect"][1] < 5.2]
-    kit = room(H, "ground", "Kitchen")
-    f["kitchen_windows"] = [o["id"] for o in g_ops if o.get("exterior") and o["kind"] == "window" and touches(o, kit["rects"], 0.2)]
-    f["new_windows"] = [o["id"] for lvk in ("ground", "first", "second") for o in H["levels"][lvk]["openings"]
-                        if o.get("exterior") and o["kind"] == "window"
-                        and o["id"] not in {q["id"] for q in base["levels"][lvk]["openings"]}
-                        and not o["id"].startswith("S-W06")]
-    lounge = next((r for r in H["levels"][lv]["rooms"] if r.get("use") == "lounge"), None)
-    f["lounge"] = (lounge["name"], sum(area(q) for q in lounge["rects"])) if lounge else ("-", 0)
-    return f
+def rooms_of(H, lv, use):
+    return [r for r in H["levels"][lv]["rooms"] if r.get("use") == use]
 
 
 def checker(path):
-    out = subprocess.run([sys.executable, str(HERE / "check_redesign.py"), "--design", str(path), "--quiet"],
+    out = subprocess.run([sys.executable, str(HERE / "check_redesign.py"), "--design", str(path)],
                          capture_output=True, text=True).stdout
-    return next((l.strip() for l in out.splitlines() if l.startswith("SUMMARY")), "SUMMARY: ?")
+    lines = [l.strip() for l in out.splitlines()]
+    return lines, next((l for l in lines if l.startswith("SUMMARY")), "SUMMARY: ?")
 
 
-def score(H, base, rev, design_path):
-    F = facts(H, base)
-    S = checker(design_path)
-    suite_ok = F["suite"] >= 20.0
-    day_ok = not F["corner_to_bed"]
-    daylight_up = day_ok and F["bed_sides"] >= 2 and len(F["kitchen_windows"]) >= 2
-    kitchen_up = bool(F["porch_door"]) and len(F["kitchen_windows"]) >= 2
-    bath_ok = F["bath_width"] >= 1.5
-    ln, la = F["lounge"]
-    corner = ("the park corner glass (F-G02, F-G03) lights the main bedroom, so the shared day room keeps only F-W03 on the side road"
-              if F["corner_to_bed"] else "the glazed park corner (F-G02, F-G03) and F-W03 belong to the shared day room")
-    D = {
-     "Circulation": (8.5, "Two straight 1.00 m flights per storey (19 x 160 mm risers, 280 mm treads, half-landing, no winders, clockwise; headroom 2.86 / 3.05 m). A 1.10 x 1.40 m lift with 0.90 m doors opens onto one landing per floor, each with a 100% clear 1.5 m turning square. "
-                     + (f"Service entry from the car porch ({', '.join(F['porch_door'])}), then hall, landing and kitchen (G-D3), never through the living room or the guest suite. " if F["porch_door"] else "Service route: door, foyer, hall, landing, kitchen (G-D3), never through the living room. ")
-                     + "The guest suite has its own anteroom off the hall (G-D4). The first floor has no corridor."),
-     "Privacy and zoning": ((8.0 if day_ok else 7.5), "A jaali screen hides the living room from the main door. The guest suite locks off behind its anteroom. Bedrooms 3 and 4 are at the rear (true E), away from the street and the terrace, and an S vestibule lets party guests use Bath 4 while Bedroom 4 stays shut. Against: "
-                     + ("the couple's bedroom takes the street and side-road corner glass (F-G02, F-G03, true WNW and NNE), so it needs sheers and acoustic glazing on two sides, and the family lounge loses sight of the street and the arrival." if not day_ok
-                        else "the main bedroom's balcony glass (F-G01) faces the street and needs acoustic glazing, and Bedroom 4 shares a floor with the party lounge.")),
-     "Daylight and ventilation": ((8.5 if daylight_up else 8.0), "Every habitable room has its own facade glass, and the Brahmasthan light-well, under a roof lantern with N/NE vertical glazing and opening vents, lights the middle of G and F and drives stack ventilation. "
-                     + (f"The kitchen has {len(F['kitchen_windows'])} windows ({', '.join(F['kitchen_windows'])}) on two walls. " if len(F["kitchen_windows"]) >= 2 else "The kitchen has one window (G-W05). ")
-                     + (f"The main bedroom has glass on {F['bed_sides']} sides. " if F["bed_sides"] >= 2 else "")
-                     + (f"New owner-approved +x/+y windows: {', '.join(F['new_windows'])}. " if F["new_windows"] else "")
-                     + ("Against: " + ("" if day_ok else corner + "; ") + "the F main bath has no window (frosted clerestory F-I2 plus ducted exhaust), and most of the fixed glass faces close side boundaries.")),
-     "Space efficiency": ((8.0 if suite_ok else 7.5), f"The first floor has no corridor. {ln} {la:.1f} m2 gross. Main suite {F['suite']:.1f} m2 (bedroom {F['bed_area']:.1f}, bath {F['bath_area']:.1f}, dressing), against about 26 m2 as drawn (Bedroom-02 3.45 x 4.42 m plus toilet and closet). Each landing (about 4 m2) doubles as the lift lobby. "
-                     + ("Against: the light-well takes about 2.6 m2 of the first floor, and the shared first-floor day room has shrunk to buy the larger suite." if not day_ok
-                        else (f"Against: the suite is still about {26 - F['suite']:.0f} m2 smaller than as drawn (that area went to the shared day room), and the light-well and slot take about 2.6 m2." if suite_ok and F['suite'] < 25 else "Against: the light-well and slot take about 2.6 m2.") if suite_ok else ( "Against: the main bedroom is only 2.64 m clear between the balcony glass and the bed wall, and the suite is smaller than as drawn."))),
-     "Storage": (8.0, "Wardrobes in all four bedrooms. Lofts at 2.1 m over all four baths, the guest anteroom, the dressing and the S vestibule. Under-stair joinery on G (about 3.3 m2). Linen, tea-pantry, books and store cupboards on F, a foyer shoe cabinet, a kitchen pantry niche, and the 7.45 m2 laundry, bar pantry and store on S. Against: the main dressing is a 1.44 m2 strip, and there is no walk-in store room."),
-     "Flexibility and ageing in place": (8.5, f"A wheelchair lift serves all three floors (car 1.10 x 1.40, 0.90 m doors, 1.5 m turning squares). Every door on the main-suite route is at least 0.90 m. The main bath is {F['bath_width']:.2f} m wide with a direct door from the bedroom (the short night route). The G guest suite (10.3 m2, kerb-free 4.0 m2 bath) is the fallback suite. The stair has 160 mm risers. Against: the three entry steps are fixed"
-                     + (", and the porch door sits 0.38 m above the porch, so it is step-free only with a ramp or platform lift, which is not shown." if F["porch_door"] else ".")),
-     "Bathrooms": ((8.5 if bath_ok else 8.0), "Every bedroom has an en-suite; the main bath is a level wet room. The G guest bath doubles as the visitors' WC, and Bath 4 serves the party floor through its own vestibule. Nothing wet sits over the kitchen or the pooja. Against: Bath 3 sits over the G living room (2.55 m2; sunk, tanked slab with an access trap), and the main bath has no window"
-                     + ("." if bath_ok else f", and it is only {F['bath_width']:.2f} m wide: no wheelchair turn.")),
-     "Kitchen and service": ((8.0 if kitchen_up else 7.5), "9.2 m2: a 2.1 x 3.0 m galley, a scullery run with a second sink behind the lift (G-D2 to the dining room) and a pantry niche. The hob is in the SE corner with the cook facing E. "
-                     + (f"Windows {', '.join(F['kitchen_windows'])} give cross-ventilation. " if len(F["kitchen_windows"]) >= 2 else "There is one window over the sink (G-W05). ")
-                     + (f"Deliveries and help come in from the car porch through {', '.join(F['porch_door'])} and the hall, away from the living room. " if F["porch_door"] else "")
-                     + "Laundry goes to S beside the drying terrace. Against: the galley is too narrow for a wheelchair turn"
-                     + ("." if F["porch_door"] else ", and there is no separate service door.")),
-     "Outdoor connection": (7.0, f"Views: {corner}. The G hall and landing look onto a planted green wall in the light slot, lit by G-W03, and the lift reaches the S party lounge and terrace. Against: balcony, terrace and site are unchanged (fixed), there is no ground-floor garden, and the owner's approval covers windows and a porch door only."),
-    }
-    v6 = 1 if F["sw_share"] >= 0.6 else (0.75 if F["bed_in_sw"] and F["sw_share"] >= 0.3 else 0.5)
-    V = {
-     1: (1, "Main door unchanged, in the exalted half of the N side." + (f" The porch service door ({', '.join(F['porch_door'])}) is in the N (exalted) half of the W side." if F["porch_door"] else "")),
-     2: (0.5, "Plot skew of 28 deg, fixed."),
-     3: (1, "Kitchen in grid SE (true SSE 157 deg); its scullery run reaches into grid E behind the lift."),
-     4: (1, "Cook faces grid E (true ESE)."),
-     5: (1, "Hob at the kitchen's grid-SE corner, sink 1.25 m to its grid N (fire and water apart). On the true compass the hob is at 157 deg, the S edge of SE."),
-     6: (v6, f"Main bedroom {100 * F['sw_share']:.0f}% in grid SW, bed {'in' if F['bed_in_sw'] else 'outside'} the SW (head to E)."
-            + ("" if v6 == 1 else " The room also takes in the W" + (" and NW cells." if F["corner_to_bed"] else " cell."))),
-     7: (1, "The NE holds the pooja, the living room and the foyer; the stair is in the S, and the lift in the E/SE (true 137 deg)."),
-     8: (1, "Pooja in the G NE corner (true ENE), idols face W, worshipper faces E; no WC above, below or beside it."),
-     9: (0.75, "Centre cell is the open hall under the light-well; the stair's -x flight edge (x 6.62-6.92) clips the centre cell by about 1 m2."),
-     10: (1, "Stair in grid S (true SSW), climbing clockwise."),
-     11: (1, "Toilets in grid W/NW (G guest bath, F main bath) and grid E (Baths 3 and 4); none in the NE, SW or centre."),
-     12: (1, "Checker: above the G hob is the F study (dry); above the pooja is Bedroom 3."),
-     13: (1, "Parking in the NW, unchanged."),
-     14: (1, "Dining in grid E, linked to the kitchen (G-D2) and screened from the door by the jaali."),
-     15: (1, "Bed heads: G guest bed to S (true SSW); main bedroom and Bedrooms 3 and 4 to E (true ESE)."),
-     16: (0.75, "Overhead tank (about 1,600 L) and solar heater on the roof over the stair (S/SW), plus heavy planters on the SW terrace. Held below 1 because the fixed open terrace leaves the SW top floor lighter than the NE."),
-     17: (0.5, "Setbacks and terrace fixed."),
-    }
-    rows = [{"k": r["k"], "a": r["a"], "r": r["r"], "d": D[r["k"]][0], "why_d": D[r["k"]][1]} for r in rev["scores"]["rows"]]
-    vrows = [{"n": i, "c": c["c"], "w": c["w"], "a": c["a"], "r": c["r"], "d": V[i][0], "why_d": V[i][1]}
+def wc_transfer(H, lv, room_name):
+    """Clear floor (m) beside the WC on its more open side, counting a level shower as transfer space."""
+    L = H["levels"][lv]
+    walls = [[min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])] for w in L["walls"]]
+    r = room(H, lv, room_name)
+    if not r:
+        return 0.0
+    wcs = [f for f in L.get("furniture", []) if f["t"] == "wc" and any(C.inter(C.furn_rect(f), q) > 0 for q in r["rects"])]
+    if not wcs:
+        return 0.0
+    f = wcs[0]
+    fr = C.furn_rect(f)
+    others = walls + [C.furn_rect(g) for g in L.get("furniture", []) if g is not f and g["t"] not in ("shower", "rug", "mat")]
+    cx, cy = centre(fr)
+    best = 0.0
+    dirs = [(0, 1), (0, -1)] if f.get("face", "+x")[1] == "x" else [(1, 0), (-1, 0)]
+    for dx, dy in dirs:
+        half = (fr[3] - fr[1]) / 2 if dx == 0 else (fr[2] - fr[0]) / 2
+        t = half
+        while t < 2.0:
+            t += 0.01
+            px, py = cx + dx * t, cy + dy * t
+            if any(q[0] <= px <= q[2] and q[1] <= py <= q[3] for q in others):
+                break
+        best = max(best, t - half)
+    return round(best, 2)
+
+
+def facts(H, path):
+    F = {}
+    D = C.Analysis(H)
+    net = {(k, r["name"]): round(r.get("net_area", 0), 2) for k in C.LEVELS for r in D.rooms[k] if r["label"]}
+    gross = {(k, r["name"]): round(r.get("sub_area", 0), 2) for k in C.LEVELS for r in D.rooms[k] if r["label"]}
+    F["net"] = {f"{k}/{n}": v for (k, n), v in net.items()}
+    lines, summ = checker(path)
+    F["checker"] = summ
+    F["fails"] = [l for l in lines if l.startswith("[FAIL]")]
+    F["warns"] = [l for l in lines if l.startswith("[WARN]")]
+    F["door_fail"] = [l for l in F["fails"] if "approach" in l or "leaf swinging" in l]
+    F["gates"] = sum(1 for l in lines if "self-closing gate" in l and l.startswith("[PASS]"))
+    F["risers_ok"] = not any("risers (max 12" in l and l.startswith("[FAIL]") for l in lines)
+    m = next((re.search(r"about ([\d.]+) m on foot", l) for l in lines if "hob to dining table" in l), None)
+    F["hob_to_table"] = float(m.group(1)) if m else None
+    F["bath_nbc_fail"] = [l for l in F["fails"] if "12.4" in l]
+    F["bath_vent_warn"] = [l for l in F["warns"] if "ventilates to a shaft" in l]
+    lv = H.get("design", {}).get("main_suite_level", "first")
+    ms = H.get("design", {}).get("main_suite", "Main bedroom")
+    F["bed_area"] = net.get((lv, ms), 0)
+    F["suite"] = round(sum(net.get((lv, n), 0) for n in (ms, "Main bath", "Dressing")), 1)
+    F["bedrooms"] = {f"{k}/{r['name']}": net.get((k, r["name"]), 0) for k in C.LEVELS for r in rooms_of(H, k, "bedroom")}
+    F["lounge_F"] = (next((r["name"] for r in rooms_of(H, "first", "lounge")), "-"),
+                     net.get(("first", next((r["name"] for r in rooms_of(H, "first", "lounge")), "-")), 0),
+                     gross.get(("first", next((r["name"] for r in rooms_of(H, "first", "lounge")), "-")), 0))
+    g_ops = H["levels"]["ground"]["openings"]
+    kit = room(H, "ground", "Kitchen")
+    F["kitchen_windows"] = [o["id"] for o in g_ops if o.get("exterior") and o["kind"] == "window"
+                            and any(C.inter([o["rect"][0] - 0.2, o["rect"][1] - 0.2, o["rect"][2] + 0.2, o["rect"][3] + 0.2], q) > 0
+                                    for q in kit["rects"])]
+    F["kitchen_net"] = net.get(("ground", "Kitchen"), 0)
+    # galley aisle: least clear gap between opposite counter runs inside the kitchen
+    cnt = [C.furn_rect(f) for f in H["levels"]["ground"]["furniture"] if f["t"] in ("counter", "tall", "hob")
+           and any(C.inter(C.furn_rect(f), q) > 0 for q in kit["rects"])]
+    gaps = []
+    for a in cnt:
+        for b in cnt:
+            # opposite runs facing each other across an empty aisle (not abutting units, nothing in between)
+            if b[0] - a[2] > 0.4 and min(a[3], b[3]) - max(a[1], b[1]) > 0.3:
+                z = [a[2], max(a[1], b[1]), b[0], min(a[3], b[3])]
+                if not any(C.inter(z, c) > 0.01 for c in cnt):
+                    gaps.append(b[0] - a[2])
+            if b[1] - a[3] > 0.4 and min(a[2], b[2]) - max(a[0], b[0]) > 0.3:
+                z = [max(a[0], b[0]), a[3], min(a[2], b[2]), b[1]]
+                if not any(C.inter(z, c) > 0.01 for c in cnt):
+                    gaps.append(b[1] - a[3])
+    F["galley_aisle"] = round(min(gaps), 2) if gaps else None
+    F["porch_door"] = [o["id"] for o in g_ops if o.get("exterior") and o["kind"] in ("door", "service_door") and o.get("new_v5")]
+    F["guest_transfer"] = wc_transfer(H, "ground", "Guest bath (dual-use)")
+    F["guest_level_shower"] = any(f["t"] == "shower" and any(C.inter(C.furn_rect(f), q) > 0 for q in (room(H, "ground", "Guest bath (dual-use)") or {"rects": []})["rects"])
+                                  for f in H["levels"]["ground"]["furniture"])
+    F["lofts_min_z"] = min((x.get("z", 0) for x in H.get("design", {}).get("lofts", [])), default=0)
+    F["s_store"] = max((v for (k, n), v in net.items() if k == "second" and "store" in n.lower()), default=0)
+    F["wardrobes_all"] = all(any(f["t"] == "wardrobe" and any(C.inter(C.furn_rect(f), q) > 0 for q in r["rects"])
+                                 for f in H["levels"][k]["furniture"]) for k in C.LEVELS for r in rooms_of(H, k, "bedroom"))
+    baths = [(k, r["name"]) for k in C.LEVELS for r in rooms_of(H, k, "bath")]
+    F["baths_windowless"] = [f"{k}/{n}" for k, n in baths
+                             if not any(o.get("exterior") and o["kind"] in ("window", "glass", "louvre")
+                                        and any(C.inter([o["rect"][0] - 0.2, o["rect"][1] - 0.2, o["rect"][2] + 0.2, o["rect"][3] + 0.2], q) > 0
+                                                for q in room(H, k, n)["rects"]) for o in H["levels"][k]["openings"])]
+    hall = room(H, "ground", "Hall (Brahmasthan)")
+    F["hall_glass"] = bool(hall) and any(o.get("exterior") and o["kind"] in ("window", "glass", "glass_door")
+                                         and any(C.inter([o["rect"][0] - 0.2, o["rect"][1] - 0.2, o["rect"][2] + 0.2, o["rect"][3] + 0.2], q) > 0
+                                                 for q in hall["rects"]) for o in g_ops)
+    F["n_bedrooms"] = len(F["bedrooms"])
+    F["n_baths"] = len(baths)
+    return F, D
+
+
+def vastu(H, F):
+    """Rows 1-17: (true-compass score, grid score, evidence)."""
+    def sh(lv, name):
+        r = room(H, lv, name)
+        return shares(r["rects"]) if r else ({}, {})
+
+    def bed_of(lv, name):
+        r = room(H, lv, name)
+        beds = [f for f in H["levels"][lv]["furniture"] if f["t"] == "bed" and r
+                and any(C.inter(C.furn_rect(f), q) > 0.5 * C.inter(C.furn_rect(f), C.furn_rect(f)) for q in r["rects"])]
+        return beds[0] if beds else None
+
+    V = {}
+    md = next(o for o in H["levels"]["ground"]["openings"] if o["kind"] == "main_door")
+    b = bearing(*centre(md["rect"]))
+    V[1] = (1, 1, f"Main door unchanged at true {b:.0f} deg ({sector(b)}), the exalted half of the door side; the owner's report reads it as uccha / true NE.")
+    V[2] = (0.5, 0.5, "Plot skew of 28 deg, fixed.")
+    kt, kg = sh("ground", "Kitchen")
+    V[3] = (1 if max(kt, key=kt.get) == "SE" else 0.75 if kt.get("SE", 0) >= 30 else 0.25,
+            1 if max(kg, key=kg.get) == "SE" else 0.5,
+            f"Kitchen true {kt} (grid {kg}).")
+    hob = next(f for f in H["levels"]["ground"]["furniture"] if f["t"] == "hob")
+    V[4] = (1 if hob.get("face") == "+y" else 0, 1 if hob.get("face") == "+y" else 0,
+            "Cook faces building E (true 118 deg, ESE) at the hob, as the owner's report proposes; a cook facing true E would stand at 28 deg to every wall.")
+    sinks = [f for f in H["levels"]["ground"]["furniture"] if f["t"] == "sink"
+             and any(C.inter(C.furn_rect(f), q) > 0 for q in room(H, "ground", "Kitchen")["rects"])]
+    hc = centre(C.furn_rect(hob))
+    krs = room(H, "ground", "Kitchen")["rects"]
+    tot = sum(abs(q[2] - q[0]) * abs(q[3] - q[1]) for q in krs)
+    kc = (sum(centre(q)[0] * abs(q[2] - q[0]) * abs(q[3] - q[1]) for q in krs) / tot,
+          sum(centre(q)[1] * abs(q[2] - q[0]) * abs(q[3] - q[1]) for q in krs) / tot)
+
+    def rel(a, c):
+        dx, dy = a[0] - c[0], a[1] - c[1]
+        e = dx * math.sin(math.radians(208)) + dy * math.sin(math.radians(118))
+        n = dx * math.cos(math.radians(208)) + dy * math.cos(math.radians(118))
+        return math.degrees(math.atan2(e, n)) % 360
+    hob_in_k = sector(rel(hc, kc))
+    sink_from_hob = [sector(rel(centre(C.furn_rect(s)), hc)) for s in sinks]
+    ok5 = hob_in_k in ("SE", "S", "E") and any(s in ("N", "NE", "NW") for s in sink_from_hob)
+    V[5] = (1 if ok5 else 0.5, 1 if ok5 else 0.5,
+            f"Hob is in the kitchen's true {hob_in_k}; the sink is to its true {', '.join(sink_from_hob)} ({math.dist(hc, centre(C.furn_rect(sinks[0]))):.2f} m apart)." if sinks else "No kitchen sink found.")
+    lv = H.get("design", {}).get("main_suite_level", "first")
+    ms = H.get("design", {}).get("main_suite", "Main bedroom")
+    mt, mg = sh(lv, ms)
+    bed = bed_of(lv, ms)
+    bsec = sector(bearing(*centre(C.furn_rect(bed)))) if bed else "-"
+    bgrid = grid_cell(*centre(C.furn_rect(bed))) if bed else "-"
+    major = max(mt, key=mt.get)
+    t6 = 1 if mt.get("SW", 0) >= 60 else 0.75 if (mt.get("SW", 0) >= 30 or bsec == "SW") else 0.5 if major in ("W", "S") else 0.25
+    g6 = 1 if mg.get("SW", 0) >= 60 else 0.75 if (mg.get("SW", 0) >= 30 or bgrid == "SW") else 0.5
+    V[6] = (t6, g6, f"Main bedroom true {mt}, bed at true {bsec} (grid {mg}, bed in grid {bgrid}). The true SW of the plan holds the stair; the owner's own report also puts the master suite in the grid SW (true W).")
+    lt, lg = sh("ground", "Living + dining")
+    V[7] = (1 if max(lt, key=lt.get) in ("N", "E", "NE") else 0.5, 1 if max(lg, key=lg.get) in ("N", "E", "NE") else 0.5,
+            f"Living + dining true {lt}; the true NE holds the foyer and the pooja; stair true SW, lift true SE.")
+    pt, pg = sh("ground", "Pooja")
+    V[8] = (1 if max(pt, key=pt.get) == "NE" else 0.75 if max(pt, key=pt.get) in ("N", "E") else 0.25,
+            1 if max(pg, key=pg.get) == "NE" else 0.5,
+            f"Pooja true {pt}; idols face building W, worshipper faces building E (true ESE); Bedroom 3 above, no WC.")
+    V[9] = (0.75, 0.75, "Centre is the open hall under the light-well; the stair's -x flight edge (x 6.62-6.92) clips the centre cell by about 1 m2. The centre is not a compass sector, so both readings agree.")
+    st, sg = sh("ground", "Stair")
+    V[10] = (1 if max(st, key=st.get) in ("S", "SW", "W") else 0, 1 if max(sg, key=sg.get) in ("S", "SW", "W") else 0,
+             f"Stair true {st} (grid {sg}), climbing clockwise.")
+    bad_t, bad_g, notes = [], [], []
+    for k in C.LEVELS:
+        for r in H["levels"][k]["rooms"]:
+            if r.get("use") in ("bath", "wc", "toilet", "powder"):
+                t, g = shares(r["rects"])
+                notes.append(f"{r['name']} {max(t, key=t.get)} {t[max(t, key=t.get)]}%")
+                if t.get("NE", 0) + t.get("SW", 0) >= 30:
+                    bad_t.append(r["name"])
+                if g.get("NE", 0) + g.get("SW", 0) + g.get("C", 0) >= 30:
+                    bad_g.append(r["name"])
+    V[11] = (1 if not bad_t else 0.5, 1 if not bad_g else 0.5,
+             "Toilets on the true compass: " + "; ".join(notes) + ". None in the NE, SW or centre"
+             + ("." if not bad_t else f" except {', '.join(bad_t)}.") + " Baths 3 and 4 straddle true E/SE (the report tolerates SE toilets with remedies).")
+    V[12] = (1, 1, "Checker: above the G hob is the F study (dry); above the pooja is Bedroom 3.")
+    park = [q for r in rooms_of(H, "ground", "parking") for q in (r.get("rects") or [])] or \
+           [f["rect"] for f in H["levels"]["ground"]["furniture"] if f["t"] == "car"]
+    pt_, pg_ = shares(park) if park else ({"-": 100}, {"-": 100})
+    pm = max(pt_, key=pt_.get)
+    V[13] = (1 if pm == "NW" else 0.75 if pt_.get("NW", 0) >= 30 else 0.5, 1 if max(pg_, key=pg_.get) == "NW" else 0.5,
+             f"Parking (unchanged) true {pt_}, grid {pg_}; vehicle entry on the N half of the W side.")
+    V[14] = (1 if max(lt, key=lt.get) in ("E", "W") else 0.75, 1,
+             f"Dining in the true E, {F['hob_to_table']} m walk from the hob, behind the jaali from the main door.")
+    V[15] = (1, 1, "Bed heads on building axes: guest bed to building S (true SSW), main bed and Bedrooms 3 and 4 to building E (true ESE).")
+    V[16] = (0.75, 0.75, "Overhead tank (true SW, 236 deg) and solar heater (true S) on the stair roof, heavy planters on the terrace. Held below 1: the fixed open terrace is at the true NW/W, and the SW top floor is lighter than intended.")
+    V[17] = (0.5, 0.5, "Setbacks and terrace fixed.")
+    return V
+
+
+def score(H, rev, design_path):
+    F, D = facts(H, design_path)
+    door_ok = not F["door_fail"]
+    gates_ok = F["gates"] >= 2
+    ln, lnet, lgross = F["lounge_F"]
+    R = {}
+    R["Circulation"] = (8.0 if door_ok and gates_ok and F["risers_ok"] else 7.5,
+        "Two straight flights per storey (10 + 9 risers of 160 mm, 280 mm treads, no winders; max 12 per flight met). The lift (1.10 x 1.40 car, 0.90 m doors) opens onto one landing per floor, each with a clear 1.5 m turning square and a self-closing gate at the head of the descending flight. "
+        + (f"The service route runs from the car porch ({', '.join(F['porch_door'])}, with an outside landing and steps) through the hall to the kitchen, never through the living room. " if F["porch_door"] else "")
+        + f"Every door has a clear 0.75 m approach on both sides and a clear swing (checker section 9). The first floor has no corridor. Against: the half-landing is 1.00 m deep (NBC Annex B advisory for private homes; the team kept 280 mm treads for the elderly owners).",
+        "Reviewer's 7.5 was for v5: the lift door faced an unguarded descending flight, and several doors were blocked (G-D2, G-D8 and others). v6 fixes both, and the checker now tests it, so +0.5.")
+    R["Privacy and zoning"] = (7.5,
+        "A jaali hides the living room from the main door. The guest suite locks off behind its lobby and has its own night door (G-D9). Bedrooms 3 and 4 are at the rear (true E). An S vestibule lets party guests use Bath 4 while Bedroom 4 stays shut. Service comes in from the porch. Against: the main bedroom takes the street balcony glass (F-G01, acoustic glazing) and sits under the S party terrace (the owner rules this minor: parties are rare, and a simple acoustic terrace build-up is enough). Bedroom 4 shares a floor with the party lounge.",
+        "Reviewer 7.0. B gives 7.5 because the owner has since ruled the terrace noise minor ('parties are very rare'), and that was the main mark against the SW suite. B does not go above 7.5: the street-balcony bedroom is still a real compromise.")
+    day_up = not F["baths_windowless"] and F["hall_glass"]
+    R["Daylight and ventilation"] = (8.0 if day_up else 7.5,
+        "Every habitable room has its own facade glass. The kitchen has " + f"{len(F['kitchen_windows'])} windows ({', '.join(F['kitchen_windows'])}) on two walls. The main bedroom has glass on two sides (F-G01, F-W11). Stack ventilation runs up the light-well to the roof lantern's opening vents. Against: "
+        + (f"{', '.join(n.split('/')[1] + ' (' + n.split('/')[0] + ')' for n in F['baths_windowless'])} has no window: a 0.3 m2 ceiling vent shaft to the terrace plus an extract fan (checker WARN on the NBC 8.2.5(b) shaft size). " if F["baths_windowless"] else "")
+        + "The lantern's upstand leaves little glazing over a 9 m well, so the G hall gets little daylight. The green slot is 0.9 m wide and mostly roofed.",
+        "Agree with the reviewer's 7.5: the lantern and slot claims were overstated, and the main bath has a duct, not a window.")
+    R["Space efficiency"] = (7.0,
+        f"The first floor has no corridor, and each landing doubles as the lift lobby. Four bedrooms of {', '.join(f'{v:.1f}' for v in F['bedrooms'].values())} m2 net. Main suite {F['suite']:.1f} m2 net (bedroom {F['bed_area']:.1f}). Against: {ln} is {lnet:.1f} m2 net ({lgross:.1f} gross of the light-well), and it includes a leg and a 1.33 m passage, so its seating area is smaller still. The light-well, slot and stair holes take floor on every level.",
+        "Agree with the reviewer's 7.0. Net of voids, the shared rooms are smaller than the gross labels suggested.")
+    stor_up = F["wardrobes_all"] and F["s_store"] >= 6 and F["lofts_min_z"] >= 2.2 - 1e-6
+    R["Storage"] = (7.5 if stor_up else 7.0,
+        f"Wardrobes in all four bedrooms. Lofts at {F['lofts_min_z']:.1f} m (clear of the 2.2 m headroom) over all four baths, the guest lobby, the dressing and the S vestibule. Under-stair joinery on G: a low store and 1.8 m shelving below the soffit. A walk-in closet with 0.4 m shelving. Linen, tea-pantry and book cupboards on F, a foyer shoe cabinet, kitchen talls, and a {F['s_store']:.1f} m2 laundry, bar pantry and store on S. Against: the main closet is a 0.9 m strip, and the kitchen pantry is a single tall unit.",
+        "Reviewer 7.0 for v5. B gives 7.5 for v6: the lofts moved to 2.2 m, the closet now works as a walk-in, and there is an S store room the as-drawn plan (5.0) lacked. B holds at 7.5 because the kitchen pantry shrank.")
+    age_up = F["guest_level_shower"] and F["guest_transfer"] >= 0.8 and door_ok
+    R["Flexibility and ageing in place"] = (8.0 if age_up else 7.5,
+        f"A lift serves all three floors (1.10 x 1.40 car, 0.90 m doors, 1.5 m turning squares). Every door on the main-suite route is >= 0.90 m. The G guest suite is the step-free fallback: a level shower with a fold-down seat, {F['guest_transfer']:.2f} m of transfer space beside the WC, and a sliding door straight from the bed (G-D9). Stair risers are 160 mm with gates. Against: the three main-entry steps are fixed. The porch door has three 127 mm steps and is not step-free. The half-landing is 1.00 m.",
+        "Reviewer 7.5 for v5, where the guest WC niche was 0.63 m and a transfer was impossible. In v6 the checker measures the transfer space and the door clearances, so +0.5.")
+    bath_up = not F["bath_nbc_fail"] and F["n_baths"] >= F["n_bedrooms"]
+    R["Bathrooms"] = (7.5 if bath_up else 7.0,
+        "Every bedroom has an en-suite. The guest bath is an accessible wet room and doubles as the visitors' WC. Bath 4 serves the party floor through its own vestibule. Baths 3 and 4 have the WC and basin in line, a level shower, and outward-opening doors. Every WC centreline is >= 0.40 m from its side wall, with >= 0.60 m clear in front. Against: the main bath relies on a 0.3 m2 vent shaft and a fan (an authority question). Bath 3 sits over the G living room (3.45 m2: a sunk, tanked slab whose soffit must stay above the living-room ceiling line).",
+        "Reviewer 7.0 for v5 (the WC facing the basin, the inward door hitting the WC, the guest WC niche, the windowless main bath). v6 fixes the layouts and adds the shaft, so +0.5. B does not go to 8.0, because the main bath still has no window.")
+    kit_up = (F["galley_aisle"] or 0) >= 0.9 - 1e-6 and (F["hob_to_table"] or 99) <= 4.0 and len(F["kitchen_windows"]) >= 2
+    R["Kitchen and service"] = (7.5 if kit_up else 7.0,
+        f"A closable wet kitchen ({F['kitchen_net']:.1f} m2 net), set up as a parallel galley with a {F['galley_aisle']} m aisle. The hob is in the SE corner with the cook facing building E, the sink is under G-W05, and the fridge and pantry talls stand on the lift wall. {len(F['kitchen_windows'])} windows on two walls. A 1.0 m servery strip leads to G-D2: the hob-to-table walk is {F['hob_to_table']} m (checker, with a 0.4 m body width). Deliveries and help come in from the car porch. Laundry is on S. Against: about 6.3 m2 of working galley against 13.8 m2 of kitchen plus utility as drawn, no wheelchair turn, and a single pantry unit. The owner allowed an open kitchen. The team kept it closed because its open side would be the open stair core, which would carry tadka smoke up to F and S.",
+        "Reviewer 7.0 for v5 (a 0.42 m scullery aisle, G-D2 blocked, the pantry blocking G-D7, a walk of about 7 m; B's checker measured 5.4 m). v6 fixes all four, so +0.5. B holds at 7.5 for the lost area.")
+    R["Outdoor connection"] = (6.5,
+        "Balcony, terrace and site are unchanged (fixed). The lift reaches the S party lounge and terrace, and a roof cat ladder serves the tank and the lantern. The G hall and landing look onto a planted wall in the light slot. Against: there is no ground-floor garden, the slot is 0.9 m wide and mostly roofed, and the owner's approval covers windows and a porch door only.",
+        "Agree with the reviewer's 6.5.")
+    rows = [{"k": r["k"], "a": r["a"], "r": r["r"], "d": R[r["k"]][0], "reviewer_v5": REVIEWER_V5.get(r["k"]),
+             "why_d": R[r["k"]][1], "vs_reviewer": R[r["k"]][2]} for r in rev["scores"]["rows"]]
+    V = vastu(H, F)
+    vrows = [{"n": i, "c": c["c"], "w": c["w"], "a": c["a"], "r": c["r"], "d": V[i][0], "d_grid": V[i][1], "why_d": V[i][2]}
              for i, c in enumerate(rev["vastu_checklist"]["rows"], 1)]
     W = sum(x["w"] for x in vrows)
     avg = lambda key: round(sum(x[key] for x in rows) / len(rows), 2)
     vt = lambda key: sum(x["w"] * x[key] for x in vrows)
+    keep = {k: v for k, v in F.items() if k not in ("net",)}
     return {
-        "checker": S, "facts": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in F.items()},
-        "rubric": {"rows": rows, "overall": {"a": avg("a"), "r": avg("r"), "d": avg("d")}},
-        "vastu": {"rows": vrows, "total_w": W, "a": vt("a"), "r": vt("r"), "d": vt("d"),
-                  "pct": {k: round(100 * vt(k) / W, 1) for k in "ard"},
+        "checker": F["checker"], "facts": keep, "net_areas_m2": F["net"],
+        "rubric": {"rows": rows, "overall": {"a": avg("a"), "r": avg("r"), "d": avg("d"),
+                                             "reviewer_v5": round(sum(REVIEWER_V5.values()) / 9, 2)}},
+        "vastu": {"method": "placement rows on true-compass 45-degree sectors from the plan centre (+x = 208 deg, +y = 118 deg); "
+                            "facing rows on the building's axes, as the owner's Andhra report does; grid (door side = N) secondary",
+                  "rows": vrows, "total_w": W, "a": vt("a"), "r": vt("r"), "d": vt("d"), "d_grid": vt("d_grid"),
+                  "pct": {k: round(100 * vt(k) / W, 1) for k in ("a", "r", "d", "d_grid")},
+                  "reviewer_true": 97.5,
                   "deviations": [
-                      "Row 2: the 28 deg skew is a site condition; the grid reads the door side as N.",
-                      "Row 9: the stair's -x lane clips the centre cell by 0.30 m. Remedy: keep the hall and light-well open, with no column, pillar or heavy furniture in the centre.",
-                      "Row 16: the open SW terrace at the top is fixed. Remedy (in the design): tank and solar heater over the stair roof (S/SW); heavy planters on the SW terrace; nothing heavy on the NE roof.",
-                      "Row 17: setbacks and terrace are fixed."] + (
-                      ["Row 6: the enlarged main bedroom spreads beyond the SW. Remedy: keep the bed, the safe and the heaviest furniture in the SW corner."] if v6 < 1 else [])},
+                      "Row 2: the 28 deg skew is a site condition.",
+                      "Row 6: on the true compass the main bedroom is mostly W/NW, because the plan's true SW is the stair. The owner chose this suite position (Option M). Remedy: keep the bed, the locker and the heaviest furniture in the room's SW corner.",
+                      "Row 9: the stair's -x lane clips the centre cell by about 1 m2. Keep the hall open, with no column or heavy furniture in the centre.",
+                      "Row 16: the open terrace at the top (true NW/W) is fixed. The tank and solar heater sit on the stair roof (true SW/S); there are heavy planters on the terrace and nothing heavy on the NE roof.",
+                      "Row 17: setbacks and terrace are fixed."]},
     }
 
 
 def markdown(out, title):
     o = out["rubric"]["overall"]
     v = out["vastu"]
+    f = out["facts"]
     L = [f"# Scores: {title}", "",
-         "Scored by Architect B with `CAD/3D/tools/redesign_scores.py` on the `review.json` rubric. a = as drawn, r = light-touch, d = redesign. "
-         f"Checker on this design: `{out['checker']}`.", "",
-         "| Criterion | As drawn | Light-touch | Redesign | Evidence (redesign) |", "|---|---|---|---|---|"]
-    L += [f"| {x['k']} | {x['a']} | {x['r']} | **{x['d']}** | {x['why_d']} |" for x in out["rubric"]["rows"]]
-    L += [f"| **Overall (plain average)** | {o['a']} | {o['r']} | **{o['d']}** | |", "",
+         "Scored by Architect B with `CAD/3D/tools/redesign_scores.py` on the `review.json` rubric. a = as drawn, r = light-touch, d = this redesign (v6). "
+         "The reviewer column is the adversarial reviewer's score for v5 as drawn (team/REVIEW_43e285b.md). "
+         f"Checker on this design: `{out['checker']}`. Areas are net of voids and stair openings (check_redesign measure), unless marked gross.", "",
+         "| Criterion | As drawn | Light-touch | Reviewer (v5) | Redesign v6 | Evidence (v6) | Against the reviewer |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {x['k']} | {x['a']} | {x['r']} | {x['reviewer_v5']} | **{x['d']}** | {x['why_d']} | {x['vs_reviewer']} |" for x in out["rubric"]["rows"]]
+    L += [f"| **Overall (plain average)** | {o['a']} | {o['r']} | {o['reviewer_v5']} | **{o['d']}** | | The reviewer estimated about 7.6 after fixes. B's {o['d']} is " + ("below" if o['d'] < 7.6 else "at or above") + " that: B takes no credit on Daylight, Space or Outdoor. |", "",
           f"## Vastu (owner's 17-point checklist, {v['total_w']} points)", "",
-          f"As drawn {v['a']}/{v['total_w']} ({v['pct']['a']}%), light-touch {v['r']}/{v['total_w']} ({v['pct']['r']}%), redesign **{v['d']}/{v['total_w']} ({v['pct']['d']}%)**.", "",
-          "| # | Check | Weight | a | r | d | Evidence |", "|---|---|---|---|---|---|---|"]
-    L += [f"| {x['n']} | {x['c']} | {x['w']} | {x['a']} | {x['r']} | **{x['d']}** | {x['why_d']} |" for x in v["rows"]]
+          f"Method: {v['method']}.", "",
+          f"As drawn {v['a']}/{v['total_w']} ({v['pct']['a']}%), light-touch {v['r']}/{v['total_w']} ({v['pct']['r']}%). "
+          f"Redesign v6: **{v['d']}/{v['total_w']} ({v['pct']['d']}%) on the true compass**, and {v['d_grid']}/{v['total_w']} ({v['pct']['d_grid']}%) on the building grid (secondary). "
+          f"The reviewer got {v['reviewer_true']} on the true compass for v5. The relay has no per-row table, so the 1-point gap can't be traced. B's rows are below: row 6 drops to 0.5 (the bedroom is true W/NW), and every other placement row is unchanged by the switch.", "",
+          "| # | Check | Weight | a | r | d (true) | d (grid) | Evidence |", "|---|---|---|---|---|---|---|---|"]
+    L += [f"| {x['n']} | {x['c']} | {x['w']} | {x['a']} | {x['r']} | **{x['d']}** | {x['d_grid']} | {x['why_d']} |" for x in v["rows"]]
     L += ["", "### Deviations and remedies", ""] + [f"- {s}" for s in v["deviations"]]
+    L += ["", "## Facts used", "",
+          f"- Bedrooms (net m2): " + ", ".join(f"{k.split('/')[1]} {a:.1f}" for k, a in f["bedrooms"].items()),
+          f"- Main suite net {f['suite']} m2. {f['lounge_F'][0]} {f['lounge_F'][1]:.1f} m2 net ({f['lounge_F'][2]:.1f} gross of the light-well).",
+          f"- Kitchen {f['kitchen_net']:.1f} m2 net, galley aisle {f['galley_aisle']} m, hob to table {f['hob_to_table']} m, windows {', '.join(f['kitchen_windows'])}.",
+          f"- Guest bath: level shower {'yes' if f['guest_level_shower'] else 'no'}, transfer space beside the WC {f['guest_transfer']} m.",
+          f"- Baths without an outside window: {', '.join(n.split('/')[1] + ' (' + n.split('/')[0] + ' floor)' for n in f['baths_windowless']) or 'none'}.",
+          f"- Checker WARNs: " + "; ".join(w[7:120] for w in f["warns"])]
     return "\n".join(L) + "\n"
 
 
@@ -205,43 +400,32 @@ def main(argv=None):
     ap.add_argument("--design", default=str(ROOT / "house_redesign.json"))
     ap.add_argument("--out-json", default=str(ROOT / "team" / "scores.json"))
     ap.add_argument("--out-md", default=str(ROOT / "team" / "scores.md"))
-    ap.add_argument("--title", default="redesign vs as drawn and light-touch")
-    ap.add_argument("--option", action="append", default=[], metavar="NAME=FILE",
-                    help="also score a variant and add a side-by-side section (e.g. S=house_redesign_option_S.json)")
+    ap.add_argument("--title", default="redesign v6 vs as drawn, light-touch and the reviewer")
+    ap.add_argument("--compare", metavar="NAME=FILE", help="score another version by the same rules and add a one-row comparison "
+                    "(e.g. v5=<file from git show 43e285b:CAD/3D/source/review/house_redesign.json>)")
     a = ap.parse_args(argv)
     H = json.loads(pathlib.Path(a.design).read_text(encoding="utf-8"))
-    base = json.loads((ROOT.parent / "house.json").read_text(encoding="utf-8"))
     rev = json.loads((ROOT / "review.json").read_text(encoding="utf-8"))
-    out = score(H, base, rev, a.design)
+    out = score(H, rev, a.design)
     out["about"] = ("Scores for " + pathlib.Path(a.design).name + " (Architect B). a = as drawn, r = light-touch revision, d = redesign. "
                     "Rules for the judgement calls are in the docstring of CAD/3D/tools/redesign_scores.py.")
     md = markdown(out, a.title)
-    out["options"] = {}
-    for spec in a.option:
-        name, path = spec.split("=", 1)
-        Ho = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-        so = score(Ho, base, rev, path)
-        diff = [{"k": x["k"], "base": x["d"], name: y["d"], "why": y["why_d"]}
-                for x, y in zip(out["rubric"]["rows"], so["rubric"]["rows"]) if x["d"] != y["d"]]
-        vdiff = [{"n": x["n"], "c": x["c"], "base": x["d"], name: y["d"], "why": y["why_d"]}
-                 for x, y in zip(out["vastu"]["rows"], so["vastu"]["rows"]) if x["d"] != y["d"] or x["n"] in (6, 7)]
-        fb, fo = out["facts"], so["facts"]
-        summ = (f"Main suite {fo['suite']:.1f} m2 (base {fb['suite']:.1f}); first-floor day room {fo['lounge'][0]} "
-                f"{fo['lounge'][1]:.1f} m2 (base {fb['lounge'][0]} {fb['lounge'][1]:.1f}); park corner glass to the "
-                + ("main bedroom." if fo["corner_to_bed"] else "day room."))
-        out["options"][name] = {"file": path, "checker": so["checker"], "summary": summ, "facts": fo,
-                                "rubric_overall": so["rubric"]["overall"]["d"], "vastu": so["vastu"]["d"],
-                                "vastu_pct": so["vastu"]["pct"]["d"], "rubric_rows_that_differ": diff, "vastu_rows": vdiff,
-                                "rubric_rows": so["rubric"]["rows"], "vastu_all_rows": so["vastu"]["rows"]}
-        md += (f"\n## Option {name}\n\nScored by the same rules on `{pathlib.Path(path).name}`. {summ} Checker: `{so['checker']}`.\n\n"
-               f"| Criterion | Base | Option {name} | Evidence (option {name}) |\n|---|---|---|---|\n"
-               + "".join(f"| {d['k']} | {d['base']} | {d[name]} | {d['why']} |\n" for d in diff)
-               + f"| **Overall** | **{out['rubric']['overall']['d']}** | **{so['rubric']['overall']['d']}** | |\n"
-               + "".join(f"| Vastu row {d['n']} ({d['c']}) | {d['base']} | {d[name]} | {d['why']} |\n" for d in vdiff)
-               + f"| **Vastu total** | **{out['vastu']['d']}/114 ({out['vastu']['pct']['d']}%)** | **{so['vastu']['d']}/114 ({so['vastu']['pct']['d']}%)** | |\n")
+    if a.compare:
+        name, path = a.compare.split("=", 1)
+        so = score(json.loads(pathlib.Path(path).read_text(encoding="utf-8")), rev, path)
+        out["compare"] = {"name": name, "checker": so["checker"], "overall": so["rubric"]["overall"]["d"],
+                          "rows": {x["k"]: x["d"] for x in so["rubric"]["rows"]}, "vastu_true": so["vastu"]["d"],
+                          "vastu_grid": so["vastu"]["d_grid"]}
+        md += (f"\n## Same rules on {name}\n\nAs a check on the rules: scored the same way, {name} gets **{so['rubric']['overall']['d']}** "
+               f"(reviewer {out['rubric']['overall']['reviewer_v5']}), checker `{so['checker']}`. Rows: "
+               + ", ".join(f"{x['k']} {x['d']}" for x in so["rubric"]["rows"])
+               + ". Rows that differ from the reviewer's: "
+               + (", ".join(f"{x['k']} {x['d'] - REVIEWER_V5[x['k']]:+.1f}" for x in so["rubric"]["rows"] if x["d"] != REVIEWER_V5.get(x["k"])) or "none")
+               + " (Privacy reflects the owner's later ruling that terrace noise is minor).\n")
     pathlib.Path(a.out_json).write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     pathlib.Path(a.out_md).write_text(md, encoding="utf-8")
-    print(out["checker"], "| rubric", out["rubric"]["overall"], "| vastu", out["vastu"]["d"], out["vastu"]["pct"]["d"], "|", out["facts"])
+    print(out["checker"], "| rubric", out["rubric"]["overall"], "| vastu true", out["vastu"]["d"], out["vastu"]["pct"]["d"],
+          "| grid", out["vastu"]["d_grid"])
 
 
 if __name__ == "__main__":
