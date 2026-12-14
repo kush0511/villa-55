@@ -87,6 +87,20 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
   - Opening it does not change its 2.1 m width.
   - Its only open side is the landing, which is the open stair and light-well. Tadka smoke and smell would be drawn up the stack-ventilated core into F and S.
   - So the hob stays behind a door. The hob is also out of view of the main door, because the lift blocks the sightline.
+- **The coordinator's open-kitchen scheme (show kitchen with island open to living/dining, closable scullery with the hob in the SE), checked by A, B and C after 69a09c5 and rejected:**
+  - *Island or peninsula in the living/dining (16.3 m², 3.54 m wide).* A 0.6 m peninsula on the lift wall plus a 0.9 m aisle pushes the table to x 3.3–4.3. That costs about 2.9 m² and the table for 10, and leaves about 1.1 m for the sofas. It has no hob, so it is a counter, not a kitchen.
+  - *Swap the lift and kitchen bands.*
+    - The leftover scullery is 1.07 m deep, which is unusable, so the hob goes into the open room.
+    - G-W05, G-W08 and G-W09 are lost or stranded.
+    - On S the shaft runs through the open-air passage.
+    - The lift's 1.5 m square hits the stair foot.
+    - The lift door collides with F-D6 and S-D3.
+    - The study drops to about 7.4 m².
+    - B scores it about 7.28 against 7.44 (Kitchen 7.0, Storage 7.0), with Vastu unchanged at 98.5.
+  - *Counter in the 1.0 m servery strip.* It leaves a 0.4 m aisle, which is the v5 B1 fault.
+  - *Island in the hall.* It breaks the Brahmasthan (Vastu row 9).
+  - *Taking the guest wing.* It loses the 4th bedroom.
+  - Root cause: the lift shaft sits between the only 2.1 m kitchen band and the dining room. v6 is unchanged.
 - **The reviewer's lift shift to x 4.9–6.8, checked and rejected.** It would make a 2.97 m-wide kitchen, about 2.5 m² more. But:
   - F/S: the lift would land on Bath 3 and Bath 4 and on Bedroom 3's leg, and the lift landing would need x 5.1–5.76 of Bedroom 3. Bedrooms 3 and 4 would drop to about 11 and 9.5 m². Baths 3 and 4 would lose their stacked position, and the only free spot behind the lift is over the kitchen strip, which is a FAIL.
   - G: the living + dining would lose about 1.8 m².
