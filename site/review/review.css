@@ -158,3 +158,44 @@
 .rv-gloss dd { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
 .rv-sources { max-width: 860px; margin-top: 28px; }
 .foot a { color: var(--gold); }
+
+/* redesign page (redesign.html) */
+.rd-lede p { margin: 18px 0 0; }
+.rd-beds { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+@media (min-width: 640px) { .rd-beds { grid-template-columns: 1fr 1fr; } }
+.rd-beds li { padding: 12px 14px; background: var(--bg-2); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.rd-beds b { display: block; font: 400 20px/1.25 var(--serif); color: var(--ink); }
+.rd-key-l, .rd-bar-l { background: #d9a77f; }
+.rd-key-l { margin-left: 10px; }
+.rd-bars { height: 28px; gap: 3px; }
+.rd-bars .rv-bar { height: 6px; }
+.rd-score { grid-template-columns: 1fr 120px 76px; }
+.rd-score-n b { color: var(--terra); }
+.rd-score-n small { display: block; color: var(--muted); font: 12px/1.2 var(--sans); }
+.rd-floor h3 { margin-bottom: 18px; }
+.rd-floor .rv-fig { max-width: 1100px; }
+.rd-floor .rv-notes { columns: 1; }
+@media (min-width: 1000px) { .rd-floor .rv-notes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; } }
+.rd-pair, .rd-vgrid { display: grid; gap: 40px; }
+@media (min-width: 1000px) { .rd-pair { grid-template-columns: 1fr 1.3fr; gap: 56px; } }
+@media (min-width: 760px) { .rd-vgrid { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+.rd-toc { margin: 0 0 24px; }
+.rd-why { max-width: 900px; }
+.rd-why .rd-h3 { margin: 48px 0 14px; font-size: clamp(26px, 3.2vw, 34px); scroll-margin-top: 80px; }
+.rd-why .rd-h3:first-child { margin-top: 8px; }
+.rd-why .rd-h4 { margin: 28px 0 10px; font: 600 18px/1.35 var(--sans); }
+.rd-why ol { margin: 0 0 14px; padding-left: 22px; }
+.rd-why li { font-size: 16px; }
+.rd-why li > p { margin: 0 0 8px; }
+.rd-why li ul, .rd-why li ol { margin: 8px 0 4px; }
+.rd-tablewrap { margin: 14px 0 22px; overflow-x: auto; }
+.rd-table { background: #fff; border-radius: 10px; }
+.rd-table td, .rd-table th { font-size: 14px; line-height: 1.5; }
+@media (max-width: 699px) {
+  .rd-table tr { grid-template-columns: 1fr; padding: 12px 10px; }
+  .rd-table td[data-h] { grid-column: 1; }
+}
+.rv-banner { margin-top: 28px; padding: 16px 20px; border-radius: var(--radius); background: var(--dark); color: #f3ece2; max-width: 760px; }
+.rv-banner p { margin: 0; font-size: 15.5px; }
+.rv-banner a { color: var(--gold); font-weight: 600; }
+@media (max-width: 699px) { .rd-table td:empty { display: none; } }

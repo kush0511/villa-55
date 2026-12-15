@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Build the Villa 55 website (a static site: hero, 360-degree walkthrough, gallery, plans, specs),
-plus the architecture review page (review.html).
+plus the architecture review page (review.html) and the redesign page (redesign.html).
 
     python3 CAD/3D/tools/build_site.py                 # -> site/dist
     python3 CAD/3D/tools/build_site.py --out ../villa55-site
@@ -14,6 +14,7 @@ Inputs (all read, nothing here is edited):
   CAD/3D/source/house.json   walls/rooms for hotspots and the minimap; source/plans/*.png
   CAD/3D/renders/{exterior,interiors,views}/*.jpg   stills for the hero and gallery
   site/review/page.html + CAD/3D/source/review/*      the review page; drawings by tools/review_drawings.py
+  site/review/redesign.html + source/review/redesign/  the redesign page (tools/redesign_page.py)
 
 Output: a self-contained folder that works from any URL path (all links are relative), e.g. GitHub
 Pages under https://<user>.github.io/<repo>/, or pushed as-is to a separate public repository.
@@ -344,6 +345,8 @@ def facts(house, tour):
 # ------------------------------------------------------------------------------------- review
 
 REVIEW_TEMPLATE = "review/page.html"   # site/review/page.html -> review.html (not copied as is)
+REDESIGN_TEMPLATE = "review/redesign.html"   # site/review/redesign.html -> redesign.html (not copied as is)
+TEMPLATES = ("index.html", REVIEW_TEMPLATE, REDESIGN_TEMPLATE)
 
 
 def build_review(b, built):
@@ -366,6 +369,21 @@ def build_review(b, built):
     page = page.replace("{{BUILT}}", built)
     (b.out / "review.html").write_text(page, encoding="utf-8")
     b.log(f"review page: {len(svgs)} drawings")
+    return page
+
+
+def build_redesign(b, built):
+    """The redesign page: the team's drawings (CAD/3D/source/review/redesign/*.svg) and RATIONALE.md."""
+    import redesign_page as rp
+    for src in rp.svg_files():
+        b.copy(src, f"img/redesign/{src.name}")
+    page = (SITE / REDESIGN_TEMPLATE).read_text(encoding="utf-8")
+    page = rp.render_page(page, lambda n: b.url(f"img/redesign/{n}.svg"))
+    page = page.replace("{{V:site.css}}", b.url("assets/site.css").split("?v=")[1])
+    page = page.replace("{{V:review.css}}", b.url("review/review.css").split("?v=")[1])
+    page = page.replace("{{BUILT}}", built)
+    (b.out / "redesign.html").write_text(page, encoding="utf-8")
+    b.log(f"redesign page: {len(rp.svg_files())} drawings")
     return page
 
 
@@ -426,7 +444,7 @@ def main(argv=None):
         rel = src.relative_to(SITE)
         if src.is_dir() or rel.parts[0] in ("dist",) or src.name.startswith(".") and src.name != ".nojekyll":
             continue
-        if rel.as_posix() in ("index.html", REVIEW_TEMPLATE):
+        if rel.as_posix() in TEMPLATES:
             continue
         b.copy(src, rel.as_posix())
     for src in (ROOT3D / "tour" / "lib").iterdir():
@@ -459,17 +477,18 @@ def main(argv=None):
     page = page.replace("{{FIRST}}", html.escape(tour["first"]))
     (out / "index.html").write_text(page, encoding="utf-8")
     review_page = build_review(b, built)
+    redesign_page = build_redesign(b, built)
 
     written = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
     referenced = set()
-    for u in re.findall(r'"((?:panos|img|lib|assets|review)/[^"?]+)', js + page + review_page):
+    for u in re.findall(r'"((?:panos|img|lib|assets|review)/[^"?]+)', js + page + review_page + redesign_page):
         referenced.add(u)
-    for f in ("index.html", "review.html", "robots.txt", ".nojekyll", MARKER, "assets/data.js"):
+    for f in ("index.html", "review.html", "redesign.html", "robots.txt", ".nojekyll", MARKER, "assets/data.js"):
         referenced.add(f)
     referenced |= {f"lib/{p.name}" for p in (ROOT3D / "tour" / "lib").iterdir() if p.is_file()}
     referenced |= {r.relative_to(SITE).as_posix() for r in SITE.rglob("*")
                    if r.is_file() and "dist" not in r.relative_to(SITE).parts and not r.name.startswith(".")
-                   and r.relative_to(SITE).as_posix() != REVIEW_TEMPLATE}
+                   and r.relative_to(SITE).as_posix() not in TEMPLATES[1:]}
     missing = [u for u in referenced if u not in written]
     if missing:
         sys.exit(f"build error, referenced but not written: {missing[:10]}")
