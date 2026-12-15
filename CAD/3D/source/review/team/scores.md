@@ -1,6 +1,6 @@
 # Scores: redesign vs as drawn, light-touch and the reviewer
 
-Scored by Architect B with `CAD/3D/tools/redesign_scores.py` on the `review.json` rubric. a = as drawn, r = light-touch, d = this redesign. The reviewer column is the adversarial reviewer's per-row score for v6 after fixes (relayed by the coordinator). Checker on this design: `SUMMARY: 190 pass, 6 warn, 0 fail, 42 info`. Areas are net of voids and stair openings (check_redesign measure), unless marked gross.
+Scored by Architect B with `CAD/3D/tools/redesign_scores.py` on the `review.json` rubric. a = as drawn, r = light-touch, d = this redesign. The reviewer column is the adversarial reviewer's per-row score for v6 after fixes (relayed by the coordinator). Checker on this design: `SUMMARY: 195 pass, 6 warn, 0 fail, 42 info`. Areas are net of voids and stair openings (check_redesign measure), unless marked gross.
 
 | Criterion | As drawn | Light-touch | Reviewer (v6 after fixes) | Redesign | Evidence | Against the reviewer |
 |---|---|---|---|---|---|---|
@@ -60,4 +60,4 @@ As drawn 55.5/114 (48.7%), light-touch 87.0/114 (76.3%). Redesign: **98.5/114 (8
 
 ## Same rules on v6
 
-As a check on the rules: scored the same way, v6 gets **7.17** (reviewer 7.17), checker `SUMMARY: 185 pass, 7 warn, 4 fail, 42 info`. Rows: Circulation 7.5, Privacy and zoning 7.5, Daylight and ventilation 7.5, Space efficiency 7.0, Storage 7.0, Flexibility and ageing in place 7.5, Bathrooms 7.0, Kitchen and service 7.0, Outdoor connection 6.5. Rows that differ from the reviewer's: none.
+As a check on the rules: scored the same way, v6 gets **7.17** (reviewer 7.17), checker `SUMMARY: 189 pass, 7 warn, 5 fail, 42 info`. Rows: Circulation 7.5, Privacy and zoning 7.5, Daylight and ventilation 7.5, Space efficiency 7.0, Storage 7.0, Flexibility and ageing in place 7.5, Bathrooms 7.0, Kitchen and service 7.0, Outdoor connection 6.5. Rows that differ from the reviewer's: none.

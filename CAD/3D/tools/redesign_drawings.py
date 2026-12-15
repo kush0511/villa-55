@@ -77,7 +77,7 @@ EXTRA_CSS = """
 .rd-sunh{fill:#d9a232}.rd-house{fill:#f4eee4;stroke:#2b2621;stroke-width:2}
 .rd-sitelab{font-size:26px;fill:#4b443c;text-anchor:middle;dominant-baseline:central;font-style:italic}
 .rd-light{fill:#ffe9a6;fill-opacity:.55;stroke:#d9a232;stroke-width:2}
-.rd-shaft{fill:#d7e7f2;stroke:#2b2621;stroke-width:2.5}.rd-shaft2{fill:none;stroke:#2b2621;stroke-width:2.5}.rd-shaftc{fill:#d7e7f2;fill-opacity:.45;stroke:#4f86b4;stroke-width:2.5;stroke-dasharray:10 6}.rd-stack{fill:#6f665c;stroke:#2b2621;stroke-width:2}.rd-gate{fill:none;stroke:#b0603b;stroke-width:4}.rd-ladder{fill:#e9e2d6;stroke:#2b2621;stroke-width:2;stroke-dasharray:6 4}
+.rd-shaft{fill:#d7e7f2;stroke:#2b2621;stroke-width:2.5}.rd-shaft2{fill:none;stroke:#2b2621;stroke-width:2.5}.rd-shaftc{fill:#d7e7f2;fill-opacity:.45;stroke:#4f86b4;stroke-width:2.5;stroke-dasharray:10 6}.rd-screen{fill:#4f86b4;stroke:#4f86b4;stroke-width:4}.rd-stack{fill:#6f665c;stroke:#2b2621;stroke-width:2}.rd-gate{fill:none;stroke:#b0603b;stroke-width:4}.rd-ladder{fill:#e9e2d6;stroke:#2b2621;stroke-width:2;stroke-dasharray:6 4}
 .rd-wog{fill:#cfe3f1;stroke:#4f86b4;stroke-width:2}.rd-skyl{fill:none;stroke:#4f86b4;stroke-width:3;stroke-dasharray:4 4}
 """
 CSS = (rd.CSS + EXTRA_CSS).replace("\n", "")
@@ -194,9 +194,15 @@ def measured(h):
             q = L.sub[kk]
             if q >= 0 and not L.hole[kk]:
                 cnt[q] = cnt.get(q, 0) + 1
+        per_region = {}
+        for r in D.rooms[key]:
+            if r["label"]:
+                per_region[r["label"]] = per_region.get(r["label"], 0) + 1
         for i, r in enumerate(D.rooms[key]):
             if r["label"]:
                 out["area"][(key, r["name"])] = cnt.get(i, 0) * C.CELL
+                if per_region[r["label"]] > 1:
+                    out.setdefault("open", set()).add((key, r["name"]))
     rep = C.Report()
     try:
         C.check_stairs(rep, D)
@@ -365,7 +371,7 @@ def draw_room_labels(cv, h, key, o=None, zones=False, clip=None, label_at=None):
         ov = (label_at or {}).get(r["name"])
         x, y = ov[:2] if ov else label_point(r)
         name = ov[2] if ov and len(ov) > 2 else rd.SHORT.get(r["name"], r["name"])
-        lines = rd.wrap(name)
+        lines = name.split("\n") if "\n" in name else rd.wrap(name)
         if not label_fits(x, y, lines, clip):
             continue
         small = rs and (union_area(rs) < 3.0 or r.get("use") in ("slot", "void"))
@@ -382,11 +388,13 @@ def draw_room_labels(cv, h, key, o=None, zones=False, clip=None, label_at=None):
             if stair:
                 if dims:
                     cv.text(x, yy, dims + " m", "rd-area")
-            elif dims:
-                cv.text(x, yy, dims + " m", "rd-area")
-                cv.text(x, yy - dy * 0.85, f"{a:.1f} m²", "rd-area")
             else:
-                cv.text(x, yy, f"{a:.1f} m²", "rd-area")
+                tilde = "~" if (key, r["name"]) in measured(h).get("open", set()) else ""
+                if dims:
+                    cv.text(x, yy, dims + " m", "rd-area")
+                    cv.text(x, yy - dy * 0.85, f"{tilde}{a:.1f} m²", "rd-area")
+                else:
+                    cv.text(x, yy, f"{tilde}{a:.1f} m²", "rd-area")
         if zones and o is not None and rs:
             b = bbox(rs)
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
@@ -526,6 +534,9 @@ def draw_steps(cv, h, key):
             lab = (vs.get("short") or "shaft above") if key == "first" else "rooflight box"
             cv.text(c[0], c[1], lab, "rv-small", ' dominant-baseline="central" style="font-size:18px;font-weight:600"')
     for f in h["levels"][key].get("furniture", []):
+        if f.get("t") == "screen" and f.get("rect"):
+            cv.rect(f["rect"], "rd-screen")
+    for f in h["levels"][key].get("furniture", []):
         if f.get("t") == "stack" and f.get("rect"):
             cv.rect(f["rect"], "rd-stack")
             x0, y0, x1, y1 = f["rect"]
@@ -589,11 +600,14 @@ def compare_svg(house, red, review, notes, key):
     for ln in wrap_text(sub or std, int((2 * pw + 20) / 14)):  # 26 px text: about 13-14 px per character
         doc.text(20, y, ln, "rd-sub")
         y += 34
-    note = "Areas are measured inside the walls, net of the light-well and stair openings (check_redesign.py)."
+    note = ("Areas (check_redesign.py): enclosed rooms are measured inside the walls, net of voids and stair openings; "
+            "~ marks a zone of an open plan, the checker's split of one open region by its declared zones.")
     if fch:
         note = "Dashed boxes mark the owner-approved new openings: " + ", ".join(o["id"] for o in fch) + ". " + note
-    doc.text(20, y, note, "rd-sub", ' style="font-size:20px"')
-    top = y + 48
+    for ln in wrap_text(note, int((2 * pw + 20) / 11)):
+        doc.text(20, y, ln, "rd-sub", ' style="font-size:20px"')
+        y += 28
+    top = y + 20
     doc.text(20, top, "As drawn (developer, 11.02.2026)", "rd-noteh")
     doc.text(pw + 80, top, "Redesign (team A/B/C)", "rd-noteh")
     h = doc.panel(left.parts, vb, 20, top + 15, pw)

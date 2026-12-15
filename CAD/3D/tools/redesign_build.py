@@ -170,7 +170,7 @@ def ground():
             near="Kitchen: +x window by the entry, clear of the developer's pipe niche at y 11.02-12.02; "
                  "external louvre (SSW sun)"),
         ext("G-W09", [6.05, 12.966, 7.50, 13.117], "x", sill=1.05, head=2.10,
-            near="Scullery / utility: +y window over the sink; cross-ventilation with G-W05 and G-W08"),
+            near="Kitchen servery strip: +y window; cross-ventilation with G-W05 (over the sink) and G-W08"),
     ]
     rooms = [
         room("Foyer", [2.60, 7.90], "foyer", [[1.82, 5.10, 3.47, 8.85]]),
@@ -217,7 +217,8 @@ def ground():
         {"t": "planter", "rect": [9.40, 5.15, 9.75, 7.50], "label": "green wall"},
         {"t": "bed", "rect": [7.82, 2.05, 9.75, 3.85], "head": "+x"},
         {"t": "wardrobe", "rect": [6.95, 1.40, 7.55, 2.25]},
-        {"t": "wardrobe", "rect": [6.95, 3.25, 7.55, 3.90]},
+        # (v8) no wardrobe at the bed foot's +y end: its storage is the loft over the entry strip, leaving a 0.9 m
+        # route (x 6.92-7.82) from the bed's +y side to G-D9
         # accessible guest bath: WC on the +x wall facing N, 0.54 m off the -y wall, 1.22 m clear transfer space on
         # its +y side (also the approach to G-D9); level shower with fold-down seat in the -x/-y corner;
         # wall-hung basin on the -x wall of the main space (0.75 m clear in front); the -x leg is the G-W04 window bay
@@ -297,7 +298,9 @@ def first():
         {"t": "wardrobe", "rect": [4.92, 3.95, 5.50, 4.85]},
         {"t": "wardrobe", "rect": [6.50, 4.27, 7.20, 4.85]},
         {"t": "wardrobe", "rect": [8.89, 6.02, 9.29, 6.64], "label": "shelving 0.4 deep; the strip is a walk-in closet"},
-        {"t": "shower", "rect": [2.52, 3.80, 3.55, 4.85], "label": "level shower, fixed 0.8 m glass walk-in screen"},
+        {"t": "shower", "rect": [2.52, 3.80, 3.55, 4.85], "label": "level shower"},
+        {"t": "screen", "rect": [3.52, 4.05, 3.55, 4.85], "h": 2.0,
+         "label": "fixed 0.8 m glass screen (walk-in from y 3.80-4.05; basin standing space kept)"},
         {"t": "wc", "rect": [4.15, 4.21, 4.80, 4.59], "face": "-x"},
         {"t": "sink", "rect": [2.60, 3.00, 3.10, 3.45], "face": "+y", "label": "wall-hung, knee space"},
         {"t": "sofa", "rect": [1.15, 1.45, 3.10, 2.00], "label": "window seat"},
@@ -465,6 +468,8 @@ def build():
         "lofts": [
             {"level": "ground", "over": "Guest bath (dual-use)", "rect": [4.97, 1.35, 6.77, 3.30], "z": 2.2},
             {"level": "ground", "over": "Guest anteroom", "rect": [5.72, 3.45, 6.77, 4.951], "z": 2.2},
+            {"level": "ground", "over": "Guest bedroom entry strip (replaces a wardrobe; G-D6 head 2.1)",
+             "rect": [6.92, 3.25, 7.82, 4.951], "z": 2.2},
             {"level": "first", "over": "Main bath (clear of the vent shaft)", "rect": [SHAFT[2], 3.00, 4.80, 4.87], "z": 2.2},
             {"level": "first", "over": "Dressing", "rect": [8.87, 5.10, 9.77, 6.665], "z": 2.2},
             {"level": "first", "over": "Bath 3", "rect": [4.00, 11.00, 5.76, 12.45], "z": 2.2},
@@ -476,7 +481,7 @@ def build():
              "open_to_sky": True, "serves": "Main bath", "opening": "F-V1", "area_m2": SHAFT_AREA,
              "min_side": round(min(SHAFT[2] - SHAFT[0], SHAFT[3] - SHAFT[1]), 2),
              "outlet": "guarded rooflight box on the S terrace, 1.0 m high (below the 1.05 m parapet, not seen from "
-                       "the street): fixed obscured laminated glass lid, rain-proof louvres on three sides with about "
+                       "the street): fixed obscured laminated glass lid rated to carry a person (walk-on/sit-on grade), rain-proof louvres on three sides with about "
                        "0.65 m2 free area; 0.88 m clear of the S-G02 glass for cleaning. Daylight onto the shower and "
                        "basin. Slab opening trimmed with beams. Ducted extract fan kept as a backup."},
         ],
@@ -514,7 +519,10 @@ def build():
             "v5 (owner-approved facade freedoms): porch service door G-D8 into the hall; kitchen +x window G-W08; "
             "scullery +y window G-W09; main bedroom +x window F-W11. The -y and -x facades are unchanged.",
             "Ground-floor fallback: the guest bedroom and its accessible bath (WC with 1.22 m side transfer, level "
-            "shower, direct door G-D9) become the couple's suite if they can no longer use the lift.",
+            "shower, direct door G-D9) become the couple's suite if they can no longer use the lift. On foot, G-D9 "
+            "is reached by a 0.9 m route past the bed's foot. For a wheelchair, use a 1.52 m queen turned head to +y at about "
+            "x 8.20-9.72: a 1.28 m clear strip then runs to G-D9 (moving furniture, not building work). G-D5 from "
+            "the anteroom works on foot only: there is no space beside it to pull it open from a wheelchair.",
             "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: 120 mm "
             "depressed, tanked slab with an accessible soffit trap; the living ceiling drops locally to 2.77 m. The S "
             "laundry sits over the F study: washer on a drip tray, tanked floor with a floor trap.",

@@ -1,7 +1,7 @@
 {
- "checker": "SUMMARY: 190 pass, 6 warn, 0 fail, 42 info",
+ "checker": "SUMMARY: 195 pass, 6 warn, 0 fail, 42 info",
  "facts": {
-  "checker": "SUMMARY: 190 pass, 6 warn, 0 fail, 42 info",
+  "checker": "SUMMARY: 195 pass, 6 warn, 0 fail, 42 info",
   "fails": [],
   "warns": [
    "[WARN] second: closes an as-drawn gap in the outline (house.json has no wall or opening there) around x 0.93-1.65, y 7.21-8.85: check it matches the drawing",
@@ -390,7 +390,7 @@
  "about": "Scores for house_redesign.json (Architect B). a = as drawn, r = light-touch revision, d = redesign. Rules for the judgement calls are in the docstring of CAD/3D/tools/redesign_scores.py.",
  "compare": {
   "name": "v6",
-  "checker": "SUMMARY: 185 pass, 7 warn, 4 fail, 42 info",
+  "checker": "SUMMARY: 189 pass, 7 warn, 5 fail, 42 info",
   "overall": 7.17,
   "rows": {
    "Circulation": 7.5,

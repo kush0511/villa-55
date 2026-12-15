@@ -8,6 +8,8 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 - **Option M:** the main suite stays in the first-floor SW.
 - **Open kitchen allowed:** considered and not used for the hob kitchen. See "Kitchen" below.
 
+v8 (after the v7 review) clears the route from the guest bed to G-D9. See "Guest bath" and the decision log.
+
 v7 answers the reviewer's v6 verdict (NO-GO as drawn, GO after 4 fixes):
 - the guest basin moves to where it has 0.80 m clear in front;
 - the three sliding doors with nowhere to park become hinged, outward-opening doors;
@@ -39,10 +41,10 @@ It also takes the quick items: F-D4, the stack drawn, the transfer figure, a mai
 | G | Light slot | ~3.0 m² | A 0.9 m-wide planted strip behind G-W03, roofed by the walk-on glass passage two floors up. Glass door G-D7 from the kitchen niche. |
 | G | Guest anteroom | ~1.6 m² | A straight lobby, 1.05 × 1.5 m. G-D4 from the hall is in line with G-D5 into the bath (the visitors' route). G-D6 leads to the bedroom. |
 | G | Guest bath (dual-use) | 4.45 m² | Accessible fallback. See "Guest bath". |
-| G | Guest bedroom | 10.28 m² | G-W01 + G-W02. Bed head S. G-D9 opens straight into the bath. |
+| G | Guest bedroom | 10.28 m² | G-W01 + G-W02. Bed head S. G-D9 opens straight into the bath, reached by a 0.9 m route past the bed's foot. One wardrobe, plus a loft over the entry strip. |
 | F | Park Lounge | 25.6 m² net (28.2 gross) | Keeps the glazed park corner (F-G02, F-G03) and F-W03. Usable: about 12 m² of seating in the main room, a 4.6 m² corner bay and a 2.9 m² leg. The rest is the light-well hole (2.6 m²) and the route past it to the suite and the landing. |
 | F | Main bedroom | 15.44 m² | L-shaped. The SW part holds a 1.52 m queen bed with its head E and 1.1 m / 0.95 m clear at the sides, but only 0.62 m at the foot. The fin zone behind the solid street fins holds a 2.18 m wardrobe on the fin wall (x 3.97–6.15) and, in front of it, a clear 1.5 m turning square (x 4.95–6.45, y 2.25–3.75). Openings: F-G01 to the balcony (acoustic glazing; its sliding leaf is at the -x end, `design.door_leaves`) and F-W11 (+x, sill 1.5). |
-| F | Main bath | 4.32 m² | Level wet room, 1.88 × 2.30 m. WC 0.47 m off the side wall, facing N. Wall-hung basin. Level shower with a fixed 0.8 m glass screen. 0.90 m hinged door F-D1, opening out into the bedroom. Ventilation and daylight: a 1.40 × 0.90 m (1.26 m²) shaft open to the sky through a rooflight box on the S terrace (NBC 12.4.3 and the 8.2.5(b) table size), plus the frosted clerestory F-I2 to the lounge; a ducted extract fan is kept as a backup. |
+| F | Main bath | 4.32 m² | Level wet room, 1.88 × 2.30 m. WC 0.47 m off the side wall, facing N. Wall-hung basin. Level shower with a fixed 0.8 m glass screen on its +x edge (x 3.55, y 4.05–4.85), clear of the basin's standing space. The WC keeps 0.60 m clear in front. 0.90 m hinged door F-D1, opening out into the bedroom. Ventilation and daylight: a 1.40 × 0.90 m (1.26 m²) shaft open to the sky through a rooflight box on the S terrace (NBC 12.4.3 and the 8.2.5(b) table size), plus the frosted clerestory F-I2 to the lounge; a ducted extract fan is kept as a backup. |
 | F | Dressing | 1.44 m² | A 0.9 m walk-in closet in the slot strip, lit by F-W07, with 0.4 m shelving from y 6.02. |
 | F | Bedroom 3 | 15.34 m² | F-W04 + F-W06 bay. Queen bed, head E, 0.65 m clear each side. Wardrobe on the -y wall. |
 | F | Bath 3 | 4.13 m² | 1.76 m wide. WC and basin in line on the -x wall. Level shower in the bay under a frosted F-W05. The door opens outward. |
@@ -123,6 +125,11 @@ It also takes the quick items: F-D4, the stack drawn, the transfer figure, a mai
   - G-D5 is a 0.9 m hinged door from the lobby, opening out into the lobby, for visitors. The hall door G-D4 is re-hung to open into the hall, so the two leaves never meet.
   - In v6 these were sliding doors with no wall to park against.
   - Both sides lock.
+- **Reaching G-D9 (v8).** v7 left only 0.27 m between the bed's foot and the wardrobes, so G-D9 could not be reached. v8 deletes the wardrobe at the bed foot's +y end. Its storage moves to a loft at 2.2 m over the entry strip (x 6.92–7.82, y 3.25–4.95), which leaves a clear 0.9 m route from the bed's +y side, past the foot, to G-D9. One wardrobe remains, at the -y end.
+- **Wheelchair use, honestly.**
+  - With the bed as drawn, the 0.9 m route works on foot.
+  - For a wheelchair, swap the 1.8 m bed for a 1.52 m queen turned head to +y at about x 8.20–9.72. That leaves a 1.28 m clear strip from the bedside to G-D9. It is moving furniture, not building work.
+  - G-D5 from the anteroom works on foot but not in a wheelchair: there is no space beside the door to pull it open. From a wheelchair the bath is used through G-D9.
 
 ## Porch service door (reviewer B3)
 
@@ -151,7 +158,7 @@ It also takes the quick items: F-D4, the stack drawn, the transfer figure, a mai
 - **Bed clearance.** The bed has 0.62 m at its foot, against the fixed balcony glass, because the SW part is 2.64 m deep. Both sides are clear (1.1 m and 0.95 m), so nobody needs to pass the foot.
 - **Bath ventilation and services** (`design.vent_shafts`):
   - The shaft is 1.40 × 0.90 m (1.26 m²), at x 2.50–3.90, y 3.00–3.90, over the basin and the front of the shower. That meets the NBC 8.2.5(b) table (1.2 m², 0.9 m least side). The ceiling well is open, with insect mesh only. The bath loft is x 3.90–4.80.
-  - On the S terrace it ends in a guarded rooflight box, 1.0 m high, under the 1.05 m parapet and not seen from the street. The lid is fixed obscured laminated glass, and three sides have rain-proof louvres of about 0.65 m² free area. The box is 0.88 m clear of the S-G02 glass, so the glass can be cleaned. It takes about 1.3 m² of terrace, and the slab opening needs trimmer beams.
+  - On the S terrace it ends in a guarded rooflight box, 1.0 m high, under the 1.05 m parapet and not seen from the street. The lid is fixed obscured laminated glass rated to carry a person (people will sit on it), and three sides have rain-proof louvres of about 0.65 m² free area. The box is 0.88 m clear of the S-G02 glass, so the glass can be cleaned. It takes about 1.3 m² of terrace, and the slab opening needs trimmer beams.
   - A ducted extract fan stays as a backup.
   - The bath slab is depressed 120 mm, which shows as a 120 mm downstand panel in the porch ceiling below.
   - The soil stack drops in a cased duct on the porch face of the hall wall at about (2.58, 4.82), between parking bays 1 and 2, to the inspection chamber. It is drawn as ground furniture `stack`.
@@ -206,6 +213,13 @@ It also takes the quick items: F-D4, the stack drawn, the transfer figure, a mai
   - shower screen;
   - stack drawn;
   - new fixture-front and sliding-door tests in the checker.
+- **v7 → v8 (the review of b1d1b12):**
+  - guest wardrobe at the bed foot removed, with its storage moved to a loft, so G-D9 has a 0.9 m route;
+  - honest wheelchair wording: turn the bed for a 1.28 m strip, and G-D5 is on foot only;
+  - shower screen drawn on x 3.55;
+  - rooflight lid rated for a person;
+  - G-W09 note corrected;
+  - checker test for a clear path from each bed to its en-suite door.
 
 - **Notes for the reviewer's scripts on v7.**
   - fixtures.py reports the hob at "0.01 m clear (-y)". The script measures from the hob's own edge (y 12.40), which sits 0.034 m inside run A's front edge (y 12.366), so its first strip hits the counter the hob is set into. Measured from the counter front, as a cook stands, there is 0.77–0.79 m clear down to run B's end at y 11.60.

@@ -90,7 +90,7 @@
       1.7
      ],
      "title": "Guest suite, and the couple's fallback",
-     "text": "The bath is an accessible room: a WC with 1.22 m of clear transfer space beside it, a level shower with a fold-down seat, and a wall-hung basin with knee space. A door opens straight from the bedroom. Visitors use it from the hall through a straight lobby. Both bath doors open outward."
+     "text": "The bath is an accessible room: a WC with 1.22 m of clear transfer space beside it, a level shower with a fold-down seat, and a wall-hung basin with knee space. On foot, the bedroom door to the bath is reached by a 0.9 m route past the foot of the bed. For a wheelchair, a 1.52 m queen bed turned with its head to the rear leaves a 1.28 m strip to that door: moving furniture, not building work. Visitors come from the hall through the lobby; that door works on foot but not from a wheelchair."
     },
     {
      "n": 8,
@@ -110,6 +110,11 @@
     "Parking": [
      2.25,
      3.6
+    ],
+    "Guest bath (dual-use)": [
+     6.2,
+     2.6,
+     "Guest\nbath"
     ]
    },
    "vastu_label_at": {

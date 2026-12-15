@@ -48,7 +48,10 @@ Checks (FAIL = must fix, WARN = flag in the report, INFO = evidence):
      low sill in front of a stair opening or void must be fixed and rated as a 1.0 m guard (or have its leaf
      away from it), and opening windows over a drop need a restrictor (WARN); a gate at the head of every
      upper descending flight; WC centreline >= 0.40 m from a side wall and >= 0.60 m clear in front (WARN);
-     kitchen to dining by an open boundary or <= 2 doors, and the hob-to-dining-table walk (0.4 m body width).
+     kitchen to dining by an open boundary or <= 2 doors, and the hob-to-dining-table walk (0.4 m body width);
+     clear floor in front of fixtures (sink, hob, counter, machine 0.75 m; WC 0.60 m; thin screens count);
+     sliding leaves park along a wall; a 0.75 m clear route inside each bedroom from the foot of either long side
+     of the bed to the bedroom-side approach of every door towards its bath.
   8. Evidence for the scores: which room each facade opening serves, areas, circulation share, Vastu
      zone (house grid, door side = N) and true bearing of every room.
 
@@ -1149,7 +1152,7 @@ SHAFT_MIN = (1.2, 0.9)     # NBC 2016 Pt 3 8.2.5(b) table, building height up to
 #                            (12 m: 2.8/1.2, 18 m: 4.0/1.5, 24 m: 5.4/1.8, 30 m: 8.0/2.4). Roof slab here is at +9.51 m.
 
 
-def walk_dist(D, k, start, goal_rect, reach=0.45, g=0.05, body=0.20):
+def walk_dist(D, k, start, goal_rect, reach=0.45, g=0.05, body=0.20, only_label=None):
     """Shortest walking distance (m) on level k from point start to within `reach` of goal_rect, on a g-metre grid.
     Blocked: walls, window/glass openings, voids and stair holes, outside the outline, and furniture other than
     chairs, rugs and steps. Door-type openings are passable."""
@@ -1172,6 +1175,8 @@ def walk_dist(D, k, start, goal_rect, reach=0.45, g=0.05, body=0.20):
                 free = any(q[0] - 0.01 <= x <= q[2] + 0.01 and q[1] - 0.01 <= y <= q[3] + 0.01 for q in walk_ops)
             if free and any(q[0] < x < q[2] and q[1] < y < q[3] for q in furn):
                 free = False
+            if free and only_label is not None and L.label[kk] != only_label:
+                free = False          # stay inside one room (no detour through other rooms and back)
             blk[j * nx + i] = 0 if free else 1
     # keep a body's half-width (0.25 m) clear of every obstacle: gaps under 0.5 m do not count as a route
     r = int(round(body / g))
@@ -1670,6 +1675,63 @@ def check_clearances(rep, D):
                             f"{k}: kitchen to dining through {len(path)} door(s): {', '.join(reversed(path))}")
                 else:
                     rep.add(S, "FAIL", f"{k}: kitchen does not connect to the dining")
+        # bed to en-suite: a route at least 0.75 m wide (walls and furniture) from beside each bed, on either long
+        # side, to every door leading from the bedroom towards its bath (direct, or through a small lobby)
+        regs = D.reg[k]
+        pair = {}
+        for p_ in L.ops:
+            o_ = p_["o"]
+            if len(p_["labels"]) == 2 and (o_["kind"] in WALK_KINDS):
+                a_, b_ = p_["labels"]
+                pair.setdefault(a_, []).append((b_, o_))
+                pair.setdefault(b_, []).append((a_, o_))
+
+        def towards_bath(lab):
+            rg = regs.get(lab, {})
+            if any(t in ("bath", "wc") for t in rg.get("types", [])):
+                return True
+            if rg.get("type") == "circulation" and rg.get("area", 99) < 4.0:
+                return any(any(t in ("bath", "wc") for t in regs.get(b_, {}).get("types", [])) for b_, _ in pair.get(lab, []))
+            return False
+        for r in D.rooms[k]:
+            if r["type"] != "bedroom" or not r["label"]:
+                continue
+            beds = [f for f in L.d.get("furniture", []) if f["t"] == "bed"
+                    and L.label_at(*[(c0 + c1) / 2 for c0, c1 in zip(furn_rect(f)[:2], furn_rect(f)[2:])]) == r["label"]]
+            doors_ = [o_ for b_, o_ in pair.get(r["label"], []) if towards_bath(b_)]
+            for bd in beds:
+                br_ = furn_rect(bd)
+                # start where a sleeper leaves the bed: at the foot corner of either long side (the bedside strip
+                # itself only needs the usual 0.6 m; the 0.75 m applies from there to the door)
+                hd = bd.get("head")
+                if hd in ("-x", "+x"):
+                    lx = True
+                elif hd in ("-y", "+y"):
+                    lx = False
+                else:
+                    lx = (br_[2] - br_[0]) >= (br_[3] - br_[1])
+                if lx:
+                    feet = [br_[0]] if hd == "+x" else [br_[2]] if hd == "-x" else [br_[0], br_[2]]
+                    starts = [(fx_, br_[1] - 0.30) for fx_ in feet] + [(fx_, br_[3] + 0.30) for fx_ in feet]
+                else:
+                    feet = [br_[1]] if hd == "+y" else [br_[3]] if hd == "-y" else [br_[1], br_[3]]
+                    starts = [(br_[0] - 0.30, fy_) for fy_ in feet] + [(br_[2] + 0.30, fy_) for fy_ in feet]
+                for o_ in doors_:
+                    # goal: the 0.75 m deep approach zone on the bedroom side of the door (not the far side)
+                    q0, q1, q2, q3 = o_["rect"]
+                    ax_ = (o_.get("axis") == "x") if o_.get("axis") in ("x", "y") else (q2 - q0) >= (q3 - q1)
+                    zs = ([[q0, q1 - 0.75, q2, q1], [q0, q3, q2, q3 + 0.75]] if ax_ else [[q0 - 0.75, q1, q0, q3], [q2, q1, q2 + 0.75, q3]])
+                    goal = next((z for z in zs if L.label_at((z[0] + z[2]) / 2, (z[1] + z[3]) / 2) == r["label"]), zs[0])
+                    best_ = None
+                    for st_ in starts:
+                        d_ = walk_dist(D, k, st_, goal, reach=0.0, body=0.375, only_label=r["label"])
+                        if d_ is not None and (best_ is None or d_ < best_):
+                            best_ = d_
+                    rep.add(S, "PASS" if best_ is not None else "FAIL",
+                            f"{k}: {r['name']}: a 0.75 m clear route from beside the bed to {o_.get('id')} ({best_:.1f} m)"
+                            if best_ is not None else
+                            f"{k}: {r['name']}: no 0.75 m clear route from the foot of either long side of the bed {[round(v, 2) for v in br_]} "
+                            f"to {o_.get('id')} (furniture or walls pinch it)")
         # hob to dining table walking distance
         hobs = [f for f in L.d.get("furniture", []) if f["t"] == "hob"]
         tabs = [f for f in L.d.get("furniture", []) if f["t"] == "table" and "dining" in (f.get("label") or "").lower()]
