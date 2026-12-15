@@ -1308,6 +1308,10 @@ def furn_rect(f):
     return [x - w / 2, y - d / 2, x + w / 2, y + d / 2]
 
 
+FRONT_CLEAR = {"sink": (0.75, 0.40), "hob": (0.75, 0.40), "machine": (0.75, 0.40), "counter": (0.75, 0.60),
+               "wc": (0.60, 0.34)}    # (clear depth in front, working width), after the review's fixtures.py
+
+
 FURN_H = {"tall": 2.1, "wardrobe": 2.1, "fridge": 1.8, "cabinet": 0.9, "counter": 0.9, "desk": 0.75, "table": 0.75,
           "bed": 0.55, "sofa": 0.85, "planter": 0.6, "machine": 0.9, "wc": 0.8, "sink": 0.9, "shower": 2.1, "hob": 0.9,
           "pooja": 1.8}
@@ -1378,6 +1382,104 @@ def check_clearances(rep, D):
         rep.add(S, "PASS" if not bad else "FAIL",
                 f"{k}: furniture and fixtures clear of walls, stairs, voids and the lift shaft" if not bad
                 else f"{k}: furniture/fixture clashes: " + "; ".join(bad))
+        # clear floor in front of fixtures (after the adversarial review's fixtures.py): sink, hob, counter and
+        # machine 0.75 m deep, WC 0.60 m. A fixture set into a counter is measured from the counter's front edge,
+        # and its front is the counter's open long side. A window of the fixture's working width (WC 0.34 m,
+        # sink/hob/machine 0.40 m, counter 0.60 m) slides along the front; it passes if some position is clear
+        # (obstacles may take up to 2% of the zone: shoulder-height overlaps of a counter corner).
+        fx_furn = [(g, r2) for g, r2 in furn if g["t"] not in ("shower", "rug", "mat", "chair", "car", "steps")]
+        for f, fr in furn:
+            if f["t"] not in FRONT_CLEAR:
+                continue
+            req, win = FRONT_CLEAR[f["t"]]
+            area_f = (fr[2] - fr[0]) * (fr[3] - fr[1])
+            host = None
+            if f["t"] != "counter":
+                host = next((r2 for g, r2 in furn if g is not f and g["t"] in ("counter", "cabinet")
+                             and inter(r2, fr) > 0.5 * area_f), None)
+            shape = host or fr
+            long_x = (shape[2] - shape[0]) >= (shape[3] - shape[1]) - 1e-6
+            sq = abs((shape[2] - shape[0]) - (shape[3] - shape[1])) < 0.02
+            if f["t"] == "wc":                       # the bowl projects along its long axis
+                long_x = (fr[2] - fr[0]) >= (fr[3] - fr[1])
+                cands = ["-x", "+x"] if long_x else ["-y", "+y"]
+            elif sq:
+                cands = ["-x", "+x", "-y", "+y"]
+            else:
+                cands = ["-y", "+y"] if long_x else ["-x", "+x"]
+            obst = [r2 for g, r2 in fx_furn if g is not f and r2 is not host] + walls + \
+                   [br for nm, br in blockers if not nm.startswith("void") or nm not in walkon_top]
+            best = (0.0, None)
+            for sd in cands:
+                ax_y = sd[1] == "y"                  # zone grows along y
+                lat0, lat1 = (fr[0], fr[2]) if ax_y else (fr[1], fr[3])
+                lat0, lat1 = lat0 + 0.02, lat1 - 0.02
+                w_ = min(win, lat1 - lat0)
+                if sd == "-y":
+                    e0 = min(fr[1], host[1]) if host else fr[1]
+                elif sd == "+y":
+                    e0 = max(fr[3], host[3]) if host else fr[3]
+                elif sd == "-x":
+                    e0 = min(fr[0], host[0]) if host else fr[0]
+                else:
+                    e0 = max(fr[2], host[2]) if host else fr[2]
+                sg = -1 if sd[0] == "-" else 1
+                pos = lat0
+                while pos + w_ <= lat1 + 1e-9:
+                    dep = 0.0
+                    for kk_ in range(1, int(round(req * 100)) + 6):
+                        d_ = kk_ / 100
+                        a0, a1 = sorted((e0 + sg * 0.01, e0 + sg * d_))
+                        z_ = [pos, a0, pos + w_, a1] if ax_y else [a0, pos, a1, pos + w_]
+                        if sum(inter(z_, q) for q in obst) > 0.02 * w_ * d_ + 1e-4:
+                            break
+                        dep = d_
+                    if dep > best[0]:
+                        best = (dep, sd)
+                    pos += 0.05
+                    if best[0] >= req:
+                        break
+                if best[0] >= req:
+                    break
+            nm_ = fname(f)
+            ok = best[0] >= req - 0.02
+            rep.add(S, "PASS" if ok else "FAIL",
+                    f"{k}: {nm_} {[round(v, 2) for v in fr]}: {best[0]:.2f} m clear in front"
+                    + (f" (best side {best[1]})" if best[1] else "") + f" (>= {req:.2f} m over a {win:.2f} m working width)")
+        # sliding doors: the leaf must park beside the opening on one face, along a wall, clear of furniture and
+        # other openings (or in a declared pocket: "pocket": true, inside a wall)
+        for o in L.d["openings"]:
+            if o["kind"] != "sliding_door" or o.get("exterior"):
+                continue
+            x0, y0, x1, y1 = o["rect"]
+            ax_x = (o.get("axis") == "x") if o.get("axis") in ("x", "y") else (x1 - x0) >= (y1 - y0)
+            w_ = (x1 - x0) if ax_x else (y1 - y0)
+            opts = []
+            for side in (-1, 1):
+                for face in (("pocket",) if o.get("pocket") else ("face-", "face+")):
+                    if ax_x:
+                        a0, a1 = (x0 - w_, x0) if side < 0 else (x1, x1 + w_)
+                        z_ = {"face-": [a0, y0 - 0.08, a1, y0], "face+": [a0, y1, a1, y1 + 0.08],
+                              "pocket": [a0, y0 + 0.01, a1, y1 - 0.01]}[face]
+                        pocket = [a0, y0 + 0.01, a1, y1 - 0.01]
+                    else:
+                        a0, a1 = (y0 - w_, y0) if side < 0 else (y1, y1 + w_)
+                        z_ = {"face-": [x0 - 0.08, a0, x0, a1], "face+": [x1, a0, x1 + 0.08, a1],
+                              "pocket": [x0 + 0.01, a0, x1 - 0.01, a1]}[face]
+                        pocket = [x0 + 0.01, a0, x1 - 0.01, a1]
+                    hitf = sorted({fname(g) for g, r2 in furn if g["t"] not in ("rug", "mat") and inter(z_, r2) > 0.002})
+                    hito = [p_["id"] for p_ in L.d["openings"] if p_ is not o and inter(z_, p_["rect"]) > 0.0005]
+                    pa = max(1e-9, (pocket[2] - pocket[0]) * (pocket[3] - pocket[1]))
+                    cov = min(1.0, sum(inter(pocket, wv) for wv in walls) / pa)
+                    bad_ = hitf + hito + ([] if cov >= 0.95 else [f"only {100 * cov:.0f}% wall behind the leaf"])
+                    lab_ = f"{'-' if side < 0 else '+'}{'x' if ax_x else 'y'} {face}"
+                    opts.append((len(bad_), lab_, bad_))
+            opts.sort(key=lambda t: t[0])
+            nb, lab_, bad_ = opts[0]
+            rep.add(S, "PASS" if nb == 0 else "FAIL",
+                    f"{k}: {o.get('id')} sliding door {w_:.2f} m parks clear ({lab_}, along a wall)" if nb == 0
+                    else f"{k}: {o.get('id')} sliding door {w_:.2f} m has nowhere to park: best option {lab_} is blocked by "
+                         + ", ".join(bad_) + "; make it hinged, a pocket door, or clear a wall beside it")
         # WC: centreline >= 0.40 m from a side wall or fixture, >= 0.60 m clear in front (common practice; the
         # NBC accessible-WC figure is 0.45-0.50 m to the side wall)
         for f, fr in furn:

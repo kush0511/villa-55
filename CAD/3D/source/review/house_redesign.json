@@ -780,12 +780,12 @@
      "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Guest anteroom",
-     "opens_into": "Guest anteroom"
+     "near": "Guest anteroom (opens into the hall)",
+     "opens_into": "Hall (Brahmasthan)"
     },
     {
      "id": "G-D5",
-     "kind": "sliding_door",
+     "kind": "door",
      "rect": [
       5.72,
       3.3,
@@ -797,7 +797,8 @@
      "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Guest bath (visitors)"
+     "near": "Guest bath (visitors; opens outward)",
+     "opens_into": "Guest anteroom"
     },
     {
      "id": "G-D6",
@@ -818,7 +819,7 @@
     },
     {
      "id": "G-D9",
-     "kind": "sliding_door",
+     "kind": "door",
      "rect": [
       6.77,
       2.3,
@@ -830,7 +831,8 @@
      "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Guest bath from the bedroom: the night route, no turns"
+     "near": "Guest bath from the bedroom: the night route, no turns (opens outward)",
+     "opens_into": "Guest bedroom"
     },
     {
      "id": "G-L1",
@@ -1336,7 +1338,7 @@
       9.17,
       10.95,
       9.75,
-      12.366
+      11.6
      ]
     },
     {
@@ -1359,13 +1361,13 @@
     {
      "t": "hob",
      "rect": [
-      8.92,
+      8.95,
       12.4,
-      9.72,
+      9.55,
       12.94
      ],
      "face": "+y",
-     "label": "hob, ducted hood to +x"
+     "label": "0.6 m hob, ducted hood to +x"
     },
     {
      "t": "cabinet",
@@ -1451,12 +1453,22 @@
      "t": "sink",
      "rect": [
       4.99,
-      3.55,
+      2.45,
       5.44,
-      4.05
+      2.95
      ],
      "face": "+x",
-     "label": "wall-hung, knee space, under G-W04"
+     "label": "wall-hung, knee space"
+    },
+    {
+     "t": "stack",
+     "rect": [
+      2.46,
+      4.7,
+      2.7,
+      4.93
+     ],
+     "label": "cased soil stack from the main bath"
     }
    ]
   },
@@ -2373,7 +2385,7 @@
     },
     {
      "id": "F-D1",
-     "kind": "sliding_door",
+     "kind": "door",
      "rect": [
       4.8,
       3.0,
@@ -2385,7 +2397,8 @@
      "head": 2.1,
      "exterior": false,
      "width_m": 0.9,
-     "near": "Main bath"
+     "near": "Main bath (hinged at the y 3.0 end, opens outward)",
+     "opens_into": "Main bedroom"
     },
     {
      "id": "F-D2",
@@ -2424,9 +2437,9 @@
      "id": "F-D4",
      "kind": "door",
      "rect": [
-      4.75,
+      4.7,
       8.85,
-      5.65,
+      5.6,
       9.0
      ],
      "axis": "x",
@@ -2542,19 +2555,19 @@
      "id": "F-V1",
      "kind": "louvre",
      "rect": [
-      2.6,
-      4.4,
-      3.6,
-      4.7
+      2.5,
+      3.0,
+      3.9,
+      3.9
      ],
      "axis": "z",
      "sill": 2.6,
      "head": 2.89,
      "exterior": false,
-     "width_m": 1.0,
-     "area_m2": 0.3,
+     "width_m": 1.4,
+     "area_m2": 1.26,
      "in_ceiling": true,
-     "near": "Main bath: 0.3 x 1.0 m ceiling ventilator into the vent shaft (design.vent_shafts), NBC 12.4.3"
+     "near": "Main bath: open ceiling well (insect mesh only) into the 1.40 x 0.90 m light-and-vent shaft (design.vent_shafts), NBC 12.4.3 / 8.2.5(b)"
     }
    ],
    "rooms": [
@@ -2824,6 +2837,16 @@
     {
      "t": "wardrobe",
      "rect": [
+      3.97,
+      1.36,
+      6.15,
+      1.96
+     ],
+     "label": "wardrobe, 2.18 m hanging, on the solid fin wall"
+    },
+    {
+     "t": "wardrobe",
+     "rect": [
       4.92,
       3.95,
       5.5,
@@ -2856,7 +2879,8 @@
       3.8,
       3.55,
       4.85
-     ]
+     ],
+     "label": "level shower, fixed 0.8 m glass walk-in screen"
     },
     {
      "t": "wc",
@@ -3986,14 +4010,15 @@
      "label": "level shower in the bay (frosted S-W02)"
     },
     {
-     "t": "planter",
+     "t": "rooflight",
      "rect": [
-      2.45,
-      4.25,
-      3.75,
-      4.75
+      2.5,
+      3.0,
+      3.9,
+      3.9
      ],
-     "label": "terrace planter round the main-bath vent cowl (top 0.9 m)"
+     "h": 1.0,
+     "label": "rooflight box over the main-bath shaft: obscured glass lid, louvred sides"
     },
     {
      "t": "counter",
@@ -5409,7 +5434,7 @@
     "level": "first",
     "over": "Main bath (clear of the vent shaft)",
     "rect": [
-     3.65,
+     3.9,
      3.0,
      4.8,
      4.87
@@ -5465,10 +5490,10 @@
    {
     "name": "Main bath light-and-vent shaft",
     "rect": [
-     2.6,
-     4.4,
-     3.6,
-     4.7
+     2.5,
+     3.0,
+     3.9,
+     3.9
     ],
     "levels": [
      "first",
@@ -5477,9 +5502,9 @@
     "open_to_sky": true,
     "serves": "Main bath",
     "opening": "F-V1",
-    "area_m2": 0.3,
-    "min_side": 0.3,
-    "outlet": "louvred cowl with a solid rain cap in the S terrace planter, top 0.9 m, below the 1.05 m parapet: not visible from the street; also brings some daylight onto the shower"
+    "area_m2": 1.26,
+    "min_side": 0.9,
+    "outlet": "guarded rooflight box on the S terrace, 1.0 m high (below the 1.05 m parapet, not seen from the street): fixed obscured laminated glass lid, rain-proof louvres on three sides with about 0.65 m2 free area; 0.88 m clear of the S-G02 glass for cleaning. Daylight onto the shower and basin. Slab opening trimmed with beams. Ducted extract fan kept as a backup."
    }
   ],
   "service_steps": {
@@ -5595,9 +5620,10 @@
   "notes": [
    "Couple's day on the first floor: Park Lounge on the glazed park corner, main suite (bed in the SW, bedroom widened into the 3.5 m deep fin zone), study, tea pantry; the lift joins it to the ground-floor kitchen, living and pooja.",
    "v5 (owner-approved facade freedoms): porch service door G-D8 into the hall; kitchen +x window G-W08; scullery +y window G-W09; main bedroom +x window F-W11. The -y and -x facades are unchanged.",
-   "Ground-floor fallback: the guest bedroom and its accessible bath (WC with 0.9 m side transfer, level shower, direct door G-D9) become the couple's suite if they can no longer use the lift.",
+   "Ground-floor fallback: the guest bedroom and its accessible bath (WC with 1.22 m side transfer, level shower, direct door G-D9) become the couple's suite if they can no longer use the lift.",
    "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: 120 mm depressed, tanked slab with an accessible soffit trap; the living ceiling drops locally to 2.77 m. The S laundry sits over the F study: washer on a drip tray, tanked floor with a floor trap.",
-   "Main bath over the car porch: 120 mm downstand panel in the porch ceiling; soil stack in a cased duct on the porch face of the hall wall at about (2.6, 4.9), between the parking bays.",
+   "Main bath over the car porch: 120 mm downstand panel in the porch ceiling; soil stack in a cased duct on the porch face of the hall wall at about (2.58, 4.82), between parking bays 1 and 2 (drawn: ground furniture 'stack').",
+   "Main bed head backs the 230 mm acoustic wall to the stair half-landing: footsteps may be heard; landing tiles on a resilient underlay and the stringer isolated from that wall.",
    "Main bedroom under the S terrace: acoustic terrace build-up (resilient layer under screed and tiles); parties are rare (owner).",
    "Kitchen: closable wet kitchen (no open kitchen: its open side would be the stair and light-well, which would carry cooking smoke through the house)."
   ]

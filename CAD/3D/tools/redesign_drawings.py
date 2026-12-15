@@ -77,7 +77,7 @@ EXTRA_CSS = """
 .rd-sunh{fill:#d9a232}.rd-house{fill:#f4eee4;stroke:#2b2621;stroke-width:2}
 .rd-sitelab{font-size:26px;fill:#4b443c;text-anchor:middle;dominant-baseline:central;font-style:italic}
 .rd-light{fill:#ffe9a6;fill-opacity:.55;stroke:#d9a232;stroke-width:2}
-.rd-shaft{fill:#d7e7f2;stroke:#2b2621;stroke-width:2.5}.rd-shaft2{fill:none;stroke:#2b2621;stroke-width:2.5}.rd-gate{fill:none;stroke:#b0603b;stroke-width:4}.rd-ladder{fill:#e9e2d6;stroke:#2b2621;stroke-width:2;stroke-dasharray:6 4}
+.rd-shaft{fill:#d7e7f2;stroke:#2b2621;stroke-width:2.5}.rd-shaft2{fill:none;stroke:#2b2621;stroke-width:2.5}.rd-shaftc{fill:#d7e7f2;fill-opacity:.45;stroke:#4f86b4;stroke-width:2.5;stroke-dasharray:10 6}.rd-stack{fill:#6f665c;stroke:#2b2621;stroke-width:2}.rd-gate{fill:none;stroke:#b0603b;stroke-width:4}.rd-ladder{fill:#e9e2d6;stroke:#2b2621;stroke-width:2;stroke-dasharray:6 4}
 .rd-wog{fill:#cfe3f1;stroke:#4f86b4;stroke-width:2}.rd-skyl{fill:none;stroke:#4f86b4;stroke-width:3;stroke-dasharray:4 4}
 """
 CSS = (rd.CSS + EXTRA_CSS).replace("\n", "")
@@ -280,7 +280,7 @@ def notes_block(doc, items, x, y, width, change=True):
         doc.text(cx + 22, cy + 7, str(c["n"]), "rd-note-n", ' text-anchor="middle" dominant-baseline="central"')
         doc.text(cx + 56, cy + 14, c.get("title", ""), "rd-noteh")
         cy += 44
-        for ln in wrap_text(c.get("text", ""), int(col_w / 12.5)):
+        for ln in wrap_text(c.get("text", ""), int(col_w / 13.5)):
             doc.text(cx + 56, cy, ln, "rd-note")
             cy += 31
         ys[col] = cy + 18
@@ -520,11 +520,17 @@ def draw_steps(cv, h, key):
             shape(cv, g, "rd-gate")
     for vs in as_list(des.get("vent_shafts")):
         if key in (vs.get("levels") or ["first", "second"]) and (vs.get("rect") or vs.get("poly")):
-            shape(cv, vs, "rd-shaft" if key == "first" else "rd-shaft2")
+            # first floor: the shaft is over the bath ceiling (dashed, as above the cut); second: the rooflight box
+            shape(cv, vs, "rd-shaftc" if key == "first" else "rd-shaft")
             c = centre(vs)
-            if key == "first":
-                cv.text(c[0], c[1], vs.get("short") or "vent shaft", "rv-small",
-                        ' dominant-baseline="central" style="font-size:18px;font-weight:600"')
+            lab = (vs.get("short") or "shaft above") if key == "first" else "rooflight box"
+            cv.text(c[0], c[1], lab, "rv-small", ' dominant-baseline="central" style="font-size:18px;font-weight:600"')
+    for f in h["levels"][key].get("furniture", []):
+        if f.get("t") == "stack" and f.get("rect"):
+            cv.rect(f["rect"], "rd-stack")
+            x0, y0, x1, y1 = f["rect"]
+            cv.text((x0 + x1) / 2, y0 - 0.16, f.get("short") or "soil stack", "rv-small",
+                    ' dominant-baseline="central" style="font-size:18px;font-weight:600"')
     for ra in as_list(des.get("roof_access")):
         if ra.get("level", "second") == key and (ra.get("rect") or ra.get("poly")):
             shape(cv, ra, "rd-ladder")
@@ -579,11 +585,15 @@ def compare_svg(house, red, review, notes, key):
                "dashed boxes mark the owner-approved new openings (" + ", ".join(o["id"] for o in fch) + ").")
     else:
         std = "Left: the developer's plan as drawn. Right: the redesign. Exterior walls and every facade opening are unchanged."
-    doc.text(20, 96, sub or std, "rd-sub")
-    if sub and fch:
-        doc.text(20, 132, "Dashed boxes mark the owner-approved new openings: " + ", ".join(o["id"] for o in fch) + ".", "rd-sub",
-                 ' style="font-size:20px"')
-    top = 180 if (sub and fch) else 150
+    y = 96
+    for ln in wrap_text(sub or std, int((2 * pw + 20) / 14)):  # 26 px text: about 13-14 px per character
+        doc.text(20, y, ln, "rd-sub")
+        y += 34
+    note = "Areas are measured inside the walls, net of the light-well and stair openings (check_redesign.py)."
+    if fch:
+        note = "Dashed boxes mark the owner-approved new openings: " + ", ".join(o["id"] for o in fch) + ". " + note
+    doc.text(20, y, note, "rd-sub", ' style="font-size:20px"')
+    top = y + 48
     doc.text(20, top, "As drawn (developer, 11.02.2026)", "rd-noteh")
     doc.text(pw + 80, top, "Redesign (team A/B/C)", "rd-noteh")
     h = doc.panel(left.parts, vb, 20, top + 15, pw)
@@ -997,8 +1007,8 @@ def views_svg(house, red, review, notes):
         elif park_in is not None and vis <= park_in:
             txt = f"sees the park lawn from its edge ({park_in:.0f} m)"
         else:
-            txt = f"sees the ground beyond {vis:.0f} m; tree canopies above the blocks"
-        lines.append(f"{LEVEL_NAMES[k]} (eye about {eye:.1f} m above the road): {txt}.")
+            txt = f"ground visible beyond {vis:.0f} m, canopies above the blocks"
+        lines.append(f"{LEVEL_NAMES[k]} (eye {eye:.1f} m above the road): {txt}.")
     y = base + 40
     for ln in lines:
         doc.text(40, y, ln, "rd-note")

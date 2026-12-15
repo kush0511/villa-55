@@ -45,6 +45,8 @@ RESTRICT = {"F-W07", "F-W08", "S-W04"}
 
 H = 2.44  # door and window head, as house.json
 LH = 2.1   # door head under a 2.2 m loft (NBC 12.5.1 headroom below lofts)
+SHAFT = [2.50, 3.00, 3.90, 3.90]   # main-bath light-and-vent shaft, 1.40 x 0.90 m (NBC 8.2.5(b): 1.2 m2, 0.9 m side)
+SHAFT_AREA = round((SHAFT[2] - SHAFT[0]) * (SHAFT[3] - SHAFT[1]), 3)
 
 
 def door(id_, rect, axis, w=None, kind="door", sill=0.0, head=H, near="", into=None):
@@ -149,11 +151,13 @@ def ground():
         door("G-D1", [2.12, 9.30, 2.22, 10.20], "y", kind="opening", near="Pooja"),
         door("G-D2", [5.76, 12.02, 5.91, 12.92], "y", kind="sliding_door", near="Kitchen scullery"),
         door("G-D3", [8.72, 8.90, 8.87, 9.80], "y", near="Kitchen (through its niche)", into="Kitchen"),
-        door("G-D4", [5.72, 4.951, 6.62, 5.099], "x", head=LH, near="Guest anteroom", into="Guest anteroom"),
-        door("G-D5", [5.72, 3.30, 6.62, 3.45], "x", kind="sliding_door", head=LH, near="Guest bath (visitors)"),
+        door("G-D4", [5.72, 4.951, 6.62, 5.099], "x", head=LH, near="Guest anteroom (opens into the hall)",
+             into="Hall (Brahmasthan)"),
+        door("G-D5", [5.72, 3.30, 6.62, 3.45], "x", head=LH, near="Guest bath (visitors; opens outward)",
+             into="Guest anteroom"),
         door("G-D6", [6.77, 3.95, 6.92, 4.85], "y", head=LH, near="Guest bedroom", into="Guest bedroom"),
-        door("G-D9", [6.77, 2.30, 6.92, 3.20], "y", kind="sliding_door", head=LH,
-             near="Guest bath from the bedroom: the night route, no turns"),
+        door("G-D9", [6.77, 2.30, 6.92, 3.20], "y", head=LH,
+             near="Guest bath from the bedroom: the night route, no turns (opens outward)", into="Guest bedroom"),
         door("G-L1", LIFT_DOOR, "x", kind="lift_door", near="Lift"),
         door("G-D7", [8.95, 8.47, 9.70, 8.62], "x", kind="glass_door", near="Light slot (from the kitchen niche)",
              into="Light slot"),
@@ -204,22 +208,23 @@ def ground():
         {"t": "tall", "rect": [7.68, 10.02, 8.26, 10.75], "label": "fridge"},
         {"t": "tall", "rect": [7.68, 10.75, 8.26, 11.35], "label": "pantry"},
         {"t": "counter", "rect": [7.68, 11.35, 8.26, 11.93]},
-        {"t": "counter", "rect": [9.17, 10.95, 9.75, 12.366]},
+        {"t": "counter", "rect": [9.17, 10.95, 9.75, 11.60]},   # stops short: 0.8 m standing bay in front of the hob
         {"t": "counter", "rect": [8.26, 12.366, 9.75, 12.946]},
         {"t": "sink", "at": [8.45, 12.70], "face": "+y"},
-        {"t": "hob", "rect": [8.92, 12.40, 9.72, 12.94], "face": "+y", "label": "hob, ducted hood to +x"},
+        {"t": "hob", "rect": [8.95, 12.40, 9.55, 12.94], "face": "+y", "label": "0.6 m hob, ducted hood to +x"},
         {"t": "cabinet", "rect": [LANE_B[0] + 0.02, 5.15, WELL[0] - 0.02, 6.85], "label": "low store", "h": 0.9},
         {"t": "tall", "rect": [LANE_B[0] + 0.02, 6.85, WELL[0] - 0.02, 8.30], "label": "shelving", "h": 1.8},
         {"t": "planter", "rect": [9.40, 5.15, 9.75, 7.50], "label": "green wall"},
         {"t": "bed", "rect": [7.82, 2.05, 9.75, 3.85], "head": "+x"},
         {"t": "wardrobe", "rect": [6.95, 1.40, 7.55, 2.25]},
         {"t": "wardrobe", "rect": [6.95, 3.25, 7.55, 3.90]},
-        # accessible guest bath: WC on the +x wall facing N, 0.54 m off the -y wall, 0.9 m clear transfer space on
+        # accessible guest bath: WC on the +x wall facing N, 0.54 m off the -y wall, 1.22 m clear transfer space on
         # its +y side (also the approach to G-D9); level shower with fold-down seat in the -x/-y corner;
-        # wall-hung basin under G-W04 in the bath's -x leg
+        # wall-hung basin on the -x wall of the main space (0.75 m clear in front); the -x leg is the G-W04 window bay
         {"t": "wc", "rect": [6.12, 1.70, 6.77, 2.08], "face": "-x"},
         {"t": "shower", "rect": [4.99, 1.37, 5.90, 2.30], "label": "level shower, fold-down seat"},
-        {"t": "sink", "rect": [4.99, 3.55, 5.44, 4.05], "face": "+x", "label": "wall-hung, knee space, under G-W04"},
+        {"t": "sink", "rect": [4.99, 2.45, 5.44, 2.95], "face": "+x", "label": "wall-hung, knee space"},
+        {"t": "stack", "rect": [2.46, 4.70, 2.70, 4.93], "label": "cased soil stack from the main bath"},
     ]
     return walls, ops, rooms, furn
 
@@ -248,10 +253,11 @@ def first():
         [7.66, 9.85, 8.87, 10.00],
     ] + lift_walls()
     ops = [
-        door("F-D1", [4.80, 3.00, 4.90, 3.90], "y", kind="sliding_door", head=LH, near="Main bath"),
+        door("F-D1", [4.80, 3.00, 4.90, 3.90], "y", head=LH, near="Main bath (hinged at the y 3.0 end, opens outward)",
+             into="Main bedroom"),
         door("F-D2", [5.55, 4.87, 6.45, 5.10], "x", near="Main bedroom", into="Main bedroom"),
         door("F-D3", [8.87, 4.87, 9.77, 5.10], "x", kind="opening", head=LH, near="Dressing"),
-        door("F-D4", [4.75, 8.85, 5.65, 9.00], "x", near="Bedroom 3", into="Bedroom 3"),
+        door("F-D4", [4.70, 8.85, 5.60, 9.00], "x", near="Bedroom 3", into="Bedroom 3"),
         door("F-D5", [4.75, 10.85, 5.65, 11.00], "x", head=LH, near="Bath 3 (opens outward)", into="Bedroom 3"),
         door("F-D6", [7.75, 9.85, 8.65, 10.00], "x", near="Study", into="Study"),
         door("F-L1", LIFT_DOOR, "x", kind="lift_door", near="Lift"),
@@ -261,9 +267,10 @@ def first():
              near="Main bath: frosted clerestory borrowing light from the Park Lounge's glazed corner"),
         ext("F-W11", [9.771, 3.20, 9.919, 4.40], "y", sill=1.5, head=2.30,
             near="Main bedroom: high +x window for cross-ventilation; deep reveal or louvre against SSW sun"),
-        {"id": "F-V1", "kind": "louvre", "rect": [2.60, 4.40, 3.60, 4.70], "axis": "z", "sill": 2.6, "head": 2.89,
-         "exterior": False, "width_m": 1.0, "area_m2": 0.30, "in_ceiling": True,
-         "near": "Main bath: 0.3 x 1.0 m ceiling ventilator into the vent shaft (design.vent_shafts), NBC 12.4.3"},
+        {"id": "F-V1", "kind": "louvre", "rect": SHAFT, "axis": "z", "sill": 2.6, "head": 2.89,
+         "exterior": False, "width_m": round(SHAFT[2] - SHAFT[0], 2), "area_m2": SHAFT_AREA, "in_ceiling": True,
+         "near": "Main bath: open ceiling well (insect mesh only) into the 1.40 x 0.90 m light-and-vent shaft "
+                 "(design.vent_shafts), NBC 12.4.3 / 8.2.5(b)"},
     ]
     rooms = [
         room("Park Lounge", [2.40, 6.80], "lounge", [[0.86, 1.35, 3.806, 2.90], [1.069, 2.90, 2.40, 5.10],
@@ -286,10 +293,11 @@ def first():
     ]
     furn = [
         {"t": "bed", "rect": [7.30, 2.87, 8.82, 4.85], "head": "+y", "label": "queen 1.52"},
+        {"t": "wardrobe", "rect": [3.97, 1.36, 6.15, 1.96], "label": "wardrobe, 2.18 m hanging, on the solid fin wall"},
         {"t": "wardrobe", "rect": [4.92, 3.95, 5.50, 4.85]},
         {"t": "wardrobe", "rect": [6.50, 4.27, 7.20, 4.85]},
         {"t": "wardrobe", "rect": [8.89, 6.02, 9.29, 6.64], "label": "shelving 0.4 deep; the strip is a walk-in closet"},
-        {"t": "shower", "rect": [2.52, 3.80, 3.55, 4.85]},
+        {"t": "shower", "rect": [2.52, 3.80, 3.55, 4.85], "label": "level shower, fixed 0.8 m glass walk-in screen"},
         {"t": "wc", "rect": [4.15, 4.21, 4.80, 4.59], "face": "-x"},
         {"t": "sink", "rect": [2.60, 3.00, 3.10, 3.45], "face": "+y", "label": "wall-hung, knee space"},
         {"t": "sofa", "rect": [1.15, 1.45, 3.10, 2.00], "label": "window seat"},
@@ -365,7 +373,7 @@ def second():
         {"t": "wc", "rect": [4.00, 11.26, 4.65, 11.64], "face": "+x"},
         {"t": "sink", "rect": [4.00, 11.85, 4.45, 12.35], "face": "+x"},
         {"t": "shower", "rect": [4.00, 12.45, 5.70, 13.34], "label": "level shower in the bay (frosted S-W02)"},
-        {"t": "planter", "rect": [2.45, 4.25, 3.75, 4.75], "label": "terrace planter round the main-bath vent cowl (top 0.9 m)"},
+        {"t": "rooflight", "rect": SHAFT, "h": 1.0, "label": "rooflight box over the main-bath shaft: obscured glass lid, louvred sides"},
         {"t": "counter", "rect": [9.17, 10.70, 9.75, 12.90]},
         {"t": "machine", "rect": [9.17, 12.30, 9.75, 12.90], "label": "washer"},
         {"t": "sink", "at": [9.46, 11.40]},
@@ -457,17 +465,20 @@ def build():
         "lofts": [
             {"level": "ground", "over": "Guest bath (dual-use)", "rect": [4.97, 1.35, 6.77, 3.30], "z": 2.2},
             {"level": "ground", "over": "Guest anteroom", "rect": [5.72, 3.45, 6.77, 4.951], "z": 2.2},
-            {"level": "first", "over": "Main bath (clear of the vent shaft)", "rect": [3.65, 3.00, 4.80, 4.87], "z": 2.2},
+            {"level": "first", "over": "Main bath (clear of the vent shaft)", "rect": [SHAFT[2], 3.00, 4.80, 4.87], "z": 2.2},
             {"level": "first", "over": "Dressing", "rect": [8.87, 5.10, 9.77, 6.665], "z": 2.2},
             {"level": "first", "over": "Bath 3", "rect": [4.00, 11.00, 5.76, 12.45], "z": 2.2},
             {"level": "second", "over": "Bath 4", "rect": [4.00, 11.00, 5.76, 12.45], "z": 2.2},
             {"level": "second", "over": "Bath 4 vestibule", "rect": [4.51, 9.00, 5.61, 10.85], "z": 2.2},
         ],
         "vent_shafts": [
-            {"name": "Main bath light-and-vent shaft", "rect": [2.60, 4.40, 3.60, 4.70], "levels": ["first", "second"],
-             "open_to_sky": True, "serves": "Main bath", "opening": "F-V1", "area_m2": 0.30, "min_side": 0.30,
-             "outlet": "louvred cowl with a solid rain cap in the S terrace planter, top 0.9 m, below the 1.05 m "
-                       "parapet: not visible from the street; also brings some daylight onto the shower"},
+            {"name": "Main bath light-and-vent shaft", "rect": SHAFT, "levels": ["first", "second"],
+             "open_to_sky": True, "serves": "Main bath", "opening": "F-V1", "area_m2": SHAFT_AREA,
+             "min_side": round(min(SHAFT[2] - SHAFT[0], SHAFT[3] - SHAFT[1]), 2),
+             "outlet": "guarded rooflight box on the S terrace, 1.0 m high (below the 1.05 m parapet, not seen from "
+                       "the street): fixed obscured laminated glass lid, rain-proof louvres on three sides with about "
+                       "0.65 m2 free area; 0.88 m clear of the S-G02 glass for cleaning. Daylight onto the shower and "
+                       "basin. Slab opening trimmed with beams. Ducted extract fan kept as a backup."},
         ],
         "service_steps": {"serves": "G-D8", "steps": [
             {"rect": [3.85, 4.05, 4.75, 4.95], "top_z": 0.38, "label": "landing, 0.9 x 0.9 m, at floor level"},
@@ -502,13 +513,16 @@ def build():
             "ground-floor kitchen, living and pooja.",
             "v5 (owner-approved facade freedoms): porch service door G-D8 into the hall; kitchen +x window G-W08; "
             "scullery +y window G-W09; main bedroom +x window F-W11. The -y and -x facades are unchanged.",
-            "Ground-floor fallback: the guest bedroom and its accessible bath (WC with 0.9 m side transfer, level "
+            "Ground-floor fallback: the guest bedroom and its accessible bath (WC with 1.22 m side transfer, level "
             "shower, direct door G-D9) become the couple's suite if they can no longer use the lift.",
             "Nothing wet sits over the kitchen or the pooja. Baths 3 and 4 sit over the living + dining: 120 mm "
             "depressed, tanked slab with an accessible soffit trap; the living ceiling drops locally to 2.77 m. The S "
             "laundry sits over the F study: washer on a drip tray, tanked floor with a floor trap.",
             "Main bath over the car porch: 120 mm downstand panel in the porch ceiling; soil stack in a cased duct on "
-            "the porch face of the hall wall at about (2.6, 4.9), between the parking bays.",
+            "the porch face of the hall wall at about (2.58, 4.82), between parking bays 1 and 2 (drawn: ground "
+            "furniture 'stack').",
+            "Main bed head backs the 230 mm acoustic wall to the stair half-landing: footsteps may be heard; "
+            "landing tiles on a resilient underlay and the stringer isolated from that wall.",
             "Main bedroom under the S terrace: acoustic terrace build-up (resilient layer under screed and tiles); "
             "parties are rare (owner).",
             "Kitchen: closable wet kitchen (no open kitchen: its open side would be the stair and light-well, which "

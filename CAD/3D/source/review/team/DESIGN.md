@@ -8,6 +8,13 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 - **Option M:** the main suite stays in the first-floor SW.
 - **Open kitchen allowed:** considered and not used for the hob kitchen. See "Kitchen" below.
 
+v7 answers the reviewer's v6 verdict (NO-GO as drawn, GO after 4 fixes):
+- the guest basin moves to where it has 0.80 m clear in front;
+- the three sliding doors with nowhere to park become hinged, outward-opening doors;
+- the hob gets a 0.8 m standing bay;
+- the main-bath shaft grows to 1.40 × 0.90 m (1.26 m², the NBC 8.2.5(b) size), topped by a rooflight box.
+It also takes the quick items: F-D4, the stack drawn, the transfer figure, a main-suite wardrobe on the fin wall, a shower screen and the disclosures. The checker now tests clear space in front of every fixture and where each sliding door parks.
+
 ## The idea in four lines
 
 1. **The core moves to the blind +x side.** The stair and lift go to the +x middle band, away from the view side. The -x frontage and the glazed corner, which see the park, become living space.
@@ -19,7 +26,7 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
    - The guest suite's accessible bath is also the visitors' WC. That suite is the couple's step-free fallback.
 4. **The second floor is for family and the occasional party.** It has Bedroom 4, a bath shared through a lobby, the party lounge opening onto the terrace, and the laundry and bar pantry. The owner: "parties are very rare btw, never really an issue."
 
-## Room schedule (measured, v6)
+## Room schedule (measured, v7)
 
 | Level | Room | Clear area | Notes |
 |---|---|---|---|
@@ -27,15 +34,15 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 | G | Hall (Brahmasthan) | ~11.9 m² | Open; nothing built in the centre cell. |
 | G | Living + dining | ~16.3 m² | Behind all of G-W06. The dining table is 1.0 × 2.4 m for 8 and extends to 3.0 m for 10 (to y 12.3), west of the lift wall and clear of the lift's turning square. |
 | G | Pooja | 1.91 m² | NE, with the G-W07 window. The worshipper faces E. Nothing wet is above. |
-| G | Stair and lift landing | ~4.7 m² | Open-fronted joinery under the stair: a 0.9 m low store under the half-landing, and 1.8 m shelving from y 6.85, where the soffit is ≥ 1.9 m. |
+| G | Stair and lift landing | ~4.8 m² (checker split; declared rect 4.42) | Open-fronted joinery under the stair: a 0.9 m low store under the half-landing, and 1.8 m shelving from y 6.85, where the soffit is ≥ 1.9 m. |
 | G | Kitchen | 9.22 m² | Closable wet kitchen. Usable floor: galley 6.3 + niche 1.2 + servery strip 1.8 m². See "Kitchen". |
 | G | Light slot | ~3.0 m² | A 0.9 m-wide planted strip behind G-W03, roofed by the walk-on glass passage two floors up. Glass door G-D7 from the kitchen niche. |
 | G | Guest anteroom | ~1.6 m² | A straight lobby, 1.05 × 1.5 m. G-D4 from the hall is in line with G-D5 into the bath (the visitors' route). G-D6 leads to the bedroom. |
 | G | Guest bath (dual-use) | 4.45 m² | Accessible fallback. See "Guest bath". |
 | G | Guest bedroom | 10.28 m² | G-W01 + G-W02. Bed head S. G-D9 opens straight into the bath. |
 | F | Park Lounge | 25.6 m² net (28.2 gross) | Keeps the glazed park corner (F-G02, F-G03) and F-W03. Usable: about 12 m² of seating in the main room, a 4.6 m² corner bay and a 2.9 m² leg. The rest is the light-well hole (2.6 m²) and the route past it to the suite and the landing. |
-| F | Main bedroom | 15.44 m² | L-shaped. The SW part holds a 1.52 m queen bed with its head E and 1.1 m / 0.95 m clear at the sides, but only 0.62 m at the foot. The fin zone behind the solid street fins holds the 1.5 m turning circle and the wardrobes. Openings: F-G01 to the balcony (acoustic glazing; its sliding leaf is at the -x end, `design.door_leaves`) and F-W11 (+x, sill 1.5). |
-| F | Main bath | 4.32 m² | Level wet room, 1.88 × 2.30 m. WC 0.47 m off the side wall, facing N. Wall-hung basin. 0.90 m sliding door F-D1 from the bedroom. Ventilation: the F-V1 ceiling louvre (0.3 × 1.0 m) into a shaft open to the sky (NBC 12.4.3), plus a ducted extract fan, plus the frosted clerestory F-I2 to the lounge. |
+| F | Main bedroom | 15.44 m² | L-shaped. The SW part holds a 1.52 m queen bed with its head E and 1.1 m / 0.95 m clear at the sides, but only 0.62 m at the foot. The fin zone behind the solid street fins holds a 2.18 m wardrobe on the fin wall (x 3.97–6.15) and, in front of it, a clear 1.5 m turning square (x 4.95–6.45, y 2.25–3.75). Openings: F-G01 to the balcony (acoustic glazing; its sliding leaf is at the -x end, `design.door_leaves`) and F-W11 (+x, sill 1.5). |
+| F | Main bath | 4.32 m² | Level wet room, 1.88 × 2.30 m. WC 0.47 m off the side wall, facing N. Wall-hung basin. Level shower with a fixed 0.8 m glass screen. 0.90 m hinged door F-D1, opening out into the bedroom. Ventilation and daylight: a 1.40 × 0.90 m (1.26 m²) shaft open to the sky through a rooflight box on the S terrace (NBC 12.4.3 and the 8.2.5(b) table size), plus the frosted clerestory F-I2 to the lounge; a ducted extract fan is kept as a backup. |
 | F | Dressing | 1.44 m² | A 0.9 m walk-in closet in the slot strip, lit by F-W07, with 0.4 m shelving from y 6.02. |
 | F | Bedroom 3 | 15.34 m² | F-W04 + F-W06 bay. Queen bed, head E, 0.65 m clear each side. Wardrobe on the -y wall. |
 | F | Bath 3 | 4.13 m² | 1.76 m wide. WC and basin in line on the -x wall. Level shower in the bay under a frosted F-W05. The door opens outward. |
@@ -75,12 +82,12 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 - **Plan.** A closable wet kitchen with a parallel galley.
   - The kitchen is entered from the landing through its niche (G-D3 at x 8.72, y 8.90–9.80), and the niche also leads to the green slot (G-D7).
   - Run A, on the +y wall, is 1.49 m: the sink sits under G-W05, and the hob is in the SE corner with the cook facing E and a ducted hood to +x.
-  - Run B, on the +x wall, is 1.42 m.
+  - Run B, on the +x wall, is 0.65 m (v7). It stops at y 11.60, which leaves a 0.8 m standing bay in front of the 0.6 m hob.
   - Run C, on the lift wall, holds the fridge, a tall pantry and 0.58 m of counter.
   - The aisle is 0.91 m.
   - The pantry is out of the niche, so G-D7 is usable.
 - **Servery and windows.**
-  - The strip behind the lift is a clear 1.0 m servery passage to G-D2, which opens to the dining room. The hob-to-table route is about 3.6 m; it was about 7 m.
+  - The strip behind the lift is a clear 1.0 m servery passage to G-D2, which opens to the dining room. The hob-to-table route is about 3.9 m (v7; it was about 7 m in v5).
   - Three windows on two walls: G-W05 (+y), G-W08 (+x, moved to y 10.15–10.90, clear of the developer's pipe niche) and G-W09 (+y, in the servery).
 - **Honest size.** The usable kitchen is about 6.3 m² of galley, plus the niche and the servery passage. As drawn, kitchen and utility were 13.8 m². The galley is boxed at 2.1 m wide between the lift and the +x wall.
 - **Open kitchen: considered, not used for the hob kitchen.**
@@ -107,13 +114,14 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 
 ## Guest bath, the accessible fallback (reviewer B1)
 
-- **Shape.** An L. The main part is 1.8 × 1.95 m. A 0.6 m leg reaches G-W04, which gives the bath its wall to outside air (NBC 12.4.3) and holds the wall-hung basin under the window.
+- **Shape.** An L. The main part is 1.8 × 1.95 m. A 0.6 m leg reaches G-W04, which gives the bath its wall to outside air (NBC 12.4.3). In v7 the leg is just the window bay. The wall-hung basin moved to the -x wall of the main part, at y 2.45–2.95, with 0.80 m clear in front (in v6 it had 0.13 m).
 - **Fixtures.**
-  - The WC is on the +x wall facing N, 0.54 m off the -y wall, with 0.9 m of clear transfer space on its +y side.
+  - The WC is on the +x wall facing N, 0.54 m off the -y wall, with 1.22 m of clear transfer space on its +y side.
   - The level shower is in the SW corner, with a fold-down seat.
 - **Doors.**
-  - G-D9 is a 0.9 m sliding door straight from the bedroom, so the night route has no turns.
-  - G-D5 is a 0.9 m sliding door from the lobby, in line with the hall door G-D4, for visitors.
+  - G-D9 is a 0.9 m hinged door straight from the bedroom, opening out into it, so the night route has no turns.
+  - G-D5 is a 0.9 m hinged door from the lobby, opening out into the lobby, for visitors. The hall door G-D4 is re-hung to open into the hall, so the two leaves never meet.
+  - In v6 these were sliding doors with no wall to park against.
   - Both sides lock.
 
 ## Porch service door (reviewer B3)
@@ -133,18 +141,20 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 2. **The light slot**, x 8.87–9.77.
    - At G it is a 0.9 m-wide planted strip behind G-W03, mostly roofed by the S walk-on glass. G-W03 is its real light source, and the stair borrows light through G-I1.
    - At F the void runs y 6.82–8.45. The study borrows light through F-I1 and has F-W08, with the walk-on glass overhead.
-3. **Rooms without a window of their own:** only the F main bath, which ventilates through its shaft.
+3. **Rooms without a window of their own:** only the F main bath. It gets daylight and air through its 1.26 m² shaft and the rooflight box above it.
 4. **+x/+y windows (owner-approved):** G-W08, G-W09 and F-W11 face SSW or ESE. G-W08 and F-W11 get a deep reveal or an external louvre.
 
 ## Main suite (Option M, owner's decision)
 
 - **Terrace above the bedroom.** The S terrace is above the main bedroom. The owner says parties are rare, so the remedy is a simple acoustic terrace build-up (resilient layer under the screed and tiles) and the street-side acoustic glazing on F-G01.
+- **Bed head and the stair.** The bed head backs the 230 mm acoustic wall to the stair half-landing, so footsteps may be heard. The landing tiles go on a resilient underlay, and the stringer is isolated from that wall.
 - **Bed clearance.** The bed has 0.62 m at its foot, against the fixed balcony glass, because the SW part is 2.64 m deep. Both sides are clear (1.1 m and 0.95 m), so nobody needs to pass the foot.
 - **Bath ventilation and services** (`design.vent_shafts`):
-  - The shaft is 0.3 × 1.0 m, at x 2.60–3.60, y 4.40–4.70, over the shower.
-  - It rises through the S slab to a louvred cowl with a solid rain cap, set in a terrace planter. The top is 0.9 m, below the 1.05 m parapet, so it can't be seen from the street.
+  - The shaft is 1.40 × 0.90 m (1.26 m²), at x 2.50–3.90, y 3.00–3.90, over the basin and the front of the shower. That meets the NBC 8.2.5(b) table (1.2 m², 0.9 m least side). The ceiling well is open, with insect mesh only. The bath loft is x 3.90–4.80.
+  - On the S terrace it ends in a guarded rooflight box, 1.0 m high, under the 1.05 m parapet and not seen from the street. The lid is fixed obscured laminated glass, and three sides have rain-proof louvres of about 0.65 m² free area. The box is 0.88 m clear of the S-G02 glass, so the glass can be cleaned. It takes about 1.3 m² of terrace, and the slab opening needs trimmer beams.
+  - A ducted extract fan stays as a backup.
   - The bath slab is depressed 120 mm, which shows as a 120 mm downstand panel in the porch ceiling below.
-  - The soil stack drops in a cased duct on the porch face of the hall wall at about (2.6, 4.9), between the two parking bays, to the inspection chamber.
+  - The soil stack drops in a cased duct on the porch face of the hall wall at about (2.58, 4.82), between parking bays 1 and 2, to the inspection chamber. It is drawn as ground furniture `stack`.
   - The porch beam layout must be confirmed with the developer's structural drawings.
 
 ## Decision log
@@ -186,6 +196,25 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
   - honest light claims;
   - the dining table for 8–10.
 
+- **v6 → v7 (the review of 9194b58):**
+  - guest basin to the main part of the bath;
+  - F-D1, G-D5 and G-D9 hinged, with G-D4 re-hung;
+  - hob bay 0.8 m;
+  - main-bath shaft at 1.26 m² with a rooflight box;
+  - F-D4 at x 4.70–5.60;
+  - suite wardrobe on the fin wall;
+  - shower screen;
+  - stack drawn;
+  - new fixture-front and sliding-door tests in the checker.
+
+- **Notes for the reviewer's scripts on v7.**
+  - fixtures.py reports the hob at "0.01 m clear (-y)". The script measures from the hob's own edge (y 12.40), which sits 0.034 m inside run A's front edge (y 12.366), so its first strip hits the counter the hob is set into. Measured from the counter front, as a cook stands, there is 0.77–0.79 m clear down to run B's end at y 11.60.
+  - clash.py flags only artefacts:
+    - fixed glass: F-G02 and F-G03, and F-G01 apart from its door_leaves leaf;
+    - windows: G-I1, F-I1, F-I2 and S-W04;
+    - F-V1, the ceiling opening;
+    - S-G02, where the rooflight box, 0.88 m off the glass, clips the 0.9 m zone by 0.025 m² far from the opening leaf at x 4.97–6.05.
+
 ## Accepted costs
 
 - **Main suite size.** It is 21.2 m², against the developer's 28.4 m².
@@ -198,7 +227,7 @@ v6 answers the adversarial review of 43e285b (`team/REVIEW_43e285b.md`) and the 
 
 ## Where the score stops
 
-The reviewer puts the honest ceiling for this arrangement at about 7.6–7.8. It says "much higher than 6.9" needs the SW bedroom, the terrace or the porch to be relaxed. We agree on the mechanism. B scores v6 at **7.44** (as drawn 6.17, light-touch 6.89). The reviewer's plain average for v5 is 7.11, and the same rules give v5 7.17. Vastu is **98.5/114 on the true compass** (101.0 on the grid, secondary); the reviewer's figure is 97.5. B's point-by-point answers to the reviewer's per-row numbers are in `scores.md`. The binding constraints are:
+The reviewer puts the honest ceiling for this arrangement at about 7.6–7.8. It says "much higher than 6.9" needs the SW bedroom, the terrace or the porch to be relaxed. We agree on the mechanism. B scores v7 at **7.44** (as drawn 6.17, light-touch 6.89). The reviewer scores v6 at 7.17 as drawn and 7.39 after the four fixes that v7 makes. B's only row above the reviewer's is Storage (+0.5), for the 2.18 m fin-wall wardrobe added in v7. Vastu is **98.5/114 on the true compass** (101.0 on the grid, secondary), and the reviewer agrees. B's point-by-point answers to the reviewer's per-row numbers are in `scores.md`. The binding constraints are:
 
 - **Kitchen:** the 2.1 m band between the lift and the +x wall.
 - **Suite depth:** the fixed balcony line and the half-landing.
@@ -214,6 +243,6 @@ The reviewer puts the honest ceiling for this arrangement at about 7.6–7.8. It
 
 1. **F-W03.** house.json puts F-W03 at x 0.72, y 5.1–8.85 (full height, overhanging the porch). PDF p.2 shows the wall at x ≈ 1.67, with glazing only over y ≈ 7.3–8.85. The lounge's side view depends on which is right.
 2. **Bye-laws.** Devanahalli is likely under BIAAPA and the local body, not BBMP. Confirm which building bye-laws apply (setbacks, shaft sizes, loft rules).
-3. **Main-bath shaft size.** The 0.3 m² vent shaft meets NBC 12.4.3(f) for the ventilator. NBC 8.2.5(b)'s shaft table (1.2 m², 0.9 m) is written for shafts rising through a building. A one-slab duct to an open terrace is the authority's call. We add an extract fan either way.
+3. **Main-bath shaft.** At 1.40 × 0.90 m (1.26 m²) it now meets the NBC 8.2.5(b) table. Confirm the trimmer beams round the terrace slab opening, and that the authority accepts a louvred rooflight box as "open to the sky". The extract fan stays as a backup.
 4. **Porch structure.** Beam layout and the sunk-slab position over the porch, from the developer's structural drawings.
 5. **Lift.** Overhead of 2.89 m: confirm with the supplier.

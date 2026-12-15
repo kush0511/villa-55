@@ -1,7 +1,7 @@
 {
  "about": "Callouts and captions for CAD/3D/tools/redesign_drawings.py (owner: architect C). Plan metres in the house.json frame.",
  "views": {
-  "caption": "From the first floor (eye about 4.9 m) the glass corner looks over the hedge to the park and clubhouse.",
+  "caption": "From the first floor (eye about 4.9 m) the glass corner looks over the hedge to the park.",
   "callouts": [
    {
     "n": 1,
@@ -15,7 +15,7 @@
    },
    {
     "n": 3,
-    "title": "Side glass F-W03: open land to the NNE",
+    "title": "Side glass F-W03: open land NNE",
     "text": "The full-height side glass used to light the old stair. It now lights the lounge and looks NNE over the side road and the yard to the open STRR land. NNE light is soft and glare-free all day."
    },
    {
@@ -72,7 +72,7 @@
       9.3
      ],
      "title": "A closed wet kitchen in the south-east",
-     "text": "9.2 m² measured, of which the galley is about 6.3 m² with a 0.91 m aisle. The hob is in the SE corner under a ducted hood, the cook facing east, the sink under the rear window. A 1.0 m servery behind the lift leads to the dining table, about 3.6 m from the hob. Three windows on two walls. We kept it closable: its open side would be the stair and light-well, which would carry cooking smoke up through the house."
+     "text": "9.2 m² measured, of which the galley is about 6.3 m² with a 0.91 m aisle. The 0.6 m hob is in the SE corner under a ducted hood, the cook facing east; the sink is under the rear window. A 1.0 m servery behind the lift leads to the dining table, about 3.9 m from the hob. Three windows on two walls. We kept it closable: its open side would be the stair and light-well, which would carry cooking smoke up through the house."
     },
     {
      "n": 6,
@@ -90,16 +90,16 @@
       1.7
      ],
      "title": "Guest suite, and the couple's fallback",
-     "text": "The bath is an accessible room: a WC with 0.9 m of side transfer space, a level shower with a fold-down seat, a basin with knee space under the window. A sliding door opens straight from the bedroom. Visitors use it from the hall through a straight lobby."
+     "text": "The bath is an accessible room: a WC with 1.22 m of clear transfer space beside it, a level shower with a fold-down seat, and a wall-hung basin with knee space. A door opens straight from the bedroom. Visitors use it from the hall through a straight lobby. Both bath doors open outward."
     },
     {
      "n": 8,
      "at": [
-      3.0,
-      4.3
+      3.3,
+      3.2
      ],
      "title": "Service door from the car porch",
-     "text": "A new 0.90 m door, G-D8. The floor is 0.38 m above the porch, so outside it there is a 0.9 × 0.9 m landing and three 127 mm risers. Car bay 2 shortens to 4.0 m, enough for a compact car. Deliveries go porch, hall, landing, kitchen, about 7 m."
+     "text": "A new 0.90 m door, G-D8. The floor is 0.38 m above the porch, so outside it there is a 0.9 × 0.9 m landing and three 127 mm risers. Car bay 2 shortens to 4.0 m, enough for a compact car. Deliveries go porch, hall, landing, kitchen, about 7 m. The main bath's soil stack drops in a cased duct on the porch wall between the two cars."
     }
    ],
    "label_at": {
@@ -147,7 +147,7 @@
       2.6
      ],
      "title": "Main bedroom in the south-west",
-     "text": "15.4 m², with a queen bed in the SW, head to the east, and the zone behind the facade fins for wardrobes and a 1.5 m turning circle. The bed foot is 0.62 m from the balcony glass; both sides are clear. A new high side window, F-W11, adds a second aspect. The room sits under the second-floor terrace: an acoustic terrace build-up and acoustic glazing on the balcony door deal with the noise, and parties are rare."
+     "text": "15.4 m², with a queen bed in the SW, head to the east. The zone behind the facade fins holds a 2.18 m wardrobe and a clear 1.5 m turning square. The bed foot is 0.62 m from the balcony glass; both sides are clear. A new high side window, F-W11, adds a second aspect. The room sits under the terrace, and the bed head backs the stair half-landing: acoustic terrace floor, acoustic glazing on the balcony door, and a resilient underlay under the landing tiles."
     },
     {
      "n": 4,
@@ -156,7 +156,7 @@
       3.35
      ],
      "title": "Main bath: a level wet room",
-     "text": "4.3 m², 1.88 × 2.30 m clear, with a level shower, grab rails and a 1.5 m turning circle. A 0.90 m sliding door opens straight from the bedroom. It has no outside wall: a 0.3 × 1.0 m ceiling louvre opens into a shaft to the sky, with an extract fan, and a frosted clerestory borrows light from the lounge."
+     "text": "4.3 m², 1.88 × 2.30 m clear, a level wet room with a fixed 0.8 m glass shower screen. Its 0.90 m door opens out into the bedroom. It has no outside wall, so its ceiling opens into a 1.40 × 0.90 m shaft (1.26 m², the code's shaft size) to a rooflight box on the terrace, which brings air and daylight. An extract fan is kept as a backup."
     },
     {
      "n": 5,
@@ -189,11 +189,17 @@
    "vastu_label_at": {
     "Main bath": [
      3.6,
-     3.55
+     4.3
     ],
     "Stair": [
      7.7,
      6.4
+    ]
+   },
+   "label_at": {
+    "Main bath": [
+     3.6,
+     4.35
     ]
    }
   },
@@ -277,7 +283,7 @@
      12.6
     ],
     "title": "Every bath but one has a window",
-    "text": "The guest bath and Baths 3 and 4 have windows. The main bath, behind the facade fins, ventilates through a 0.3 × 1.0 m ceiling louvre into a shaft open to the sky, with an extract fan, and borrows light through a frosted clerestory. We left out flat skylights over living rooms and bedrooms: in Bengaluru they bring heat, glare and leaks."
+    "text": "The guest bath and Baths 3 and 4 have windows. The main bath, behind the facade fins, has none: its ceiling opens into a 1.40 × 0.90 m shaft to a rooflight box on the terrace, with an obscured glass lid and louvred sides, and an extract fan as a backup. We left out flat skylights over living rooms and bedrooms: in Bengaluru they bring heat, glare and leaks."
    }
   ]
  }
